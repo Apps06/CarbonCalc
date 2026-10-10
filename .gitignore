@@ -13,3 +13,10 @@ mlruns/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Downloaded dataset archive
+/data/dataverse_files.zip
+
+# Raw source datasets: keep large source files out of Git
+/data/raw/*.csv
+/data/raw/*.txt
