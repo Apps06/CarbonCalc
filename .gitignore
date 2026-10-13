@@ -21,5 +21,11 @@ Thumbs.db
 /data/raw/*.csv
 /data/raw/*.txt
 
-#local mlflow tracking db
+# Local MLflow tracking DB
 mlflow.db
+
+# Local data extraction and legacy working dirs
+CarbonCALC/
+extracted_data/
+dataverse_files.zip
+train_output.txt
