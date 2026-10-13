@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=6" />
+  <link rel="stylesheet" href="styles.css?v=7" />
 </head>
 <body>
 
@@ -243,26 +243,27 @@
         <!-- Radial Score and Certificate Card -->
         <div class="sidebar-score-card">
 
-          <!-- Radial Dial made of Radiating Ticks -->
+          <!-- Radial Dial displaying predicted daily load intensity -->
           <div class="radial-tick-gauge-wrapper">
             <svg class="radial-ticks-svg" viewBox="0 0 200 200" id="radialTicksSvg">
               <!-- Rendered programmatically via JS for crisp ticks -->
             </svg>
             <div class="gauge-center-box">
-              <span class="grade-letter" id="gaugeGradeLetter">B+</span>
-              <span class="grade-score-label">SCORE</span>
+              <span class="grade-letter" id="gaugeGradeLetter">7.56</span>
+              <span class="grade-score-label">kWh / DAY</span>
             </div>
           </div>
 
-          <!-- Your Certificate Button -->
+          <!-- Dataset Profile Button -->
           <button type="button" class="certificate-btn" id="openCertificateBtn">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2e6635" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
             </svg>
-            <span>Verification Certificate</span>
+            <span>Smart Meter Dataset Specs</span>
           </button>
 
-          <!-- Toggle: This month / This year -->
+          <!-- Toggle: Daily / Monthly -->
           <div class="segmented-period-toggle">
             <button type="button" class="period-btn active" id="periodMonth">Daily View</button>
             <button type="button" class="period-btn" id="periodYear">Monthly View</button>
@@ -305,23 +306,29 @@
 
   </div>
 
-  <!-- Verification Certificate Modal -->
+  <!-- Smart Meter Dataset Profile Modal -->
   <div class="modal-backdrop hidden" id="certModal">
     <div class="modal-card">
       <div class="modal-header">
-        <h3 class="modal-title">Verification &amp; MLOps Certificate</h3>
+        <div>
+          <h3 class="modal-title">Smart Meter Dataset Profile</h3>
+          <p class="modal-subtitle">Direct summary of 776 chronological days from CEEW Harvard Dataverse (Meter BR28).</p>
+        </div>
         <button type="button" class="modal-close-btn" id="closeCertModal">✕</button>
       </div>
-      <div class="modal-body">
-        <div class="cert-watermark">✓ CERTIFIED</div>
-        <p><strong>Dataset:</strong> Council on Energy, Environment and Water (CEEW) · Harvard Dataverse</p>
-        <p><strong>Meter ID:</strong> BR28 (Bareilly, Uttar Pradesh)</p>
-        <p><strong>Temporal Continuity:</strong> 827 of 838 days verified (0 false zeroes, 0 sensor dropout)</p>
-        <p><strong>Champion Model:</strong> Ridge Regression with L2 Regularization (alpha = 10.0)</p>
-        <p><strong>Test Set MAE:</strong> 0.707 kWh (-77.6% over naive mean baseline)</p>
-        <p><strong>Experiment Tracking:</strong> Registered in MLflow database (sqlite:///mlflow.db)</p>
-        <p><strong>Data Pipeline:</strong> Reproducible multi-stage DVC pipeline (dvc.yaml)</p>
-        <p><strong>Grid Carbon Factor:</strong> 0.716 kg CO₂e / kWh (Central Electricity Authority India baseline)</p>
+      <div class="modal-body dataset-specs-body">
+        <div class="dataset-meta-list">
+          <p><strong>Meter ID:</strong> BR28 (Bareilly, Uttar Pradesh, India)</p>
+          <p><strong>Dataset Source:</strong> Council on Energy, Environment and Water (CEEW) · Harvard Dataverse</p>
+          <p><strong>Observations:</strong> 776 verified chronological days (2019-07-24 to 2021-10-31)</p>
+          <p><strong>Daily Mean Load:</strong> 6.42 kWh / day (Median: 5.53 kWh, Std Dev: 3.22 kWh)</p>
+          <p><strong>Observed Load Range:</strong> 0.46 kWh (min) to 17.12 kWh (peak load)</p>
+          <p><strong>Primary Target Column:</strong> <code>target_kwh</code> (Household next-day electricity consumption)</p>
+          <p><strong>Input Feature Vector:</strong> <code>lag_1</code> (Yesterday), <code>lag_7</code> (Same day last week), <code>rolling_mean_7</code> (7-day average), <code>day_of_week</code>, <code>month</code></p>
+          <p><strong>Grid Carbon Factor:</strong> <code>0.716 kg CO₂e / kWh</code> (Central Electricity Authority India baseline)</p>
+          <p><strong>Domestic Tariff:</strong> <code>₹6.50 / kWh</code> (Average domestic electricity tariff in Uttar Pradesh)</p>
+          <p><strong>MLOps Infrastructure:</strong> Registered in MLflow database (sqlite:///mlflow.db) with reproducible DVC stages (dvc.yaml)</p>
+        </div>
       </div>
     </div>
   </div>
@@ -407,6 +414,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>

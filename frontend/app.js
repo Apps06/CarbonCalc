@@ -132,16 +132,22 @@ document.addEventListener("DOMContentLoaded", () => {
     if (tableEmittedVal) tableEmittedVal.textContent = `${data.carbon_emissions_kg.toFixed(2)} kg CO₂e`;
     if (tableVsVal) tableVsVal.textContent = `₹${data.estimated_cost_inr.toFixed(2)} / day`;
 
-    // Grade and Radial Dial
-    if (gaugeGradeLetter && data.efficiency) {
-      gaugeGradeLetter.textContent = data.efficiency.grade || "B+";
+    // Radial Dial Load Intensity
+    if (gaugeGradeLetter) {
+      gaugeGradeLetter.textContent = data.forecast_kwh.toFixed(2);
     }
-    const score = (data.efficiency && data.efficiency.score) || 84;
+    const score = (data.efficiency && data.efficiency.score) || Math.min(100, Math.round((data.forecast_kwh / 17.12) * 100));
     drawRadialTicks(score / 100);
 
-    // Tip Banner
+    // Tip Banner based on real historical average (6.42 kWh)
     if (insightTipText) {
-      insightTipText.textContent = "Set AC thermostat to 24°C to save ~1.5 kWh without comfort compromise.";
+      const histMean = 6.42;
+      const diffFromMean = ((data.forecast_kwh - histMean) / histMean) * 100;
+      if (diffFromMean > 0) {
+        insightTipText.textContent = `Predicted load (${data.forecast_kwh.toFixed(2)} kWh) is ${diffFromMean.toFixed(1)}% above the household historical average (6.42 kWh).`;
+      } else {
+        insightTipText.textContent = `Predicted load (${data.forecast_kwh.toFixed(2)} kWh) is ${Math.abs(diffFromMean).toFixed(1)}% below the household historical average (6.42 kWh).`;
+      }
     }
 
     // Savings Number based on active period
@@ -179,8 +185,7 @@ document.addEventListener("DOMContentLoaded", () => {
         forecast_kwh: 7.56,
         carbon_emissions_kg: 5.41,
         estimated_cost_inr: 49.14,
-        trees_offset_daily: 90.8,
-        efficiency: { grade: "B+", score: 84 },
+        efficiency: { grade: "7.56", score: 44 },
         telemetry: { lag_1: 7.42, lag_7: 8.15, rolling_mean_7: 7.85, month: 8 },
         metadata: { model: "Ridge Regression" }
       });

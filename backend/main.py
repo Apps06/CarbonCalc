@@ -355,66 +355,74 @@ def predict_all_models(req: ForecastRequest):
     }
 
 
+@app.get("/api/data/dataset-summary")
+def get_dataset_summary():
+    if not DATA_PATH.exists():
+        raise HTTPException(status_code=404, detail="Processed features dataset not found.")
+    df = pd.read_csv(DATA_PATH)
+    return {
+        "meter_id": "BR28",
+        "location": "Bareilly, Uttar Pradesh, India",
+        "dataset_source": "Council on Energy, Environment and Water (CEEW) - Harvard Dataverse",
+        "total_days": int(len(df)),
+        "date_range": {"start": str(df["date"].min()), "end": str(df["date"].max())},
+        "target_column": "target_kwh (Household daily electricity in kWh)",
+        "features": ["lag_1", "lag_7", "rolling_mean_7", "day_of_week", "month"],
+        "stats": {
+            "mean_kwh": round(float(df["target_kwh"].mean()), 2),
+            "median_kwh": round(float(df["target_kwh"].median()), 2),
+            "std_kwh": round(float(df["target_kwh"].std()), 2),
+            "min_kwh": round(float(df["target_kwh"].min()), 2),
+            "max_kwh": round(float(df["target_kwh"].max()), 2),
+            "q25_kwh": round(float(df["target_kwh"].quantile(0.25)), 2),
+            "q75_kwh": round(float(df["target_kwh"].quantile(0.75)), 2),
+        },
+        "grid_emission_factor": f"{CEA_GRID_EMISSION_FACTOR} kg CO2e / kWh (Central Electricity Authority baseline)",
+        "tariff_rate": f"Rs {AVERAGE_DOMESTIC_TARIFF_INR} / kWh (UP domestic tariff baseline)",
+    }
+
+
 @app.get("/api/dashboard/summary")
-def get_dashboard_summary(scenario: str = "summer"):
+def get_dashboard_summary(scenario: str = "monsoon"):
     global champion_model
     if champion_model is None:
         load_artifacts()
     if champion_model is None:
         raise HTTPException(status_code=500, detail="Champion model is not loaded.")
 
-    scenarios = {
-        "summer": {
-            "name": "Summer Peak (May)",
-            "lag_1": 10.45,
-            "lag_7": 11.20,
-            "rolling_mean_7": 10.82,
-            "day_of_week": 2,
-            "month": 5,
-            "history_7d": [9.8, 10.2, 10.9, 11.4, 10.6, 11.2, 10.45],
-            "dates_7d": ["May 18", "May 19", "May 20", "May 21", "May 22", "May 23", "May 24"],
-        },
-        "monsoon": {
-            "name": "Monsoon (August)",
-            "lag_1": 7.42,
-            "lag_7": 8.15,
-            "rolling_mean_7": 7.85,
-            "day_of_week": 3,
-            "month": 8,
-            "history_7d": [7.6, 7.9, 8.2, 8.0, 7.8, 8.15, 7.42],
-            "dates_7d": ["Aug 18", "Aug 19", "Aug 20", "Aug 21", "Aug 22", "Aug 23", "Aug 24"],
-        },
-        "winter": {
-            "name": "Winter (November)",
-            "lag_1": 4.85,
-            "lag_7": 5.12,
-            "rolling_mean_7": 5.05,
-            "day_of_week": 4,
-            "month": 11,
-            "history_7d": [5.2, 5.0, 5.3, 4.9, 5.1, 5.12, 4.85],
-            "dates_7d": ["Nov 18", "Nov 19", "Nov 20", "Nov 21", "Nov 22", "Nov 23", "Nov 24"],
-        },
+    if not DATA_PATH.exists():
+        raise HTTPException(status_code=404, detail="Dataset not found")
+
+    df = pd.read_csv(DATA_PATH)
+    month_map = {"summer": 5, "monsoon": 8, "winter": 11}
+    target_month = month_map.get(scenario.lower())
+
+    if target_month is not None:
+        sub = df[df["month"] == target_month]
+        if len(sub) < 7:
+            sub = df
+    else:
+        sub = df
+
+    recent = sub.tail(7)
+    last_row = recent.iloc[-1]
+
+    scenario_names = {
+        "summer": "Summer Peak (May 2021)",
+        "monsoon": "Monsoon (August 2021)",
+        "winter": "Winter (November 2020)",
     }
 
-    selected = scenarios.get(scenario.lower(), scenarios["summer"])
-
-    if DATA_PATH.exists():
-        try:
-            df = pd.read_csv(DATA_PATH)
-            if scenario == "latest" and len(df) > 0:
-                last_row = df.iloc[-1]
-                selected = {
-                    "name": "Latest Meter Telemetry",
-                    "lag_1": float(last_row["lag_1"]),
-                    "lag_7": float(last_row["lag_7"]),
-                    "rolling_mean_7": float(last_row["rolling_mean_7"]),
-                    "day_of_week": int(last_row["day_of_week"]),
-                    "month": int(last_row["month"]),
-                    "history_7d": [round(float(r["target_kwh"]), 2) for _, r in df.tail(7).iterrows()],
-                    "dates_7d": [str(r["date"])[5:] for _, r in df.tail(7).iterrows()],
-                }
-        except Exception:
-            pass
+    selected = {
+        "name": scenario_names.get(scenario.lower(), f"Meter BR28 ({str(last_row['date'])})"),
+        "lag_1": round(float(last_row["lag_1"]), 3),
+        "lag_7": round(float(last_row["lag_7"]), 3),
+        "rolling_mean_7": round(float(last_row["rolling_mean_7"]), 3),
+        "day_of_week": int(last_row["day_of_week"]),
+        "month": int(last_row["month"]),
+        "history_7d": [round(float(v), 2) for v in recent["target_kwh"]],
+        "dates_7d": [str(d) for d in recent["date"]],
+    }
 
     features = pd.DataFrame([[
         selected["lag_1"],
@@ -443,26 +451,13 @@ def get_dashboard_summary(scenario: str = "summer"):
         elif diff_pct > 0:
             observation = f"Tomorrow's predicted consumption ({prediction:.2f} kWh) is {diff_pct:.1f}% above your recent 7-day average ({rolling_val:.2f} kWh)."
         else:
-            observation = f"Tomorrow's predicted consumption ({prediction:.2f} kWh) aligns exactly with your recent 7-day average."
+            observation = f"Tomorrow's predicted consumption ({prediction:.2f} kWh) aligns with your recent 7-day average."
     else:
         observation = f"Tomorrow's predicted electricity consumption is {prediction:.2f} kWh based on smart-meter telemetry."
 
-    if prediction <= 5.0:
-        score_grade = "A"
-        score_note = "High Energy Efficiency"
-        score_num = 92
-    elif prediction <= 8.0:
-        score_grade = "B+"
-        score_note = "Moderate Efficiency"
-        score_num = 84
-    elif prediction <= 11.0:
-        score_grade = "B"
-        score_note = "Elevated Seasonal Cooling"
-        score_num = 76
-    else:
-        score_grade = "C"
-        score_note = "Peak Seasonal Load"
-        score_num = 65
+    hist_mean = float(df["target_kwh"].mean())
+    load_ratio = round((prediction / hist_mean) * 100, 0)
+    score_note = f"{load_ratio:.0f}% of historical average ({hist_mean:.2f} kWh)"
 
     recs = generate_recommendations(
         forecast_kwh=prediction,
@@ -473,17 +468,8 @@ def get_dashboard_summary(scenario: str = "summer"):
     )
 
     primary_rec = recs[0] if recs else None
-
-    history_30d = []
-    dates_30d = []
-    if DATA_PATH.exists():
-        try:
-            df = pd.read_csv(DATA_PATH)
-            if len(df) >= 30:
-                history_30d = [round(float(r["target_kwh"]), 2) for _, r in df.tail(30).iterrows()]
-                dates_30d = [str(r["date"])[5:] for _, r in df.tail(30).iterrows()]
-        except Exception:
-            pass
+    history_30d = [round(float(r["target_kwh"]), 2) for _, r in df.tail(30).iterrows()]
+    dates_30d = [str(r["date"])[5:] for _, r in df.tail(30).iterrows()]
 
     return {
         "scenario": scenario,
@@ -505,8 +491,8 @@ def get_dashboard_summary(scenario: str = "summer"):
         },
         "observation": observation,
         "efficiency": {
-            "grade": score_grade,
-            "score": score_num,
+            "grade": f"{prediction:.1f}",
+            "score": int(min(100, max(15, (prediction / 17.12) * 100))),
             "note": score_note,
         },
         "history_7d": selected["history_7d"],

@@ -153,4 +153,11 @@ def test_predict_all_models_endpoint():
     assert len(data["feature_importances"]) > 0
 
 
-
+def test_dataset_summary_endpoint():
+    response = client.get("/api/data/dataset-summary")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["meter_id"] == "BR28"
+    assert data["total_days"] == 776
+    assert "stats" in data
+    assert data["stats"]["mean_kwh"] > 0
