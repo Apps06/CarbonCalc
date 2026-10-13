@@ -114,13 +114,13 @@ def generate_forecast(req: ForecastRequest):
     if champion_model is None:
         raise HTTPException(status_code=500, detail="Champion model is not loaded.")
 
-    features = np.array([[
+    features = pd.DataFrame([[
         req.lag_1,
         req.lag_7,
         req.rolling_mean_7,
         req.day_of_week,
         req.month,
-    ]])
+    ]], columns=["lag_1", "lag_7", "rolling_mean_7", "day_of_week", "month"])
 
     prediction = float(champion_model.predict(features)[0])
     prediction = max(0.0, prediction)  # Electricity consumption cannot be negative

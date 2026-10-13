@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 import joblib
-import numpy as np
+import pandas as pd
 
 
 def test_champion_model_exists_and_loads():
@@ -16,7 +16,10 @@ def test_champion_model_prediction():
     model = joblib.load(model_path)
 
     # Sample input: lag_1=10.0, lag_7=11.0, rolling_mean_7=10.5, day_of_week=2, month=7
-    sample_features = np.array([[10.0, 11.0, 10.5, 2, 7]])
+    sample_features = pd.DataFrame(
+        [[10.0, 11.0, 10.5, 2, 7]],
+        columns=["lag_1", "lag_7", "rolling_mean_7", "day_of_week", "month"],
+    )
     prediction = model.predict(sample_features)
 
     assert len(prediction) == 1
