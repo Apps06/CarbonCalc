@@ -30,6 +30,16 @@ document.addEventListener("DOMContentLoaded", () => {
   const countdownLabel = document.getElementById("countdownLabel");
   const insightTipText = document.getElementById("insightTipText");
 
+  // Recommendation Panel Elements
+  const recPanel = document.getElementById("recPanel");
+  const recTitle = document.getElementById("recTitle");
+  const recCategory = document.getElementById("recCategory");
+  const recImpact = document.getElementById("recImpact");
+  const recDescription = document.getElementById("recDescription");
+  const recSaveKwh = document.getElementById("recSaveKwh");
+  const recSaveInr = document.getElementById("recSaveInr");
+  const recSaveCo2 = document.getElementById("recSaveCo2");
+
   // Period Toggles
   const periodMonth = document.getElementById("periodMonth");
   const periodYear = document.getElementById("periodYear");
@@ -185,6 +195,10 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
 
+    // Actionable Recommendation Update
+    const rec = data.primary_recommendation || (data.all_recommendations && data.all_recommendations[0]) || (data.recommendations && data.recommendations[0]);
+    updateRecommendation(rec);
+
     // Real 7-Day Telemetry Bars and Sparkline
     if (data.history_7d) {
       render7dRecentBars(data.history_7d, data.dates_7d);
@@ -193,6 +207,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Savings Number based on active period
     updateSavingsDisplay();
+  }
+
+  function updateRecommendation(rec) {
+    if (!rec || !recTitle) return;
+    recTitle.textContent = rec.title || "Optimize Domestic Load";
+    if (recCategory) recCategory.textContent = rec.category || "Efficiency";
+    if (recImpact) recImpact.textContent = rec.impact_level || "High Impact";
+    if (recDescription) recDescription.textContent = rec.description || "";
+    if (recSaveKwh) recSaveKwh.textContent = `-${Number(rec.potential_saving_kwh || 0).toFixed(2)} kWh / day`;
+    if (recSaveInr) recSaveInr.textContent = `₹${Number(rec.potential_saving_inr || 0).toFixed(2)} / day`;
+    if (recSaveCo2) recSaveCo2.textContent = `${Number(rec.co2_reduction_kg || 0).toFixed(2)} kg CO₂e`;
   }
 
   function updateSavingsDisplay() {
@@ -357,6 +382,9 @@ document.addEventListener("DOMContentLoaded", () => {
           }
           if (tableEmittedVal) {
             tableEmittedVal.textContent = `${data.carbon_emissions_kg.toFixed(2)} kg CO₂e`;
+          }
+          if (data.recommendations && data.recommendations.length > 0) {
+            updateRecommendation(data.recommendations[0]);
           }
           sandboxModal.classList.add("hidden");
         }

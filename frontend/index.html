@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=8" />
+  <link rel="stylesheet" href="styles.css?v=9" />
 </head>
 <body>
 
@@ -229,6 +229,37 @@
           </table>
         </div>
 
+        <!-- Actionable Energy Conservation Recommendation -->
+        <div class="recommendation-panel" id="recPanel">
+          <div class="rec-panel-header">
+            <div class="rec-header-left">
+              <span class="rec-kicker">ENERGY CONSERVATION ADVICE</span>
+              <h3 class="rec-headline" id="recTitle">Natural Cross Ventilation and Fans</h3>
+            </div>
+            <div class="rec-badges-row">
+              <span class="rec-badge category-badge" id="recCategory">Cooling</span>
+              <span class="rec-badge impact-badge" id="recImpact">Medium</span>
+            </div>
+          </div>
+          <p class="rec-description" id="recDescription">
+            Keep evaporative cooler pads clean and utilize high efficiency ceiling fans during evening hours to minimize heavy appliance draw.
+          </p>
+          <div class="rec-metrics-strip">
+            <div class="rec-metric-item">
+              <span class="rec-metric-label">Potential Daily Energy</span>
+              <span class="rec-metric-value" id="recSaveKwh">-0.29 kWh / day</span>
+            </div>
+            <div class="rec-metric-item">
+              <span class="rec-metric-label">Estimated Bill Saving</span>
+              <span class="rec-metric-value" id="recSaveInr">₹1.88 / day</span>
+            </div>
+            <div class="rec-metric-item">
+              <span class="rec-metric-label">Carbon Abatement</span>
+              <span class="rec-metric-value" id="recSaveCo2">0.21 kg CO₂e</span>
+            </div>
+          </div>
+        </div>
+
       </section>
 
       <!-- Right Column: Sidebar Score Card and Callout -->
@@ -408,6 +439,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=8"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>
