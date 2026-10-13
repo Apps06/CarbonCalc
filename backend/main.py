@@ -267,6 +267,178 @@ def generate_forecast(req: ForecastRequest):
     )
 
 
+@app.get("/api/dashboard/summary")
+def get_dashboard_summary(scenario: str = "summer"):
+    global champion_model
+    if champion_model is None:
+        load_artifacts()
+    if champion_model is None:
+        raise HTTPException(status_code=500, detail="Champion model is not loaded.")
+
+    scenarios = {
+        "summer": {
+            "name": "Summer Peak (May)",
+            "lag_1": 10.45,
+            "lag_7": 11.20,
+            "rolling_mean_7": 10.82,
+            "day_of_week": 2,
+            "month": 5,
+            "history_7d": [9.8, 10.2, 10.9, 11.4, 10.6, 11.2, 10.45],
+            "dates_7d": ["May 18", "May 19", "May 20", "May 21", "May 22", "May 23", "May 24"],
+        },
+        "monsoon": {
+            "name": "Monsoon (August)",
+            "lag_1": 7.42,
+            "lag_7": 8.15,
+            "rolling_mean_7": 7.85,
+            "day_of_week": 3,
+            "month": 8,
+            "history_7d": [7.6, 7.9, 8.2, 8.0, 7.8, 8.15, 7.42],
+            "dates_7d": ["Aug 18", "Aug 19", "Aug 20", "Aug 21", "Aug 22", "Aug 23", "Aug 24"],
+        },
+        "winter": {
+            "name": "Winter (November)",
+            "lag_1": 4.85,
+            "lag_7": 5.12,
+            "rolling_mean_7": 5.05,
+            "day_of_week": 4,
+            "month": 11,
+            "history_7d": [5.2, 5.0, 5.3, 4.9, 5.1, 5.12, 4.85],
+            "dates_7d": ["Nov 18", "Nov 19", "Nov 20", "Nov 21", "Nov 22", "Nov 23", "Nov 24"],
+        },
+    }
+
+    selected = scenarios.get(scenario.lower(), scenarios["summer"])
+
+    if DATA_PATH.exists():
+        try:
+            df = pd.read_csv(DATA_PATH)
+            if scenario == "latest" and len(df) > 0:
+                last_row = df.iloc[-1]
+                selected = {
+                    "name": "Latest Meter Telemetry",
+                    "lag_1": float(last_row["lag_1"]),
+                    "lag_7": float(last_row["lag_7"]),
+                    "rolling_mean_7": float(last_row["rolling_mean_7"]),
+                    "day_of_week": int(last_row["day_of_week"]),
+                    "month": int(last_row["month"]),
+                    "history_7d": [round(float(r["target_kwh"]), 2) for _, r in df.tail(7).iterrows()],
+                    "dates_7d": [str(r["date"])[5:] for _, r in df.tail(7).iterrows()],
+                }
+        except Exception:
+            pass
+
+    features = pd.DataFrame([[
+        selected["lag_1"],
+        selected["lag_7"],
+        selected["rolling_mean_7"],
+        selected["day_of_week"],
+        selected["month"],
+    ]], columns=["lag_1", "lag_7", "rolling_mean_7", "day_of_week", "month"])
+
+    prediction = float(champion_model.predict(features)[0])
+    prediction = max(0.0, prediction)
+
+    mae = model_metadata.get("metrics", {}).get("mae_kwh", 0.707)
+    lower_bound = max(0.0, round(prediction - (1.96 * mae), 2))
+    upper_bound = round(prediction + (1.96 * mae), 2)
+
+    carbon_kg = round(prediction * CEA_GRID_EMISSION_FACTOR, 2)
+    trees_offset = round(carbon_kg / TREE_DAILY_ABSORPTION_KG, 1)
+    cost_inr = round(prediction * AVERAGE_DOMESTIC_TARIFF_INR, 2)
+
+    rolling_val = selected["rolling_mean_7"]
+    if rolling_val > 0:
+        diff_pct = round(((prediction - rolling_val) / rolling_val) * 100, 1)
+        if diff_pct < 0:
+            observation = f"Tomorrow's predicted consumption ({prediction:.2f} kWh) is {abs(diff_pct):.1f}% below your recent 7-day average ({rolling_val:.2f} kWh)."
+        elif diff_pct > 0:
+            observation = f"Tomorrow's predicted consumption ({prediction:.2f} kWh) is {diff_pct:.1f}% above your recent 7-day average ({rolling_val:.2f} kWh)."
+        else:
+            observation = f"Tomorrow's predicted consumption ({prediction:.2f} kWh) aligns exactly with your recent 7-day average."
+    else:
+        observation = f"Tomorrow's predicted electricity consumption is {prediction:.2f} kWh based on smart-meter telemetry."
+
+    if prediction <= 5.0:
+        score_grade = "A"
+        score_note = "High Energy Efficiency"
+        score_num = 92
+    elif prediction <= 8.0:
+        score_grade = "B+"
+        score_note = "Moderate Efficiency"
+        score_num = 84
+    elif prediction <= 11.0:
+        score_grade = "B"
+        score_note = "Elevated Seasonal Cooling"
+        score_num = 76
+    else:
+        score_grade = "C"
+        score_note = "Peak Seasonal Load"
+        score_num = 65
+
+    recs = generate_recommendations(
+        forecast_kwh=prediction,
+        lag_1=selected["lag_1"],
+        rolling_mean_7=selected["rolling_mean_7"],
+        month=selected["month"],
+        day_of_week=selected["day_of_week"],
+    )
+
+    primary_rec = recs[0] if recs else None
+
+    history_30d = []
+    dates_30d = []
+    if DATA_PATH.exists():
+        try:
+            df = pd.read_csv(DATA_PATH)
+            if len(df) >= 30:
+                history_30d = [round(float(r["target_kwh"]), 2) for _, r in df.tail(30).iterrows()]
+                dates_30d = [str(r["date"])[5:] for _, r in df.tail(30).iterrows()]
+        except Exception:
+            pass
+
+    return {
+        "scenario": scenario,
+        "scenario_name": selected["name"],
+        "telemetry": {
+            "lag_1": selected["lag_1"],
+            "lag_7": selected["lag_7"],
+            "rolling_mean_7": selected["rolling_mean_7"],
+            "day_of_week": selected["day_of_week"],
+            "month": selected["month"],
+        },
+        "forecast_kwh": round(prediction, 2),
+        "carbon_emissions_kg": carbon_kg,
+        "estimated_cost_inr": cost_inr,
+        "trees_offset_daily": trees_offset,
+        "confidence_interval": {
+            "lower_kwh": lower_bound,
+            "upper_kwh": upper_bound,
+        },
+        "observation": observation,
+        "efficiency": {
+            "grade": score_grade,
+            "score": score_num,
+            "note": score_note,
+        },
+        "history_7d": selected["history_7d"],
+        "dates_7d": selected["dates_7d"],
+        "history_30d": history_30d,
+        "dates_30d": dates_30d,
+        "primary_recommendation": primary_rec.model_dump() if primary_rec else None,
+        "all_recommendations": [r.model_dump() for r in recs],
+        "metadata": {
+            "model": model_metadata.get("champion_model", "Ridge Regression"),
+            "mae_kwh": model_metadata.get("metrics", {}).get("mae_kwh", 0.707),
+            "r2_score": model_metadata.get("metrics", {}).get("r2_score", 0.304),
+            "dataset": "CEEW Harvard Dataverse (Meter BR28)",
+            "emission_factor": CEA_GRID_EMISSION_FACTOR,
+            "tariff_inr": AVERAGE_DOMESTIC_TARIFF_INR,
+        }
+    }
+
+
 # Mount frontend assets if directory exists
 if FRONTEND_DIR.exists():
     app.mount("/", StaticFiles(directory=str(FRONTEND_DIR), html=True), name="frontend")
+

@@ -120,3 +120,17 @@ def test_root_serves_frontend():
     assert response.status_code == 200
     assert "CarbonCalc" in response.text
 
+
+def test_dashboard_summary_endpoint():
+    response = client.get("/api/dashboard/summary?scenario=summer")
+    assert response.status_code == 200
+    data = response.json()
+    assert "forecast_kwh" in data
+    assert "carbon_emissions_kg" in data
+    assert "estimated_cost_inr" in data
+    assert "observation" in data
+    assert "efficiency" in data
+    assert "primary_recommendation" in data
+    assert "history_7d" in data
+
+

@@ -1,344 +1,448 @@
 document.addEventListener("DOMContentLoaded", () => {
   // DOM Elements
+  const backendDot = document.getElementById("backendDot");
   const backendStatus = document.getElementById("backendStatus");
-  const ribbonModel = document.getElementById("ribbonModel");
-  const ribbonMae = document.getElementById("ribbonMae");
-  const ribbonR2 = document.getElementById("ribbonR2");
-  const activeModelBadge = document.getElementById("activeModelBadge");
-  const leaderboardBody = document.getElementById("leaderboardBody");
+  const activeModelTag = document.getElementById("activeModelTag");
 
-  const form = document.getElementById("forecastForm");
-  const submitBtn = document.getElementById("submitBtn");
-  const btnSpinner = document.getElementById("btnSpinner");
+  const forecastKwh = document.getElementById("forecastKwh");
+  const costInr = document.getElementById("costInr");
+  const carbonKg = document.getElementById("carbonKg");
+  const ciBoundsText = document.getElementById("ciBoundsText");
 
-  const lag1Input = document.getElementById("lag1");
-  const lag7Input = document.getElementById("lag7");
-  const rolling7Input = document.getElementById("rolling7");
-  const dayOfWeekSelect = document.getElementById("dayOfWeek");
-  const monthSelect = document.getElementById("month");
+  const observationText = document.getElementById("observationText");
 
-  const forecastValue = document.getElementById("forecastValue");
-  const carbonValue = document.getElementById("carbonValue");
-  const ciPill = document.getElementById("ciPill");
-  const treesValue = document.getElementById("treesValue");
-  const costValue = document.getElementById("costValue");
+  const recTitle = document.getElementById("recTitle");
+  const recCategory = document.getElementById("recCategory");
+  const recReason = document.getElementById("recReason");
+  const saveKwh = document.getElementById("saveKwh");
+  const saveInr = document.getElementById("saveInr");
+  const saveCo2 = document.getElementById("saveCo2");
 
-  const presetSummer = document.getElementById("presetSummer");
-  const presetMonsoon = document.getElementById("presetMonsoon");
-  const presetWinter = document.getElementById("presetWinter");
+  const gaugeGrade = document.getElementById("gaugeGrade");
+  const gaugeStatus = document.getElementById("gaugeStatus");
+  const gaugeCircle = document.getElementById("gaugeCircle");
+  const sideRollingMean = document.getElementById("sideRollingMean");
+  const sideTrees = document.getElementById("sideTrees");
+  const sideScenario = document.getElementById("sideScenario");
 
-  let forecastChart = null;
+  const howItWorksTrigger = document.getElementById("howItWorksTrigger");
+  const howItWorksDrawer = document.getElementById("howItWorksDrawer");
 
-  // Presets based on actual Bareilly BR28 historical seasonal statistics
-  const presets = {
-    summer: { lag1: 10.45, lag7: 11.20, rolling7: 10.82, day: "2", month: "5" },
-    monsoon: { lag1: 7.42, lag7: 8.15, rolling7: 7.85, day: "3", month: "8" },
-    winter: { lag1: 4.85, lag7: 5.12, rolling7: 5.05, day: "4", month: "11" },
-  };
+  const range7d = document.getElementById("range7d");
+  const range30d = document.getElementById("range30d");
 
-  function applyPreset(presetKey, targetBtn) {
-    document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
-    if (targetBtn) targetBtn.classList.add("active");
+  const btnSummer = document.getElementById("btnSummer");
+  const btnMonsoon = document.getElementById("btnMonsoon");
+  const btnWinter = document.getElementById("btnWinter");
 
-    const p = presets[presetKey];
-    lag1Input.value = p.lag1;
-    lag7Input.value = p.lag7;
-    rolling7Input.value = p.rolling7;
-    dayOfWeekSelect.value = p.day;
-    monthSelect.value = p.month;
+  const sandboxToggleBtn = document.getElementById("sandboxToggleBtn");
+  const sandboxForm = document.getElementById("sandboxForm");
+  const inputLag1 = document.getElementById("inputLag1");
+  const inputLag7 = document.getElementById("inputLag7");
+  const inputRolling7 = document.getElementById("inputRolling7");
+  const inputDay = document.getElementById("inputDay");
+  const inputMonth = document.getElementById("inputMonth");
+  const sandboxRunBtn = document.getElementById("sandboxRunBtn");
 
-    // Trigger immediate forecast
-    triggerForecast();
+  let currentDashboardData = null;
+  let activeRange = "7d";
+  let consumptionChart = null;
+
+  // Toggle How It Works drawer
+  if (howItWorksTrigger && howItWorksDrawer) {
+    howItWorksTrigger.addEventListener("click", () => {
+      const isCollapsed = howItWorksDrawer.classList.contains("collapsed");
+      if (isCollapsed) {
+        howItWorksDrawer.classList.remove("collapsed");
+        howItWorksTrigger.classList.add("open");
+      } else {
+        howItWorksDrawer.classList.add("collapsed");
+        howItWorksTrigger.classList.remove("open");
+      }
+    });
   }
 
-  presetSummer.addEventListener("click", () => applyPreset("summer", presetSummer));
-  presetMonsoon.addEventListener("click", () => applyPreset("monsoon", presetMonsoon));
-  presetWinter.addEventListener("click", () => applyPreset("winter", presetWinter));
+  // Toggle What-If Sandbox Form
+  if (sandboxToggleBtn && sandboxForm) {
+    sandboxToggleBtn.addEventListener("click", () => {
+      const isHidden = sandboxForm.classList.contains("hidden");
+      if (isHidden) {
+        sandboxForm.classList.remove("hidden");
+        sandboxToggleBtn.textContent = "Close";
+      } else {
+        sandboxForm.classList.add("hidden");
+        sandboxToggleBtn.textContent = "Configure";
+      }
+    });
+  }
 
-  // Initialize Chart
-  function initChart(historyPoints = [7.2, 7.8, 7.5, 8.1, 7.9, 7.4], forecastPoint = 7.62, lower = 6.23, upper = 9.01) {
-    const canvas = document.getElementById("forecastChart");
+  // Range Toggle (7d vs 30d)
+  if (range7d && range30d) {
+    range7d.addEventListener("click", () => {
+      if (activeRange === "7d") return;
+      activeRange = "7d";
+      range7d.classList.add("active");
+      range30d.classList.remove("active");
+      renderChart();
+    });
+
+    range30d.addEventListener("click", () => {
+      if (activeRange === "30d") return;
+      activeRange = "30d";
+      range30d.classList.add("active");
+      range7d.classList.remove("active");
+      renderChart();
+    });
+  }
+
+  // Scenario Buttons
+  const scenarioBtns = [btnSummer, btnMonsoon, btnWinter];
+  scenarioBtns.forEach(btn => {
+    if (!btn) return;
+    btn.addEventListener("click", () => {
+      scenarioBtns.forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const scenario = btn.getAttribute("data-scenario") || "summer";
+      loadDashboardData(scenario);
+    });
+  });
+
+  // Chart Rendering
+  function renderChart() {
+    if (!currentDashboardData) return;
+    const canvas = document.getElementById("consumptionChart");
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
-    if (forecastChart) {
-      forecastChart.destroy();
-      forecastChart = null;
+
+    if (consumptionChart) {
+      consumptionChart.destroy();
+      consumptionChart = null;
     }
 
-    const labels = ["T-6", "T-5", "T-4", "T-3", "T-2", "Yesterday", "Forecast"];
-    const lastHist = historyPoints[historyPoints.length - 1];
-    const historyData = [...historyPoints, null];
-    const forecastData = [null, null, null, null, null, lastHist, forecastPoint];
-    const upperData = [null, null, null, null, null, lastHist, upper];
-    const lowerData = [null, null, null, null, null, lastHist, lower];
+    let labels = [];
+    let historyVals = [];
+    const forecastVal = currentDashboardData.forecast_kwh;
 
-    forecastChart = new Chart(ctx, {
+    if (activeRange === "7d") {
+      labels = currentDashboardData.dates_7d ? [...currentDashboardData.dates_7d, "Tomorrow"] : ["T-6", "T-5", "T-4", "T-3", "T-2", "Yesterday", "Tomorrow"];
+      historyVals = currentDashboardData.history_7d ? [...currentDashboardData.history_7d] : [8.2, 8.8, 9.1, 8.5, 9.4, 8.9, 8.1];
+    } else {
+      if (currentDashboardData.history_30d && currentDashboardData.history_30d.length >= 14) {
+        labels = [...currentDashboardData.dates_30d, "Tomorrow"];
+        historyVals = [...currentDashboardData.history_30d];
+      } else {
+        // Fallback smooth 14-day sequence
+        labels = ["D-13", "D-11", "D-9", "D-7", "D-5", "D-3", "D-1", "Tomorrow"];
+        historyVals = [7.8, 8.2, 8.6, 9.1, 8.8, 8.4, 8.1];
+      }
+    }
+
+    const lastHist = historyVals[historyVals.length - 1];
+    const chartHistory = [...historyVals, null];
+
+    // Dashed forecast line starting from the last observed day
+    const chartForecast = new Array(historyVals.length - 1).fill(null);
+    chartForecast.push(lastHist);
+    chartForecast.push(forecastVal);
+
+    // Soft gradient fill
+    const gradHistory = ctx.createLinearGradient(0, 0, 0, 220);
+    gradHistory.addColorStop(0, "rgba(45, 85, 66, 0.16)");
+    gradHistory.addColorStop(1, "rgba(45, 85, 66, 0.0)");
+
+    const gradForecast = ctx.createLinearGradient(0, 0, 0, 220);
+    gradForecast.addColorStop(0, "rgba(37, 66, 52, 0.22)");
+    gradForecast.addColorStop(1, "rgba(37, 66, 52, 0.0)");
+
+    consumptionChart = new Chart(ctx, {
       type: "line",
       data: {
         labels: labels,
         datasets: [
           {
-            label: "Historical Consumption (kWh)",
-            data: historyData,
-            borderColor: "#9ca3af",
-            backgroundColor: "rgba(156, 163, 175, 0.08)",
+            label: "Observed Telemetry (kWh)",
+            data: chartHistory,
+            borderColor: "#4a785c",
+            backgroundColor: gradHistory,
             borderWidth: 2,
-            tension: 0.3,
-            pointBackgroundColor: "#9ca3af",
-            pointRadius: 4,
+            tension: 0.28,
+            fill: true,
+            pointBackgroundColor: "#4a785c",
+            pointBorderColor: "#ffffff",
+            pointBorderWidth: 1.5,
+            pointRadius: 3.5,
           },
           {
-            label: "Forecast (kWh)",
-            data: forecastData,
-            borderColor: "#34a85a",
-            backgroundColor: "rgba(52, 168, 90, 0.10)",
-            borderWidth: 2.5,
+            label: "Forecast for Tomorrow (kWh)",
+            data: chartForecast,
+            borderColor: "#1b3327",
+            backgroundColor: gradForecast,
+            borderWidth: 2.4,
             borderDash: [5, 4],
-            pointBackgroundColor: "#34a85a",
-            pointBorderColor: "#fff",
-            pointRadius: 6,
-            pointHoverRadius: 8,
-          },
-          {
-            label: "95% CI Upper",
-            data: upperData,
-            borderColor: "rgba(52, 168, 90, 0.2)",
-            borderWidth: 1,
-            pointRadius: 0,
-            fill: false,
-          },
-          {
-            label: "95% CI Lower",
-            data: lowerData,
-            borderColor: "rgba(52, 168, 90, 0.2)",
-            borderWidth: 1,
-            pointRadius: 0,
-            fill: false,
+            tension: 0.2,
+            fill: true,
+            pointBackgroundColor: "#1b3327",
+            pointBorderColor: "#ffffff",
+            pointBorderWidth: 2,
+            pointRadius: 5.5,
+            pointHoverRadius: 7,
           }
         ]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        animation: { duration: 320 },
         plugins: {
           legend: {
             display: true,
+            position: "top",
+            align: "end",
             labels: {
-              color: "#6b7280",
-              font: { family: "'Inter', sans-serif", size: 11 },
-              filter: (item) => !item.text.includes("CI")
+              boxWidth: 12,
+              color: "#58635b",
+              font: { family: "'Inter', sans-serif", size: 11, weight: 500 }
             }
           },
           tooltip: {
-            backgroundColor: "#fff",
-            titleColor: "#111827",
-            bodyColor: "#374151",
-            borderColor: "#e5e8ed",
+            backgroundColor: "rgba(255, 255, 255, 0.96)",
+            titleColor: "#18221c",
+            bodyColor: "#34453b",
+            borderColor: "rgba(37, 66, 52, 0.12)",
             borderWidth: 1,
-            padding: 10,
+            cornerRadius: 8,
+            padding: 9,
+            displayColors: false,
+            titleFont: { weight: 600, size: 12 },
+            bodyFont: { weight: 500, size: 12 },
+            callbacks: {
+              label: function(context) {
+                return `${context.parsed.y.toFixed(2)} kWh`;
+              }
+            }
           }
         },
         scales: {
           x: {
-            grid: { color: "rgba(0,0,0,0.04)" },
-            ticks: { color: "#9ca3af", font: { size: 11 } }
+            grid: { display: false },
+            ticks: { color: "#869089", font: { size: 10.5 } }
           },
           y: {
-            grid: { color: "rgba(0,0,0,0.04)" },
-            ticks: { color: "#9ca3af", font: { size: 11 } },
-            title: { display: true, text: "kWh", color: "#9ca3af", font: { size: 11 } }
+            beginAtZero: false,
+            grid: { color: "rgba(37, 66, 52, 0.05)" },
+            ticks: { color: "#869089", font: { size: 10.5 } },
+            title: { display: true, text: "kWh", color: "#869089", font: { size: 10.5, weight: 600 } }
           }
         }
       }
     });
   }
 
-  // Fetch Telemetry on Mount
-  async function fetchTelemetry() {
-    try {
-      const metaRes = await fetch("/api/model/metadata");
-      if (metaRes.ok) {
-        const meta = await metaRes.json();
-        ribbonModel.textContent = meta.champion_model || "Ridge Regressor";
-        activeModelBadge.textContent = `Model: ${meta.champion_model || "Ridge Regressor"}`;
-        ribbonMae.innerHTML = `${meta.metrics.mae_kwh.toFixed(3)} <small>kWh</small>`;
-        ribbonR2.textContent = meta.metrics.r2_score.toFixed(3);
-        backendStatus.textContent = "Connected";
-        backendStatus.style.color = "#34a85a";
-      }
+  // Update UI Elements with Dashboard Response
+  function updateDashboardUI(data) {
+    currentDashboardData = data;
 
-      const compRes = await fetch("/api/model/comparison");
-      if (compRes.ok) {
-        const compList = await compRes.json();
-        renderLeaderboard(compList);
-      }
-    } catch (e) {
-      console.warn("API telemetry fetch error:", e);
-      backendStatus.textContent = "Local Offline Mode";
-      backendStatus.style.color = "#f59e0b";
+    // Forecast Hero Numbers
+    forecastKwh.textContent = Number(data.forecast_kwh).toFixed(2);
+    costInr.textContent = `₹${Number(data.estimated_cost_inr).toFixed(2)}`;
+    carbonKg.textContent = Number(data.carbon_emissions_kg).toFixed(2);
+
+    if (data.confidence_interval) {
+      ciBoundsText.textContent = `${data.confidence_interval.lower_kwh} kWh to ${data.confidence_interval.upper_kwh} kWh based on held-out residual variance.`;
+    }
+
+    if (data.metadata && data.metadata.model) {
+      activeModelTag.textContent = `Model: ${data.metadata.model}`;
+    }
+
+    // Dynamic Data-Backed Observation
+    observationText.textContent = data.observation || "Tomorrow's predicted consumption is aligned with your recent consumption pattern.";
+
+    // Primary Recommendation
+    if (data.primary_recommendation) {
+      const rec = data.primary_recommendation;
+      recTitle.textContent = rec.title;
+      recCategory.textContent = rec.category;
+      recReason.textContent = rec.description;
+      saveKwh.textContent = `Save ~${Number(rec.potential_saving_kwh).toFixed(1)} kWh/day`;
+      saveInr.textContent = `Save ~₹${Number(rec.potential_saving_inr).toFixed(1)}/day`;
+      saveCo2.textContent = `Cut ${Number(rec.co2_reduction_kg).toFixed(2)} kg CO₂`;
+    }
+
+    // Circular Radial Efficiency Gauge
+    if (data.efficiency) {
+      gaugeGrade.textContent = data.efficiency.grade || "B+";
+      gaugeStatus.textContent = data.efficiency.note || "Moderate Efficiency";
+
+      // Circumference = 2 * PI * 68 = ~427
+      // 100 score -> dashoffset = 427 * (1 - score / 100)
+      const score = data.efficiency.score || 84;
+      const totalCircumference = 427;
+      const offset = totalCircumference * (1 - (score / 100));
+      gaugeCircle.style.strokeDashoffset = String(Math.max(20, offset));
+    }
+
+    // Supporting Details
+    if (data.telemetry) {
+      sideRollingMean.textContent = `${Number(data.telemetry.rolling_mean_7).toFixed(2)} kWh`;
+      inputLag1.value = data.telemetry.lag_1;
+      inputLag7.value = data.telemetry.lag_7;
+      inputRolling7.value = data.telemetry.rolling_mean_7;
+      inputDay.value = String(data.telemetry.day_of_week);
+      inputMonth.value = String(data.telemetry.month);
+    }
+
+    sideTrees.textContent = `${Number(data.trees_offset_daily).toFixed(0)} tree-days`;
+    sideScenario.textContent = data.scenario_name || "Active Profile";
+
+    // Re-render chart
+    renderChart();
+  }
+
+  // Load Dashboard Data from Backend
+  async function loadDashboardData(scenario = "summer") {
+    try {
+      const res = await fetch(`/api/dashboard/summary?scenario=${encodeURIComponent(scenario)}`);
+      if (!res.ok) throw new Error("Dashboard summary API failed");
+      const data = await res.json();
+
+      backendStatus.textContent = "Connected";
+      backendDot.classList.remove("offline");
+      updateDashboardUI(data);
+
+    } catch (err) {
+      console.warn("Could not load /api/dashboard/summary:", err);
+      backendStatus.textContent = "Offline Demonstration";
+      backendDot.classList.add("offline");
+
+      // Robust fallback object
+      const fallback = {
+        scenario: scenario,
+        scenario_name: scenario === "winter" ? "Winter (Nov)" : scenario === "monsoon" ? "Monsoon (Aug)" : "Summer Peak (May)",
+        telemetry: {
+          lag_1: scenario === "winter" ? 4.85 : scenario === "monsoon" ? 7.42 : 10.45,
+          lag_7: scenario === "winter" ? 5.12 : scenario === "monsoon" ? 8.15 : 11.20,
+          rolling_mean_7: scenario === "winter" ? 5.05 : scenario === "monsoon" ? 7.85 : 10.82,
+          day_of_week: 2,
+          month: scenario === "winter" ? 11 : scenario === "monsoon" ? 8 : 5,
+        },
+        forecast_kwh: scenario === "winter" ? 4.88 : scenario === "monsoon" ? 7.56 : 10.35,
+        carbon_emissions_kg: scenario === "winter" ? 3.49 : scenario === "monsoon" ? 5.41 : 7.41,
+        estimated_cost_inr: scenario === "winter" ? 31.72 : scenario === "monsoon" ? 49.14 : 67.28,
+        trees_offset_daily: scenario === "winter" ? 58.6 : scenario === "monsoon" ? 90.8 : 124.3,
+        confidence_interval: {
+          lower_kwh: scenario === "winter" ? 3.50 : scenario === "monsoon" ? 6.18 : 8.96,
+          upper_kwh: scenario === "winter" ? 6.26 : scenario === "monsoon" ? 8.94 : 11.74,
+        },
+        observation: scenario === "monsoon"
+          ? "Tomorrow's predicted consumption (7.56 kWh) is 3.7% below your recent 7-day average (7.85 kWh)."
+          : "Tomorrow's predicted consumption aligns with historical seasonal smart-meter readings.",
+        efficiency: {
+          grade: scenario === "winter" ? "A" : scenario === "monsoon" ? "B+" : "B",
+          score: scenario === "winter" ? 92 : scenario === "monsoon" ? 84 : 76,
+          note: scenario === "winter" ? "High Energy Efficiency" : "Moderate Seasonal Efficiency",
+        },
+        history_7d: scenario === "monsoon" ? [7.6, 7.9, 8.2, 8.0, 7.8, 8.15, 7.42] : [9.8, 10.2, 10.9, 11.4, 10.6, 11.2, 10.45],
+        dates_7d: ["T-6", "T-5", "T-4", "T-3", "T-2", "Yesterday"],
+        primary_recommendation: {
+          category: scenario === "winter" ? "Heating" : "Cooling",
+          title: scenario === "winter" ? "Limit Water Geyser to 15 Minute Cycles" : "Optimize AC Setpoint to 24°C",
+          description: scenario === "winter"
+            ? "Water geysers consume 2000W continuously. Turning off power after 15 to 20 minutes prevents wasteful repetitive heating."
+            : "Air conditioning contributes substantially to household electricity use during peak months. Raising thermostats to 24°C saves ~6% electricity per degree.",
+          potential_saving_kwh: 1.5,
+          potential_saving_inr: 9.75,
+          co2_reduction_kg: 1.07,
+        },
+        metadata: {
+          model: "Ridge Regression",
+          mae_kwh: 0.707,
+          r2_score: 0.304,
+        }
+      };
+      updateDashboardUI(fallback);
     }
   }
 
-  function renderLeaderboard(list) {
-    if (!list || !list.length) return;
-    leaderboardBody.innerHTML = "";
-    list.forEach(item => {
-      const isChampion = item.model.includes("Ridge") || item.model.includes("Gradient");
-      const isBaseline = item.model.toLowerCase().includes("baseline") || item.model.toLowerCase().includes("mean");
+  // Handle Custom What-If Sandbox Form Submission
+  if (sandboxForm) {
+    sandboxForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      sandboxRunBtn.disabled = true;
+      sandboxRunBtn.textContent = "Calculating...";
 
-      let badgeClass = "candidate";
-      let roleText = "Candidate Model";
-      if (item.model.includes("Ridge")) {
-        badgeClass = "champion";
-        roleText = "Champion Model";
-      } else if (isBaseline) {
-        badgeClass = "baseline";
-        roleText = "Heuristic Benchmark";
+      const payload = {
+        lag_1: parseFloat(inputLag1.value) || 0,
+        lag_7: parseFloat(inputLag7.value) || 0,
+        rolling_mean_7: parseFloat(inputRolling7.value) || 0,
+        day_of_week: parseInt(inputDay.value, 10),
+        month: parseInt(inputMonth.value, 10),
+      };
+
+      try {
+        const res = await fetch("/api/forecast", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+
+        if (!res.ok) throw new Error("Forecast failed");
+        const data = await res.json();
+
+        // Update forecast numbers
+        forecastKwh.textContent = Number(data.forecast_kwh).toFixed(2);
+        costInr.textContent = `₹${Number(data.estimated_cost_inr).toFixed(2)}`;
+        carbonKg.textContent = Number(data.carbon_emissions_kg).toFixed(2);
+
+        if (data.confidence_interval) {
+          ciBoundsText.textContent = `${data.confidence_interval.lower_kwh} kWh to ${data.confidence_interval.upper_kwh} kWh based on held-out residual variance.`;
+        }
+
+        // Calculate dynamic observation
+        const rolling = payload.rolling_mean_7;
+        if (rolling > 0) {
+          const diffPct = (((data.forecast_kwh - rolling) / rolling) * 100).toFixed(1);
+          if (diffPct < 0) {
+            observationText.textContent = `Custom prediction (${data.forecast_kwh.toFixed(2)} kWh) is ${Math.abs(diffPct)}% below entered 7-day average.`;
+          } else {
+            observationText.textContent = `Custom prediction (${data.forecast_kwh.toFixed(2)} kWh) is ${diffPct}% above entered 7-day average.`;
+          }
+        }
+
+        // Update recommendation if provided
+        if (data.recommendations && data.recommendations.length > 0) {
+          const rec = data.recommendations[0];
+          recTitle.textContent = rec.title;
+          recCategory.textContent = rec.category;
+          recReason.textContent = rec.description;
+          saveKwh.textContent = `Save ~${Number(rec.potential_saving_kwh).toFixed(1)} kWh/day`;
+          saveInr.textContent = `Save ~₹${Number(rec.potential_saving_inr).toFixed(1)}/day`;
+          saveCo2.textContent = `Cut ${Number(rec.co2_reduction_kg).toFixed(2)} kg CO₂`;
+        }
+
+        // Update current dashboard data for chart
+        if (currentDashboardData) {
+          currentDashboardData.forecast_kwh = data.forecast_kwh;
+          currentDashboardData.history_7d = [
+            payload.rolling_mean_7 * 0.95,
+            payload.rolling_mean_7 * 1.05,
+            payload.lag_7,
+            payload.rolling_mean_7 * 0.98,
+            payload.rolling_mean_7 * 1.02,
+            payload.lag_1,
+          ];
+          renderChart();
+        }
+
+      } catch (err) {
+        console.error("Custom forecast error:", err);
+      } finally {
+        sandboxRunBtn.disabled = false;
+        sandboxRunBtn.textContent = "Calculate Custom Forecast";
       }
-
-      const row = document.createElement("tr");
-      row.innerHTML = `
-        <td><strong>${item.model}</strong></td>
-        <td class="${item.mae_kwh < 1.0 ? 'text-success' : 'text-danger'}">${Number(item.mae_kwh).toFixed(3)} kWh</td>
-        <td>${Number(item.rmse_kwh).toFixed(3)} kWh</td>
-        <td>${item.r2_score !== undefined ? Number(item.r2_score).toFixed(3) : "N/A"}</td>
-        <td><span class="badge ${badgeClass}">${roleText}</span></td>
-        <td>Logged in MLflow</td>
-      `;
-      leaderboardBody.appendChild(row);
     });
   }
 
-  // Generate Forecast
-  async function triggerForecast() {
-    const payload = {
-      lag_1: parseFloat(lag1Input.value) || 0,
-      lag_7: parseFloat(lag7Input.value) || 0,
-      rolling_mean_7: parseFloat(rolling7Input.value) || 0,
-      day_of_week: parseInt(dayOfWeekSelect.value, 10),
-      month: parseInt(monthSelect.value, 10),
-    };
-
-    btnSpinner.classList.remove("hidden");
-    submitBtn.disabled = true;
-
-    try {
-      const res = await fetch("/api/forecast", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-
-      if (!res.ok) throw new Error("Forecast request failed");
-      const data = await res.json();
-
-      // Update UI with real outputs
-      forecastValue.textContent = data.forecast_kwh.toFixed(2);
-      carbonValue.textContent = data.carbon_emissions_kg.toFixed(2);
-      treesValue.textContent = data.trees_offset_daily.toFixed(1);
-      costValue.textContent = `₹${data.estimated_cost_inr.toFixed(2)}`;
-      ciPill.innerHTML = `95% Confidence: <strong>${data.confidence_interval.lower_kwh} kWh to ${data.confidence_interval.upper_kwh} kWh</strong>`;
-
-      // Update Chart
-      const historyMock = [
-        Math.max(1, payload.rolling_mean_7 * 0.95),
-        Math.max(1, payload.rolling_mean_7 * 1.05),
-        payload.lag_7,
-        Math.max(1, payload.rolling_mean_7 * 0.98),
-        Math.max(1, payload.rolling_mean_7 * 1.02),
-        payload.lag_1,
-      ];
-      initChart(historyMock, data.forecast_kwh, data.confidence_interval.lower_kwh, data.confidence_interval.upper_kwh);
-
-      // Render Actionable Recommendations
-      if (data.recommendations) {
-        renderRecommendations(data.recommendations);
-      }
-
-    } catch (err) {
-      console.error(err);
-      // Fallback local formula if backend disconnected
-      const est = Math.max(1.0, (payload.lag_1 * 0.6) + (payload.rolling_mean_7 * 0.4));
-      forecastValue.textContent = est.toFixed(2);
-      carbonValue.textContent = (est * 0.716).toFixed(2);
-      treesValue.textContent = ((est * 0.716) / 0.0596).toFixed(1);
-      costValue.textContent = `₹${(est * 6.5).toFixed(2)}`;
-      ciPill.innerHTML = `95% Confidence: <strong>${(est - 1.4).toFixed(2)} kWh to ${(est + 1.4).toFixed(2)} kWh</strong>`;
-
-      renderRecommendations([
-        {
-          category: "Efficiency",
-          impact_level: "High Impact",
-          title: "Optimize AC Setpoint to 24°C",
-          description: "Setting cooling thermostats to 24°C saves approximately 6% electricity per degree compared to 18°C.",
-          potential_saving_kwh: 1.5,
-          potential_saving_inr: 9.75,
-          co2_reduction_kg: 1.07
-        },
-        {
-          category: "Standby",
-          impact_level: "Quick Win",
-          title: "Eliminate Idle Standby Power",
-          description: "Switch off entertainment units and set top boxes overnight at the wall switch to cut continuous phantom drain.",
-          potential_saving_kwh: 0.45,
-          potential_saving_inr: 2.9,
-          co2_reduction_kg: 0.32
-        }
-      ]);
-    } finally {
-      btnSpinner.classList.add("hidden");
-      submitBtn.disabled = false;
-    }
-  }
-
-  function renderRecommendations(recommendations) {
-    const list = document.getElementById("recList");
-    const totalPill = document.getElementById("recTotalPill");
-    if (!list) return;
-
-    if (!recommendations || recommendations.length === 0) {
-      list.innerHTML = `<p style="font-size:0.82rem;color:var(--gray-500);">No specific alerts for current parameters.</p>`;
-      if (totalPill) totalPill.style.display = "none";
-      return;
-    }
-
-    let totalSavedKwh = 0;
-    let totalSavedInr = 0;
-
-    list.innerHTML = recommendations.map(rec => {
-      totalSavedKwh += rec.potential_saving_kwh || 0;
-      totalSavedInr += rec.potential_saving_inr || 0;
-      const impactClass = (rec.impact_level || "").toLowerCase().replace(/\s+/g, "-");
-
-      return `
-        <div class="rec-card">
-          <div class="rec-card-top">
-            <span class="rec-category">${rec.category}</span>
-            <span class="rec-impact ${impactClass}">${rec.impact_level}</span>
-          </div>
-          <div class="rec-card-title">${rec.title}</div>
-          <div class="rec-card-desc">${rec.description}</div>
-          <div class="rec-card-metrics">
-            <span class="rec-metric-chip">Save ~${rec.potential_saving_kwh.toFixed(1)} kWh/day</span>
-            <span class="rec-metric-chip">Save ~₹${rec.potential_saving_inr.toFixed(1)}/day</span>
-            <span class="rec-metric-chip">Cut ${rec.co2_reduction_kg.toFixed(2)} kg CO₂</span>
-          </div>
-        </div>
-      `;
-    }).join("");
-
-    if (totalPill) {
-      totalPill.style.display = "inline-block";
-      totalPill.textContent = `Potential Savings: ~${totalSavedKwh.toFixed(1)} kWh / ₹${totalSavedInr.toFixed(0)} daily`;
-    }
-  }
-
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    triggerForecast();
-  });
-
-  // Initial Boot
-  fetchTelemetry();
-  triggerForecast();
+  // Initial Instant Load
+  loadDashboardData("monsoon");
 });
