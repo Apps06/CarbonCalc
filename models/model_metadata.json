@@ -1,0 +1,21 @@
+{
+  "champion_model": "Ridge Regression",
+  "metrics": {
+    "mae_kwh": 0.7072625151480045,
+    "rmse_kwh": 1.3706995735597678,
+    "r2_score": 0.3037505649144203
+  },
+  "feature_columns": [
+    "lag_1",
+    "lag_7",
+    "rolling_mean_7",
+    "day_of_week",
+    "month"
+  ],
+  "target_column": "target_kwh",
+  "train_rows": 620,
+  "test_rows": 156,
+  "test_start": "2021-05-29",
+  "test_end": "2021-10-31",
+  "champion_file": "champion_model.joblib"
+}
