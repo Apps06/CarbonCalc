@@ -1,0 +1,85 @@
+import pytest
+from fastapi.testclient import TestClient
+from backend.main import app
+
+client = TestClient(app)
+
+
+def test_health_check_endpoint():
+    response = client.get("/health")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["status"] == "healthy"
+    assert data["model_loaded"] is True
+    assert data["champion_model"] == "Ridge Regression"
+
+
+def test_metadata_endpoint():
+    response = client.get("/api/model/metadata")
+    assert response.status_code == 200
+    data = response.json()
+    assert "champion_model" in data
+    assert "metrics" in data
+    assert "mae_kwh" in data["metrics"]
+
+
+def test_comparison_endpoint():
+    response = client.get("/api/model/comparison")
+    assert response.status_code == 200
+    data = response.json()
+    assert isinstance(data, list)
+    assert len(data) >= 4
+    models = [row["model"] for row in data]
+    assert "Ridge Regression" in models
+    assert "Random Forest" in models
+    assert "Gradient Boosting" in models
+    assert "Mean baseline" in models
+
+
+def test_forecast_endpoint_valid():
+    payload = {
+        "lag_1": 8.5,
+        "lag_7": 9.2,
+        "rolling_mean_7": 8.9,
+        "day_of_week": 3,
+        "month": 8,
+    }
+    response = client.post("/api/forecast", json=payload)
+    assert response.status_code == 200
+    data = response.json()
+    assert "forecast_kwh" in data
+    assert data["forecast_kwh"] > 0
+    assert "carbon_emissions_kg" in data
+    assert data["carbon_emissions_kg"] > 0
+    assert "trees_offset_daily" in data
+    assert "confidence_interval" in data
+    assert data["confidence_interval"]["lower_kwh"] <= data["forecast_kwh"] <= data["confidence_interval"]["upper_kwh"]
+
+
+def test_forecast_endpoint_invalid_values():
+    # Negative lag_1 should fail validation
+    payload = {
+        "lag_1": -5.0,
+        "lag_7": 9.2,
+        "rolling_mean_7": 8.9,
+        "day_of_week": 3,
+        "month": 8,
+    }
+    response = client.post("/api/forecast", json=payload)
+    assert response.status_code == 422
+
+
+def test_historical_samples_endpoint():
+    response = client.get("/api/data/samples?limit=10")
+    assert response.status_code == 200
+    data = response.json()
+    assert isinstance(data, list)
+    assert len(data) == 10
+    assert "target_kwh" in data[0]
+
+
+def test_root_serves_frontend():
+    response = client.get("/")
+    assert response.status_code == 200
+    assert "CarbonCalc" in response.text
+
