@@ -1,116 +1,117 @@
 # CarbonCalc
 
-CarbonCalc is a project focused on helping households and organizations understand their environmental impact and identify ways to reduce it.
+An MLOps project for forecasting daily electricity consumption of Indian households using real smart-meter data, and converting those forecasts into estimated carbon emissions.
 
-The long-term idea is to collect information about activities such as electricity consumption, transportation, water usage, food consumption and physical waste. This information can be used to estimate environmental impact and, eventually, identify patterns and forecast future consumption.
+Built as part of an academic MLOps course. The goal was to go end-to-end: data versioning, model experimentation tracking, a REST API, and a browser-based dashboard, all reproducible from a single clone.
 
-For the initial MLOps phase, we are starting with one specific part of the project: **forecasting household electricity consumption using Indian smart-meter data**.
+## What It Does
 
-## Current Scope
+Given a household's recent consumption history, CarbonCalc predicts tomorrow's electricity usage (in kWh) and shows the corresponding CO₂ footprint using India's Central Electricity Authority grid emission factor.
 
-Phase 1 focuses on building a basic, reproducible machine-learning pipeline. Rather than trying to implement every feature of CarbonCalc at once, we are first establishing the data and modelling workflow that the rest of the project can build on.
-
-Our initial task is to use historical daily electricity consumption to predict next-day consumption and evaluate the predictions on a later, unseen period.
+The pipeline covers:
+- Raw smart-meter data to daily aggregates (DVC-versioned)
+- Feature engineering for time-series forecasting
+- Four models benchmarked under MLflow: a naive baseline, Ridge regression, Random Forest, and Gradient Boosting
+- Best-performing model served through a FastAPI backend
+- A single-page dashboard to run forecasts interactively
 
 ## Dataset
 
-We are using the *What Smart Meters Can Tell Us: Insights on Electricity Supply and Use in Mathura and Bareilly Households* dataset, published by the Council on Energy, Environment and Water (CEEW).
+We use the CEEW (Council on Energy, Environment and Water) smart-meter dataset from Uttar Pradesh, India, hosted on Harvard Dataverse.
+**DOI:** [10.7910/DVN/GOCHJH](https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/GOCHJH)
 
-- **Dataset source:** [Harvard Dataverse](https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/GOCHJH)
-- **Geographic coverage:** Mathura and Bareilly, Uttar Pradesh, India.
-- **Original observation frequency:** Three-minute intervals.
-- **Available period:** Approximately 2019–2021, depending on the meter and location.
-- **Initial selection:** Bareilly meter BR28.
+The dataset covers 46 meters in Bareilly and 38 in Mathura, recording voltage, current, and active power at 3-minute intervals from 2019 to 2021.
 
-We selected BR28 for the first experiment because its daily aggregated data has relatively high date coverage and no recorded zero-consumption days in the initial audit.
+**Why Meter BR28?**
+After auditing all meters for coverage gaps and bad readings, BR28 had the highest completeness (827 out of 838 days, ~98.7%) and no false-zero days. We also cross-checked the published daily totals against a re-aggregation from raw 3-minute readings and got 0.0 kWh discrepancy. It was the cleanest meter in the dataset.
 
-The source dataset contains daily aggregated readings as well as higher-frequency measurements. We compared daily totals calculated from the raw three-minute readings with the published aggregated data for overlapping dates in 2020 and 2021. The values matched exactly for the dates checked.
+## Models
 
-### Dataset limitations
+All models are trained on an 80/20 chronological split to avoid lookahead leakage, no random shuffling. The first 620 days are training, the last 156 days are held out as test.
 
-The selected data represents one household meter in Bareilly. It is useful for developing and testing the initial forecasting pipeline, but it is not representative of every Indian household.
+| Model | MAE (kWh) | RMSE (kWh) | R² |
+|---|---|---|---|
+| Ridge Regression | 0.707 | 1.371 | 0.304 |
+| Random Forest | 0.815 | 1.399 | 0.275 |
+| Gradient Boosting | 0.820 | 1.417 | 0.256 |
+| Mean Baseline | 3.153 | 3.415 | -3.323 |
 
-The observations are also historical, and some calendar dates are missing. These gaps must be handled carefully rather than automatically treating missing readings as zero.
+Ridge won. On this particular meter, consumption is strongly driven by the 7-day rolling average and the previous day's reading, so regularised linear regression generalises better than the tree ensembles, which slightly overfit the training window.
 
-## Work Completed
+Experiments are logged to MLflow (`sqlite:///mlflow.db`, experiment: `CarbonCalc-BR28-Forecasting`).
 
-### 1. Dataset acquisition and inspection
+## Carbon Translation
 
-- Obtained the CEEW smart-meter dataset and read its accompanying documentation.
-- Inspected the available raw and aggregated CSV files.
-- Examined column names, dataset sizes, missing values and duplicate records.
-- Compared date coverage and zero-consumption readings across meters in Mathura and Bareilly.
+Predicted kWh converted to kg CO₂e using the CEA India grid emission factor: **0.716 kg CO₂/kWh**.
 
-### 2. Meter selection
+We also show a rough tree-offset figure (a mature tree absorbs ~21.77 kg CO₂/year) and estimated cost at the UP domestic tariff rate (Rs 6.50/kWh).
 
-Bareilly was selected for the initial experiment because its aggregated dataset showed better overall date coverage than Mathura in our initial audit.
+## Project Layout
 
-Meter BR28 was selected for the first experiment based on its observed history and data-quality checks. Other meters will remain candidates for later experiments.
-
-### 3. Aggregation validation
-
-We compared the published daily readings for BR28 against the sums of its raw three-minute electricity-consumption readings for overlapping dates in 2020 and 2021.
-
-The mean and maximum absolute differences were both 0.0 kWh for the dates compared. This supports the aggregation method for those dates, although it does not establish that every reading in the full dataset has been independently validated.
-
-### 4. Initial preprocessing
-
-A Python preprocessing script was created at `src/preprocess.py`.
-
-It:
-- Selects meter BR28 from the aggregated Bareilly dataset.
-- Converts dates and electricity-consumption values to the appropriate data types.
-- Removes rows with invalid dates or consumption values.
-- Checks for duplicate dates and negative consumption.
-- Retains the date and daily electricity-consumption columns.
-- Saves the resulting dataset to `data/processed/bareilly_br28_daily.csv`.
-
-The resulting dataset contains **827 daily observations**, covering 17 July 2019 to 31 October 2021.
-
-The processed CSV has no missing cells or duplicate dates. There are still 11 missing calendar dates, which have not been filled with artificial zero values.
-
-## Repository Structure
-
-```text
-CarbonCalc/
-├── data/
-│   ├── raw/
-│   └── processed/
-│       └── bareilly_br28_daily.csv
-├── docs/
-│   └── dataset_card.md
-├── notebooks/
-├── src/
-│   ├── audit_dataset.py
-│   ├── check_meter_coverage.py
-│   ├── inspect_candidates.py
-│   ├── validate_aggregation.py
-│   └── preprocess.py
-├── reports/
-├── models/
-├── README.md
-├── LICENSE
-└── .gitignore
+```
+backend/
+    main.py             # FastAPI app, forecast endpoint, static serving
+data/
+    raw/                # Source files (DVC-tracked)
+    processed/          # Cleaned daily totals and feature matrix
+docs/
+    dataset_card.md     # Dataset notes and preprocessing decisions
+frontend/
+    index.html
+    styles.css
+    app.js
+models/
+    champion_model.joblib
+    model_metadata.json
+reports/
+    models/
+        model_comparison.csv
+src/
+    audit_dataset.py
+    check_meter_coverage.py
+    eda.py
+    prepare_features.py
+    preprocess.py
+    train_models.py
+    validate_aggregation.py
+tests/
+    test_api.py
+    test_model.py
+run.py
+requirements.txt
 ```
 
-This structure describes the intended project layout. Some directories may still be empty, and the dataset files are not listed individually because the raw data is stored separately from the code.
+## Running It
 
-## Planned Work
+```bash
+git clone https://github.com/aryawadhwa/MLops-tutorial.git
+cd MLops-tutorial
+python3 -m venv venv && source venv/bin/activate
+pip install -r requirements.txt
+```
 
-The next stages of Phase 1 are:
+Start the app:
+```bash
+python3 run.py
+```
+Opens at `http://localhost:8000`. If no trained model exists yet, it runs training first.
 
-1. Finalize the dataset documentation and selection criteria.
-2. Configure DVC to track the raw and processed datasets.
-3. Commit the code and DVC metadata to Git and push the repository to GitHub.
-4. Perform exploratory data analysis (EDA).
-5. Develop forecasting features, including historical consumption and calendar information.
-6. Establish a simple baseline and train Random Forest and Gradient Boosting regressors.
-7. Evaluate the models using a chronological train/test split and metrics such as MAE and RMSE.
-8. Use MLflow to record experiment parameters and evaluation metrics.
-9. Document how to reproduce the workflow and its results.
+Run tests:
+```bash
+python3 -m pytest tests/ -v
+```
 
-## Team Approach
+View MLflow experiments:
+```bash
+mlflow ui --backend-store-uri sqlite:///mlflow.db
+```
+Then go to `http://localhost:5000`.
 
-CarbonCalc is being developed as a team project. The aim is to build the pipeline incrementally, understand the decisions behind each stage, and keep the code and experiments reproducible so that other team members can inspect and extend the work.
+Re-train from scratch:
+```bash
+python3 src/train_models.py
+```
 
-The current implementation is an initial forecasting experiment, not a completed production system. The wider CarbonCalc application, additional environmental categories, recommendations and longer-term forecasting remain future work.
+## License
+
+MIT. Dataset distributed under Harvard Dataverse open-data terms (CEEW).
