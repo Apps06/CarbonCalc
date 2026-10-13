@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=11" />
+  <link rel="stylesheet" href="styles.css?v=13" />
 </head>
 <body>
 
@@ -100,7 +100,7 @@
         <!-- Card Title and Global Controls -->
         <div class="left-card-header">
           <div class="title-with-pill">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#363e38" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#363e38" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="card-header-icon">
               <path d="M18 20V10"></path>
               <path d="M12 20V4"></path>
               <path d="M6 20v-6"></path>
@@ -110,8 +110,6 @@
           </div>
 
           <div class="controls-group">
-            <button type="button" class="header-action-pill" id="openBillUnitsBtn" title="Enter monthly or daily units from your electricity bill">Add Bill Units</button>
-            <button type="button" class="header-action-pill scheme-pill" id="openSchemesBtn" title="Explore Indian government subsidies & schemes">Govt Schemes &amp; Subsidies</button>
             <button type="button" class="plus-btn" title="Run What-If Prediction" id="openSandboxBtn">+</button>
             <div class="dropdown-wrapper">
               <select id="seasonSelect" class="styled-dropdown" aria-label="Select Season">
@@ -123,14 +121,21 @@
           </div>
         </div>
 
-        <!-- Filter Tabs -->
-        <nav class="filter-tab-bar" aria-label="Timeframe Navigation">
-          <button type="button" class="filter-tab active" data-tab="category">By metric</button>
-          <button type="button" class="filter-tab" data-tab="daily">Daily</button>
-          <button type="button" class="filter-tab" data-tab="weekly">Weekly</button>
-          <button type="button" class="filter-tab" data-tab="monthly">Monthly</button>
-          <button type="button" class="filter-tab" data-tab="yearly">Yearly</button>
-        </nav>
+        <!-- Filter Tabs & Quick Utility Actions Row -->
+        <div class="filter-and-actions-bar">
+          <nav class="filter-tab-bar" aria-label="Timeframe Navigation">
+            <button type="button" class="filter-tab active" data-tab="category">By metric</button>
+            <button type="button" class="filter-tab" data-tab="daily">Daily</button>
+            <button type="button" class="filter-tab" data-tab="weekly">Weekly</button>
+            <button type="button" class="filter-tab" data-tab="monthly">Monthly</button>
+            <button type="button" class="filter-tab" data-tab="yearly">Yearly</button>
+          </nav>
+
+          <div class="header-action-pills-wrap">
+            <button type="button" class="header-action-pill" id="openBillUnitsBtn">Add Bill Units</button>
+            <button type="button" class="header-action-pill scheme-pill" id="openSchemesBtn">Govt Schemes &amp; Subsidies</button>
+          </div>
+        </div>
 
         <!-- Proportional Modular Treemap Grid (Pure Smart-Meter Electricity Telemetry) -->
         <div class="treemap-grid" id="treemapGrid">
@@ -536,6 +541,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=11"></script>
+  <script src="app.js?v=13"></script>
 </body>
 </html>

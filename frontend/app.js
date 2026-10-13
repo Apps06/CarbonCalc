@@ -256,12 +256,20 @@ document.addEventListener("DOMContentLoaded", () => {
     if (recImpact) recImpact.textContent = rec.impact_level || (rec.max_subsidy_inr ? `Up to ₹${rec.max_subsidy_inr.toLocaleString('en-IN')} Subsidy` : "High Impact");
     if (recDescription) recDescription.textContent = rec.description || rec.headline || "";
 
+    const recLabelKwh = document.getElementById("recLabelKwh");
+    const recLabelInr = document.getElementById("recLabelInr");
+    const recLabelCo2 = document.getElementById("recLabelCo2");
+
     if (isScheme) {
       if (recKicker) recKicker.textContent = "GOVERNMENT SCHEME & SUBSIDY";
       if (recSaveKwh) recSaveKwh.textContent = rec.free_units_monthly ? `Up to ${rec.free_units_monthly} Units / mo` : `~${rec.potential_saving_kwh || 8.0} Units / day`;
       const rupeeSave = rec.potential_saving_inr || (rec.free_units_monthly ? (rec.free_units_monthly * 6.5) : 1950);
       if (recSaveInr) recSaveInr.textContent = `~₹${Number(rupeeSave).toFixed(0)} / month`;
       if (recSaveCo2) recSaveCo2.textContent = `~${Number(rec.co2_reduction_kg || 215).toFixed(0)} kg CO₂e / mo`;
+
+      if (recLabelKwh) recLabelKwh.textContent = "Clean Solar Generation";
+      if (recLabelInr) recLabelInr.textContent = "Estimated Bill Offset";
+      if (recLabelCo2) recLabelCo2.textContent = "Carbon Abatement";
 
       if (recSchemeActionWrap && recApplyLink) {
         recSchemeActionWrap.style.display = "block";
@@ -273,6 +281,11 @@ document.addEventListener("DOMContentLoaded", () => {
       if (recSaveKwh) recSaveKwh.textContent = `-${Number(rec.potential_saving_kwh || 0).toFixed(2)} kWh / day`;
       if (recSaveInr) recSaveInr.textContent = `₹${Number(rec.potential_saving_inr || 0).toFixed(2)} / day`;
       if (recSaveCo2) recSaveCo2.textContent = `${Number(rec.co2_reduction_kg || 0).toFixed(2)} kg CO₂e`;
+
+      if (recLabelKwh) recLabelKwh.textContent = "Potential Daily Energy";
+      if (recLabelInr) recLabelInr.textContent = "Estimated Bill Saving";
+      if (recLabelCo2) recLabelCo2.textContent = "Carbon Abatement";
+
       if (recSchemeActionWrap) recSchemeActionWrap.style.display = "none";
     }
   }
