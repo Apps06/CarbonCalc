@@ -76,3 +76,10 @@ def test_historical_samples_endpoint():
     assert isinstance(data, list)
     assert len(data) == 10
     assert "target_kwh" in data[0]
+
+
+def test_root_serves_frontend():
+    response = client.get("/")
+    assert response.status_code == 200
+    assert "CarbonCalc" in response.text
+

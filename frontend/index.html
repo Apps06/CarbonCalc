@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CarbonCalc — Smart-Meter Energy & Carbon MLOps Platform</title>
+  <meta name="description" content="AI-powered household electricity consumption and carbon emissions forecasting using Indian smart-meter time-series data." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <!-- Background ambient glow -->
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+
+  <!-- Navigation Bar -->
+  <header class="navbar">
+    <div class="nav-container">
+      <div class="brand">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">CarbonCalc</span>
+          <span class="brand-badge">MLOps v1.0</span>
+        </div>
+      </div>
+      <div class="nav-meta">
+        <div class="meta-item">
+          <span class="meta-dot"></span>
+          <span id="backendStatus">Connecting to API...</span>
+        </div>
+        <div class="meta-item badge-pill">
+          <span>Dataset: Bareilly BR28 (CEEW)</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-container">
+    <!-- Hero / Metrics Ribbon -->
+    <section class="metrics-ribbon">
+      <div class="metric-card">
+        <span class="metric-label">Champion Model</span>
+        <div class="metric-value" id="ribbonModel">Ridge Regressor</div>
+        <span class="metric-sub">Chronological Test Set</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Forecast Accuracy (MAE)</span>
+        <div class="metric-value highlight" id="ribbonMae">0.707 <small>kWh</small></div>
+        <span class="metric-sub">Mean Absolute Error</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Variance Explained (R²)</span>
+        <div class="metric-value" id="ribbonR2">0.304</div>
+        <span class="metric-sub">Benchmark R² Score</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">India Grid Factor</span>
+        <div class="metric-value">0.716 <small>kg/kWh</small></div>
+        <span class="metric-sub">CEA Baseline Emission</span>
+      </div>
+    </section>
+
+    <!-- Interactive Forecaster Section -->
+    <section class="dashboard-grid">
+      <!-- Input Panel -->
+      <div class="card panel-input">
+        <div class="card-header">
+          <div>
+            <h2>Energy Forecasting Simulator</h2>
+            <p>Simulate next-day consumption using real Bareilly smart-meter features</p>
+          </div>
+          <span class="pill-chip">Live Inference</span>
+        </div>
+
+        <!-- Presets -->
+        <div class="preset-group">
+          <label class="input-label">Load Historical Bareilly Scenario</label>
+          <div class="preset-buttons">
+            <button type="button" class="preset-btn active" id="presetSummer">Summer Peak (May)</button>
+            <button type="button" class="preset-btn" id="presetMonsoon">Monsoon Normal (Aug)</button>
+            <button type="button" class="preset-btn" id="presetWinter">Winter Moderate (Nov)</button>
+          </div>
+        </div>
+
+        <form id="forecastForm">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="lag1" class="input-label">
+                <span>Yesterday's Usage (lag_1)</span>
+                <span class="unit">kWh</span>
+              </label>
+              <input type="number" id="lag1" step="0.01" min="0" required value="7.42" />
+            </div>
+
+            <div class="form-group">
+              <label for="lag7" class="input-label">
+                <span>Same Day Last Week (lag_7)</span>
+                <span class="unit">kWh</span>
+              </label>
+              <input type="number" id="lag7" step="0.01" min="0" required value="8.15" />
+            </div>
+
+            <div class="form-group full-span">
+              <label for="rolling7" class="input-label">
+                <span>7-Day Rolling Mean</span>
+                <span class="unit">kWh</span>
+              </label>
+              <input type="number" id="rolling7" step="0.01" min="0" required value="7.85" />
+            </div>
+
+            <div class="form-group">
+              <label for="dayOfWeek" class="input-label">Day of Week</label>
+              <select id="dayOfWeek" required>
+                <option value="0">Monday</option>
+                <option value="1">Tuesday</option>
+                <option value="2">Wednesday</option>
+                <option value="3">Thursday</option>
+                <option value="4">Friday</option>
+                <option value="5">Saturday</option>
+                <option value="6">Sunday</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="month" class="input-label">Month of Year</label>
+              <select id="month" required>
+                <option value="1">January</option>
+                <option value="2">February</option>
+                <option value="3">March</option>
+                <option value="4">April</option>
+                <option value="5" selected>May</option>
+                <option value="6">June</option>
+                <option value="7">July</option>
+                <option value="8">August</option>
+                <option value="9">September</option>
+                <option value="10">October</option>
+                <option value="11">November</option>
+                <option value="12">December</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" class="submit-btn" id="submitBtn">
+            <span class="btn-text">Generate Next-Day Forecast</span>
+            <div class="spinner hidden" id="btnSpinner"></div>
+          </button>
+        </form>
+      </div>
+
+      <!-- Results & Visualization Panel -->
+      <div class="card panel-results">
+        <div class="card-header">
+          <div>
+            <h2>Predicted Consumption & Carbon Impact</h2>
+            <p>Real-time calculation mapped to CEA environmental metrics</p>
+          </div>
+          <span class="model-badge" id="activeModelBadge">Model: Ridge Regressor</span>
+        </div>
+
+        <div class="results-hero">
+          <div class="hero-metric">
+            <span class="hero-label">Forecasted Electricity</span>
+            <div class="hero-number">
+              <span id="forecastValue">7.62</span>
+              <span class="hero-unit">kWh / day</span>
+            </div>
+            <div class="confidence-pill" id="ciPill">
+              95% Confidence: <strong>6.23 kWh — 9.01 kWh</strong>
+            </div>
+          </div>
+
+          <div class="hero-metric carbon-card">
+            <span class="hero-label">Carbon Footprint</span>
+            <div class="hero-number carbon-number">
+              <span id="carbonValue">5.46</span>
+              <span class="hero-unit">kg CO₂e</span>
+            </div>
+            <span class="carbon-sub">Grid factor: 0.716 kg/kWh</span>
+          </div>
+        </div>
+
+        <!-- Impact Conversion Badges -->
+        <div class="impact-grid">
+          <div class="impact-item">
+            <div class="impact-icon trees">🌲</div>
+            <div>
+              <div class="impact-val" id="treesValue">91.6</div>
+              <div class="impact-desc">Tree-Days to Neutralize</div>
+            </div>
+          </div>
+          <div class="impact-item">
+            <div class="impact-icon cost">₹</div>
+            <div>
+              <div class="impact-val" id="costValue">₹49.53</div>
+              <div class="impact-desc">Estimated Daily Cost (UP Tariff)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Forecast Chart -->
+        <div class="chart-container">
+          <div class="chart-header">
+            <span>Historical Context vs Tomorrow's Forecast</span>
+            <span class="chart-sub">Smart Meter BR28</span>
+          </div>
+          <canvas id="forecastChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- MLOps Leaderboard & Verification Section -->
+    <section class="card leaderboard-card">
+      <div class="card-header">
+        <div>
+          <h2>MLOps Experiment Registry & Model Benchmark</h2>
+          <p>Chronological 80/20 train/test evaluation tracked in MLflow (Experiment: <code>CarbonCalc-BR28-Forecasting</code>)</p>
+        </div>
+        <a href="#code" class="doc-link">Academic Verification Data</a>
+      </div>
+
+      <div class="table-responsive">
+        <table class="leaderboard-table">
+          <thead>
+            <tr>
+              <th>Model Architecture</th>
+              <th>Mean Absolute Error (MAE)</th>
+              <th>Root Mean Squared Error (RMSE)</th>
+              <th>R² Score</th>
+              <th>Role in Evaluation</th>
+              <th>MLflow Status</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboardBody">
+            <tr>
+              <td><strong>Ridge Regression</strong></td>
+              <td class="text-success">0.707 kWh</td>
+              <td>1.371 kWh</td>
+              <td>0.304</td>
+              <td><span class="badge champion">Champion Model</span></td>
+              <td>Logged</td>
+            </tr>
+            <tr>
+              <td><strong>Random Forest</strong></td>
+              <td>0.815 kWh</td>
+              <td>1.399 kWh</td>
+              <td>0.275</td>
+              <td><span class="badge candidate">Tree Ensemble</span></td>
+              <td>Logged</td>
+            </tr>
+            <tr>
+              <td><strong>Gradient Boosting</strong></td>
+              <td>0.820 kWh</td>
+              <td>1.417 kWh</td>
+              <td>0.256</td>
+              <td><span class="badge candidate">Boosting Ensemble</span></td>
+              <td>Logged</td>
+            </tr>
+            <tr>
+              <td><strong>Mean Baseline</strong></td>
+              <td class="text-danger">3.153 kWh</td>
+              <td>3.415 kWh</td>
+              <td>-3.323</td>
+              <td><span class="badge baseline">Heuristic Benchmark</span></td>
+              <td>Reference</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="leaderboard-footer">
+        <div class="footer-insight">
+          <strong>Key Academic Finding:</strong> Ridge regression significantly outperforms the naive mean baseline, reducing MAE by <strong>77.6% (from 3.153 kWh to 0.707 kWh)</strong>. By incorporating localized lag features (`lag_1` and `lag_7`) with a 7-day rolling average, the model effectively captures weekly recurring habits without overfitting.
+        </div>
+      </div>
+    </section>
+
+    <!-- Methodology & Reproducibility Card -->
+    <section class="card methodology-card">
+      <div class="card-header">
+        <div>
+          <h2>Dataset Provenance & Aggregation Validation</h2>
+          <p>Council on Energy, Environment and Water (CEEW) — Harvard Dataverse</p>
+        </div>
+      </div>
+      <div class="methodology-grid">
+        <div class="method-col">
+          <h3>Dataset Characteristics</h3>
+          <ul>
+            <li><strong>Location:</strong> Bareilly, Uttar Pradesh, India</li>
+            <li><strong>Meter ID:</strong> BR28 (Domestic Household)</li>
+            <li><strong>Sampling:</strong> 3-minute raw intervals, aggregated to daily totals</li>
+            <li><strong>Date Coverage:</strong> July 17, 2019 to October 31, 2021 (827 days, 98.69% completeness)</li>
+          </ul>
+        </div>
+        <div class="method-col">
+          <h3>Aggregation Verification</h3>
+          <ul>
+            <li><strong>Validation Method:</strong> Independent summation of raw 3-minute readings vs published daily aggregated sums</li>
+            <li><strong>Discrepancy:</strong> <strong>0.0 kWh</strong> across all overlapping audited dates (verified in <code>src/validate_aggregation.py</code>)</li>
+            <li><strong>Versioning:</strong> Version-controlled with Data Version Control (DVC)</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="footer-content">
+      <p>CarbonCalc MLOps System • Built for Academic Rigor, Reproducibility & Smart Energy Decarbonization</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
