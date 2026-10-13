@@ -515,8 +515,7 @@ input:focus, select:focus {
   background: var(--gray-50);
   border: 1px solid var(--gray-200);
   border-radius: var(--radius-md);
-  padding: 18px;
-  min-height: 230px;
+  padding: 16px 18px 18px;
 }
 
 .chart-header {
@@ -530,6 +529,20 @@ input:focus, select:focus {
 }
 
 .chart-sub { color: var(--gray-500); font-weight: 400; }
+
+.chart-canvas-wrap {
+  position: relative;
+  height: 240px;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.chart-canvas-wrap canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
 
 /* ─── Leaderboard ────────────────────────────────────── */
 

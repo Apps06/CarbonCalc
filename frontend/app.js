@@ -56,15 +56,21 @@ document.addEventListener("DOMContentLoaded", () => {
   presetWinter.addEventListener("click", () => applyPreset("winter", presetWinter));
 
   // Initialize Chart
-  function initChart(historyPoints = [7.1, 7.8, 8.2, 7.5, 8.0, 7.9, 7.42], forecastPoint = 7.62, lower = 6.23, upper = 9.01) {
-    const ctx = document.getElementById("forecastChart").getContext("2d");
-    if (forecastChart) forecastChart.destroy();
+  function initChart(historyPoints = [7.2, 7.8, 7.5, 8.1, 7.9, 7.4], forecastPoint = 7.62, lower = 6.23, upper = 9.01) {
+    const canvas = document.getElementById("forecastChart");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (forecastChart) {
+      forecastChart.destroy();
+      forecastChart = null;
+    }
 
-    const labels = ["T-6", "T-5", "T-4", "T-3", "T-2", "Yesterday", "Forecast (T+1)"];
+    const labels = ["T-6", "T-5", "T-4", "T-3", "T-2", "Yesterday", "Forecast"];
+    const lastHist = historyPoints[historyPoints.length - 1];
     const historyData = [...historyPoints, null];
-    const forecastData = [null, null, null, null, null, historyPoints[historyPoints.length - 1], forecastPoint];
-    const upperData = [null, null, null, null, null, historyPoints[historyPoints.length - 1], upper];
-    const lowerData = [null, null, null, null, null, historyPoints[historyPoints.length - 1], lower];
+    const forecastData = [null, null, null, null, null, lastHist, forecastPoint];
+    const upperData = [null, null, null, null, null, lastHist, upper];
+    const lowerData = [null, null, null, null, null, lastHist, lower];
 
     forecastChart = new Chart(ctx, {
       type: "line",
@@ -334,6 +340,5 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Initial Boot
   fetchTelemetry();
-  initChart();
   triggerForecast();
 });
