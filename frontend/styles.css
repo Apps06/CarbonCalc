@@ -666,7 +666,142 @@ code {
   border-radius: 4px;
 }
 
-/* ─── Footer ─────────────────────────────────────────── */
+/* Recommendations Component */
+
+.rec-section {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--green-100);
+}
+
+.rec-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.rec-title-wrap h3 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--gray-900);
+  margin-top: 4px;
+  letter-spacing: -0.01em;
+}
+
+.rec-badge {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--green-700);
+  background: var(--green-100);
+  padding: 2px 8px;
+  border-radius: 12px;
+}
+
+.rec-total-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--green-700);
+  background: rgba(52, 168, 90, 0.08);
+  border: 1px solid var(--green-200);
+  padding: 4px 10px;
+  border-radius: 20px;
+  letter-spacing: -0.01em;
+}
+
+.rec-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rec-card {
+  background: #ffffff;
+  border: 1px solid var(--green-100);
+  border-radius: 12px;
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.rec-card:hover {
+  border-color: var(--green-300);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+}
+
+.rec-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.rec-category {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--gray-500);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.rec-impact {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+
+.rec-impact.high-impact {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.rec-impact.quick-win {
+  background: var(--green-100);
+  color: var(--green-700);
+}
+
+.rec-impact.medium {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.rec-card-title {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--gray-900);
+}
+
+.rec-card-desc {
+  font-size: 0.81rem;
+  color: var(--gray-600);
+  line-height: 1.45;
+}
+
+.rec-card-metrics {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+  flex-wrap: wrap;
+}
+
+.rec-metric-chip {
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--green-700);
+  background: var(--green-50);
+  border: 1px solid var(--green-200);
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+/* Footer */
 
 .app-footer {
   border-top: 1px solid var(--green-100);

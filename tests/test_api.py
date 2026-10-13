@@ -54,6 +54,43 @@ def test_forecast_endpoint_valid():
     assert "trees_offset_daily" in data
     assert "confidence_interval" in data
     assert data["confidence_interval"]["lower_kwh"] <= data["forecast_kwh"] <= data["confidence_interval"]["upper_kwh"]
+    assert "recommendations" in data
+    assert isinstance(data["recommendations"], list)
+    assert len(data["recommendations"]) > 0
+    rec = data["recommendations"][0]
+    assert "title" in rec
+    assert "potential_saving_kwh" in rec
+    assert rec["potential_saving_kwh"] > 0
+    assert rec["potential_saving_inr"] > 0
+    assert rec["co2_reduction_kg"] > 0
+
+
+def test_recommendations_seasonal_adaptation():
+    # Test summer peak recommendation
+    summer_payload = {
+        "lag_1": 10.5,
+        "lag_7": 10.2,
+        "rolling_mean_7": 10.0,
+        "day_of_week": 2,
+        "month": 6,
+    }
+    res_summer = client.post("/api/forecast", json=summer_payload)
+    data_summer = res_summer.json()
+    categories = [r["category"] for r in data_summer["recommendations"]]
+    assert "Cooling" in categories
+
+    # Test winter recommendation
+    winter_payload = {
+        "lag_1": 4.5,
+        "lag_7": 4.2,
+        "rolling_mean_7": 4.0,
+        "day_of_week": 2,
+        "month": 12,
+    }
+    res_winter = client.post("/api/forecast", json=winter_payload)
+    data_winter = res_winter.json()
+    winter_categories = [r["category"] for r in data_winter["recommendations"]]
+    assert "Heating" in winter_categories
 
 
 def test_forecast_endpoint_invalid_values():

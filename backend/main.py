@@ -61,6 +61,117 @@ class ForecastRequest(BaseModel):
     month: int = Field(..., ge=1, le=12, description="Month of year (1-12)")
 
 
+class RecommendationItem(BaseModel):
+    category: str
+    title: str
+    description: str
+    potential_saving_kwh: float
+    potential_saving_inr: float
+    co2_reduction_kg: float
+    impact_level: str
+
+
+def generate_recommendations(
+    forecast_kwh: float,
+    lag_1: float,
+    rolling_mean_7: float,
+    month: int,
+    day_of_week: int,
+) -> List[RecommendationItem]:
+    recs: List[RecommendationItem] = []
+
+    # Season specific: Summer and Monsoon cooling (April to September)
+    if month in [4, 5, 6, 7, 8, 9]:
+        if forecast_kwh >= 5.5:
+            save_kwh = round(min(2.2, forecast_kwh * 0.22), 2)
+            recs.append(RecommendationItem(
+                category="Cooling",
+                title="Optimize AC Thermostat to 24°C",
+                description="Raising air conditioner setpoint from 18°C to 24°C cuts compressor run duration by about 6% per degree, saving substantial power without sacrificing comfort.",
+                potential_saving_kwh=save_kwh,
+                potential_saving_inr=round(save_kwh * AVERAGE_DOMESTIC_TARIFF_INR, 2),
+                co2_reduction_kg=round(save_kwh * CEA_GRID_EMISSION_FACTOR, 2),
+                impact_level="High Impact",
+            ))
+        else:
+            save_kwh = round(min(1.0, forecast_kwh * 0.18), 2)
+            recs.append(RecommendationItem(
+                category="Cooling",
+                title="Natural Cross Ventilation and Fans",
+                description="Keep evaporative cooler pads clean and utilize high efficiency ceiling fans during evening hours to minimize heavy appliance draw.",
+                potential_saving_kwh=save_kwh,
+                potential_saving_inr=round(save_kwh * AVERAGE_DOMESTIC_TARIFF_INR, 2),
+                co2_reduction_kg=round(save_kwh * CEA_GRID_EMISSION_FACTOR, 2),
+                impact_level="Medium",
+            ))
+
+    # Season specific: Winter water heating (November to February)
+    elif month in [11, 12, 1, 2]:
+        if forecast_kwh >= 4.0:
+            save_kwh = round(min(1.8, forecast_kwh * 0.25), 2)
+            recs.append(RecommendationItem(
+                category="Heating",
+                title="Limit Water Geyser to 15 Minute Cycles",
+                description="Water geysers consume 2000W continuously when left on standby. Turning off power after 15 to 20 minutes prevents wasteful repetitive heating.",
+                potential_saving_kwh=save_kwh,
+                potential_saving_inr=round(save_kwh * AVERAGE_DOMESTIC_TARIFF_INR, 2),
+                co2_reduction_kg=round(save_kwh * CEA_GRID_EMISSION_FACTOR, 2),
+                impact_level="High Impact",
+            ))
+        else:
+            save_kwh = 0.6
+            recs.append(RecommendationItem(
+                category="Heating",
+                title="Passive Solar Room Warming",
+                description="Keep south facing windows unshaded during afternoon hours to naturally warm living areas and reduce evening space heater requirements.",
+                potential_saving_kwh=save_kwh,
+                potential_saving_inr=round(save_kwh * AVERAGE_DOMESTIC_TARIFF_INR, 2),
+                co2_reduction_kg=round(save_kwh * CEA_GRID_EMISSION_FACTOR, 2),
+                impact_level="Quick Win",
+            ))
+
+    # Spike alert if projected higher than weekly baseline
+    if rolling_mean_7 > 0 and forecast_kwh > (rolling_mean_7 * 1.15):
+        save_kwh = round((forecast_kwh - rolling_mean_7) * 0.6, 2)
+        pct_diff = round(((forecast_kwh / rolling_mean_7) - 1) * 100)
+        recs.append(RecommendationItem(
+            category="Surge Alert",
+            title="Surge Mitigation and Appliance Check",
+            description=f"Projected consumption is {pct_diff}% above your 7 day average. Check for unattended appliances, refrigerator door seals, or pump overruns.",
+            potential_saving_kwh=save_kwh,
+            potential_saving_inr=round(save_kwh * AVERAGE_DOMESTIC_TARIFF_INR, 2),
+            co2_reduction_kg=round(save_kwh * CEA_GRID_EMISSION_FACTOR, 2),
+            impact_level="High Impact",
+        ))
+
+    # Standby phantom power reduction
+    save_standby = 0.45
+    recs.append(RecommendationItem(
+        category="Standby",
+        title="Eliminate Idle Standby Power",
+        description="Switch off entertainment units, setup boxes, and microwave displays at socket level overnight to eliminate constant 15W to 30W idle drain.",
+        potential_saving_kwh=save_standby,
+        potential_saving_inr=round(save_standby * AVERAGE_DOMESTIC_TARIFF_INR, 2),
+        co2_reduction_kg=round(save_standby * CEA_GRID_EMISSION_FACTOR, 2),
+        impact_level="Quick Win",
+    ))
+
+    # Weekend load shifting
+    if day_of_week in [5, 6] and len(recs) < 3:
+        save_kwh = 0.75
+        recs.append(RecommendationItem(
+            category="Load Shifting",
+            title="Stagger Weekend Laundry and Pumping",
+            description="Shift heavy motorized tasks like laundry washing and overhead water pumping to midday hours to balance household circuits.",
+            potential_saving_kwh=save_kwh,
+            potential_saving_inr=round(save_kwh * AVERAGE_DOMESTIC_TARIFF_INR, 2),
+            co2_reduction_kg=round(save_kwh * CEA_GRID_EMISSION_FACTOR, 2),
+            impact_level="Medium",
+        ))
+
+    return recs[:3]
+
+
 class ForecastResponse(BaseModel):
     forecast_kwh: float
     carbon_emissions_kg: float
@@ -68,6 +179,7 @@ class ForecastResponse(BaseModel):
     estimated_cost_inr: float
     model_name: str
     confidence_interval: Dict[str, float]
+    recommendations: List[RecommendationItem] = []
 
 
 @app.get("/health")
@@ -133,6 +245,14 @@ def generate_forecast(req: ForecastRequest):
     trees_offset = round(carbon_kg / TREE_DAILY_ABSORPTION_KG, 2)
     cost_inr = round(prediction * AVERAGE_DOMESTIC_TARIFF_INR, 2)
 
+    recommendations = generate_recommendations(
+        forecast_kwh=prediction,
+        lag_1=req.lag_1,
+        rolling_mean_7=req.rolling_mean_7,
+        month=req.month,
+        day_of_week=req.day_of_week,
+    )
+
     return ForecastResponse(
         forecast_kwh=round(prediction, 3),
         carbon_emissions_kg=carbon_kg,
@@ -143,6 +263,7 @@ def generate_forecast(req: ForecastRequest):
             "lower_kwh": lower_bound,
             "upper_kwh": upper_bound,
         },
+        recommendations=recommendations,
     )
 
 

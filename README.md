@@ -40,11 +40,14 @@ Ridge won. On this particular meter, consumption is strongly driven by the 7-day
 
 Experiments are logged to MLflow (`sqlite:///mlflow.db`, experiment: `CarbonCalc-BR28-Forecasting`).
 
-## Carbon Translation
+## Carbon Translation and Awareness
 
-Predicted kWh converted to kg CO₂e using the CEA India grid emission factor: **0.716 kg CO₂/kWh**.
+Predicted kWh is converted to kg CO₂e using the official CEA India grid emission factor: **0.716 kg CO₂/kWh**.
 
-We also show a rough tree-offset figure (a mature tree absorbs ~21.77 kg CO₂/year) and estimated cost at the UP domestic tariff rate (Rs 6.50/kWh).
+The platform also provides:
+* Tree offset equivalents (a mature tree absorbs approximately 21.77 kg CO₂/year)
+* Estimated domestic electricity billing at UP rates (Rs 6.50/kWh)
+* Context aware recommendation engine delivering actionable advice (AC thermostat optimization, geyser timer controls, phantom load elimination) with quantified energy, cost, and carbon reduction figures.
 
 ## Project Layout
 

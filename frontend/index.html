@@ -201,10 +201,23 @@
 
         <div class="chart-container">
           <div class="chart-header">
-            <span>Past 6 days → tomorrow's forecast</span>
+            <span>Past 6 days to tomorrow's forecast</span>
             <span class="chart-sub">Meter BR28</span>
           </div>
           <canvas id="forecastChart"></canvas>
+        </div>
+
+        <div class="rec-section" id="recSection">
+          <div class="rec-header">
+            <div class="rec-title-wrap">
+              <span class="rec-badge">Awareness and Action</span>
+              <h3>Energy Conservation Recommendations</h3>
+            </div>
+            <span class="rec-total-pill" id="recTotalPill">Potential Savings: ~2.25 kWh / day</span>
+          </div>
+          <div class="rec-list" id="recList">
+            <!-- Dynamically populated from backend recommendations -->
+          </div>
         </div>
       </div>
     </section>

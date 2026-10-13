@@ -244,6 +244,11 @@ document.addEventListener("DOMContentLoaded", () => {
       ];
       initChart(historyMock, data.forecast_kwh, data.confidence_interval.lower_kwh, data.confidence_interval.upper_kwh);
 
+      // Render Actionable Recommendations
+      if (data.recommendations) {
+        renderRecommendations(data.recommendations);
+      }
+
     } catch (err) {
       console.error(err);
       // Fallback local formula if backend disconnected
@@ -253,9 +258,72 @@ document.addEventListener("DOMContentLoaded", () => {
       treesValue.textContent = ((est * 0.716) / 0.0596).toFixed(1);
       costValue.textContent = `₹${(est * 6.5).toFixed(2)}`;
       ciPill.innerHTML = `95% Confidence: <strong>${(est - 1.4).toFixed(2)} kWh to ${(est + 1.4).toFixed(2)} kWh</strong>`;
+
+      renderRecommendations([
+        {
+          category: "Efficiency",
+          impact_level: "High Impact",
+          title: "Optimize AC Setpoint to 24°C",
+          description: "Setting cooling thermostats to 24°C saves approximately 6% electricity per degree compared to 18°C.",
+          potential_saving_kwh: 1.5,
+          potential_saving_inr: 9.75,
+          co2_reduction_kg: 1.07
+        },
+        {
+          category: "Standby",
+          impact_level: "Quick Win",
+          title: "Eliminate Idle Standby Power",
+          description: "Switch off entertainment units and set top boxes overnight at the wall switch to cut continuous phantom drain.",
+          potential_saving_kwh: 0.45,
+          potential_saving_inr: 2.9,
+          co2_reduction_kg: 0.32
+        }
+      ]);
     } finally {
       btnSpinner.classList.add("hidden");
       submitBtn.disabled = false;
+    }
+  }
+
+  function renderRecommendations(recommendations) {
+    const list = document.getElementById("recList");
+    const totalPill = document.getElementById("recTotalPill");
+    if (!list) return;
+
+    if (!recommendations || recommendations.length === 0) {
+      list.innerHTML = `<p style="font-size:0.82rem;color:var(--gray-500);">No specific alerts for current parameters.</p>`;
+      if (totalPill) totalPill.style.display = "none";
+      return;
+    }
+
+    let totalSavedKwh = 0;
+    let totalSavedInr = 0;
+
+    list.innerHTML = recommendations.map(rec => {
+      totalSavedKwh += rec.potential_saving_kwh || 0;
+      totalSavedInr += rec.potential_saving_inr || 0;
+      const impactClass = (rec.impact_level || "").toLowerCase().replace(/\s+/g, "-");
+
+      return `
+        <div class="rec-card">
+          <div class="rec-card-top">
+            <span class="rec-category">${rec.category}</span>
+            <span class="rec-impact ${impactClass}">${rec.impact_level}</span>
+          </div>
+          <div class="rec-card-title">${rec.title}</div>
+          <div class="rec-card-desc">${rec.description}</div>
+          <div class="rec-card-metrics">
+            <span class="rec-metric-chip">Save ~${rec.potential_saving_kwh.toFixed(1)} kWh/day</span>
+            <span class="rec-metric-chip">Save ~₹${rec.potential_saving_inr.toFixed(1)}/day</span>
+            <span class="rec-metric-chip">Cut ${rec.co2_reduction_kg.toFixed(2)} kg CO₂</span>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    if (totalPill) {
+      totalPill.style.display = "inline-block";
+      totalPill.textContent = `Potential Savings: ~${totalSavedKwh.toFixed(1)} kWh / ₹${totalSavedInr.toFixed(0)} daily`;
     }
   }
 
