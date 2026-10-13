@@ -1,0 +1,757 @@
+Area,Item,Year,Element,emissions_unit,emissions_intensity,Flag,production_quantity
+India,Cereals excluding rice,1961,Emissions intensity,kg CO2eq/kg,0.131,E,33882000.0
+India,Cereals excluding rice,1962,Emissions intensity,kg CO2eq/kg,0.1276,E,37432000.0
+India,Cereals excluding rice,1963,Emissions intensity,kg CO2eq/kg,0.1344,E,34876000.0
+India,Cereals excluding rice,1964,Emissions intensity,kg CO2eq/kg,0.1407,E,34744000.0
+India,Cereals excluding rice,1965,Emissions intensity,kg CO2eq/kg,0.1451,E,33816000.0
+India,Cereals excluding rice,1966,Emissions intensity,kg CO2eq/kg,0.1487,E,34480600.0
+India,Cereals excluding rice,1967,Emissions intensity,kg CO2eq/kg,0.1499,E,39035200.0
+India,Cereals excluding rice,1968,Emissions intensity,kg CO2eq/kg,0.1518,E,42801900.0
+India,Cereals excluding rice,1969,Emissions intensity,kg CO2eq/kg,0.1517,E,45646700.0
+India,Cereals excluding rice,1970,Emissions intensity,kg CO2eq/kg,0.1453,E,50571696.0
+India,Cereals excluding rice,1971,Emissions intensity,kg CO2eq/kg,0.1597,E,48636296.0
+India,Cereals excluding rice,1972,Emissions intensity,kg CO2eq/kg,0.1586,E,49747504.0
+India,Cereals excluding rice,1973,Emissions intensity,kg CO2eq/kg,0.1524,E,53571208.0
+India,Cereals excluding rice,1974,Emissions intensity,kg CO2eq/kg,0.1608,E,47143000.0
+India,Cereals excluding rice,1975,Emissions intensity,kg CO2eq/kg,0.1712,E,54455800.0
+India,Cereals excluding rice,1976,Emissions intensity,kg CO2eq/kg,0.1584,E,58573204.0
+India,Cereals excluding rice,1977,Emissions intensity,kg CO2eq/kg,0.1679,E,59057304.0
+India,Cereals excluding rice,1978,Emissions intensity,kg CO2eq/kg,0.1738,E,62356200.0
+India,Cereals excluding rice,1979,Emissions intensity,kg CO2eq/kg,0.1759,E,62994608.0
+India,Cereals excluding rice,1980,Emissions intensity,kg CO2eq/kg,0.1848,E,60178600.0
+India,Cereals excluding rice,1981,Emissions intensity,kg CO2eq/kg,0.1787,E,67700808.0
+India,Cereals excluding rice,1982,Emissions intensity,kg CO2eq/kg,0.1824,E,65329708.0
+India,Cereals excluding rice,1983,Emissions intensity,kg CO2eq/kg,0.1751,E,76733704.0
+India,Cereals excluding rice,1984,Emissions intensity,kg CO2eq/kg,0.1876,E,76924800.0
+India,Cereals excluding rice,1985,Emissions intensity,kg CO2eq/kg,0.2089,E,69864500.0
+India,Cereals excluding rice,1986,Emissions intensity,kg CO2eq/kg,0.2143,E,74175808.0
+India,Cereals excluding rice,1987,Emissions intensity,kg CO2eq/kg,0.2047,E,70775796.0
+India,Cereals excluding rice,1988,Emissions intensity,kg CO2eq/kg,0.2172,E,77498208.0
+India,Cereals excluding rice,1989,Emissions intensity,kg CO2eq/kg,0.1963,E,89102608.0
+India,Cereals excluding rice,1990,Emissions intensity,kg CO2eq/kg,0.214,E,82401904.0
+India,Cereals excluding rice,1991,Emissions intensity,kg CO2eq/kg,0.2251,E,81059196.0
+India,Cereals excluding rice,1992,Emissions intensity,kg CO2eq/kg,0.2085,E,92467204.0
+India,Cereals excluding rice,1993,Emissions intensity,kg CO2eq/kg,0.2224,E,88226900.0
+India,Cereals excluding rice,1994,Emissions intensity,kg CO2eq/kg,0.2321,E,89301400.0
+India,Cereals excluding rice,1995,Emissions intensity,kg CO2eq/kg,0.2269,E,94572500.0
+India,Cereals excluding rice,1996,Emissions intensity,kg CO2eq/kg,0.2303,E,96250900.0
+India,Cereals excluding rice,1997,Emissions intensity,kg CO2eq/kg,0.2337,E,99532400.0
+India,Cereals excluding rice,1998,Emissions intensity,kg CO2eq/kg,0.2426,E,97822000.0
+India,Cereals excluding rice,1999,Emissions intensity,kg CO2eq/kg,0.2395,E,101709704.0
+India,Cereals excluding rice,2000,Emissions intensity,kg CO2eq/kg,0.2216,E,107466296.0
+India,Cereals excluding rice,2001,Emissions intensity,kg CO2eq/kg,0.2323,E,103063796.0
+India,Cereals excluding rice,2002,Emissions intensity,kg CO2eq/kg,0.2287,E,98906404.0
+India,Cereals excluding rice,2003,Emissions intensity,kg CO2eq/kg,0.228,E,103803700.0
+India,Cereals excluding rice,2004,Emissions intensity,kg CO2eq/kg,0.2352,E,105148400.0
+India,Cereals excluding rice,2005,Emissions intensity,kg CO2eq/kg,0.2533,E,102307396.0
+India,Cereals excluding rice,2006,Emissions intensity,kg CO2eq/kg,0.2645,E,103648596.0
+India,Cereals excluding rice,2007,Emissions intensity,kg CO2eq/kg,0.2508,E,115915904.0
+India,Cereals excluding rice,2008,Emissions intensity,kg CO2eq/kg,0.2507,E,118799300.0
+India,Cereals excluding rice,2009,Emissions intensity,kg CO2eq/kg,0.2657,E,115110400.0
+India,Cereals excluding rice,2010,Emissions intensity,kg CO2eq/kg,0.2608,E,123875300.0
+India,Cereals excluding rice,2011,Emissions intensity,kg CO2eq/kg,0.2613,E,129960000.0
+India,Cereals excluding rice,2012,Emissions intensity,kg CO2eq/kg,0.2475,E,135490000.0
+India,Cereals excluding rice,2013,Emissions intensity,kg CO2eq/kg,0.2468,E,135709510.0
+India,Cereals excluding rice,2014,Emissions intensity,kg CO2eq/kg,0.2446,E,138899510.0
+India,Cereals excluding rice,2015,Emissions intensity,kg CO2eq/kg,0.2631,E,129393000.0
+India,Cereals excluding rice,2016,Emissions intensity,kg CO2eq/kg,0.2537,E,130820000.0
+India,Cereals excluding rice,2017,Emissions intensity,kg CO2eq/kg,0.2404,E,142282330.0
+India,Cereals excluding rice,2018,Emissions intensity,kg CO2eq/kg,0.2397,E,146839670.0
+India,Cereals excluding rice,2019,Emissions intensity,kg CO2eq/kg,0.2511,E,146655320.0
+India,Cereals excluding rice,2020,Emissions intensity,kg CO2eq/kg,0.2546,E,155608890.0
+India,Cereals excluding rice,2021,Emissions intensity,kg CO2eq/kg,0.24,E,160910300.0
+India,Cereals excluding rice,2022,Emissions intensity,kg CO2eq/kg,0.248,E,158842730.0
+India,Cereals excluding rice,2023,Emissions intensity,kg CO2eq/kg,0.2401,E,167873068.6
+India,Rice,1961,Emissions intensity,kg CO2eq/kg,2.0549,E,53494496.0
+India,Rice,1962,Emissions intensity,kg CO2eq/kg,2.2663,E,49825552.0
+India,Rice,1963,Emissions intensity,kg CO2eq/kg,2.0454,E,55497008.0
+India,Rice,1964,Emissions intensity,kg CO2eq/kg,1.9631,E,58962000.0
+India,Rice,1965,Emissions intensity,kg CO2eq/kg,2.4444,E,45883504.0
+India,Rice,1966,Emissions intensity,kg CO2eq/kg,2.4427,E,45657008.0
+India,Rice,1967,Emissions intensity,kg CO2eq/kg,2.0516,E,56418304.0
+India,Rice,1968,Emissions intensity,kg CO2eq/kg,1.9714,E,59641808.0
+India,Rice,1969,Emissions intensity,kg CO2eq/kg,1.9769,E,60644544.0
+India,Rice,1970,Emissions intensity,kg CO2eq/kg,1.8909,E,63337808.0
+India,Rice,1971,Emissions intensity,kg CO2eq/kg,1.8645,E,64602000.0
+India,Rice,1972,Emissions intensity,kg CO2eq/kg,1.9861,E,58867952.0
+India,Rice,1973,Emissions intensity,kg CO2eq/kg,1.8487,E,66077008.0
+India,Rice,1974,Emissions intensity,kg CO2eq/kg,2.0226,E,59650000.0
+India,Rice,1975,Emissions intensity,kg CO2eq/kg,1.7243,E,73352000.0
+India,Rice,1976,Emissions intensity,kg CO2eq/kg,1.9503,E,63051904.0
+India,Rice,1977,Emissions intensity,kg CO2eq/kg,1.6362,E,79005600.0
+India,Rice,1978,Emissions intensity,kg CO2eq/kg,1.6145,E,80608496.0
+India,Rice,1979,Emissions intensity,kg CO2eq/kg,1.9878,E,63475696.0
+India,Rice,1980,Emissions intensity,kg CO2eq/kg,1.6087,E,80312000.0
+India,Rice,1981,Emissions intensity,kg CO2eq/kg,1.6406,E,79883008.0
+India,Rice,1982,Emissions intensity,kg CO2eq/kg,1.7393,E,70771696.0
+India,Rice,1983,Emissions intensity,kg CO2eq/kg,1.4807,E,90048000.0
+India,Rice,1984,Emissions intensity,kg CO2eq/kg,1.5217,E,87552800.0
+India,Rice,1985,Emissions intensity,kg CO2eq/kg,1.3947,E,95817696.0
+India,Rice,1986,Emissions intensity,kg CO2eq/kg,1.4741,E,90779408.0
+India,Rice,1987,Emissions intensity,kg CO2eq/kg,1.4761,E,85338704.0
+India,Rice,1988,Emissions intensity,kg CO2eq/kg,1.2827,E,106368800.0
+India,Rice,1989,Emissions intensity,kg CO2eq/kg,1.2504,E,110310608.0
+India,Rice,1990,Emissions intensity,kg CO2eq/kg,1.2531,E,111517408.0
+India,Rice,1991,Emissions intensity,kg CO2eq/kg,1.248,E,112042000.0
+India,Rice,1992,Emissions intensity,kg CO2eq/kg,1.2581,E,109001200.0
+India,Rice,1993,Emissions intensity,kg CO2eq/kg,1.1635,E,120400000.0
+India,Rice,1994,Emissions intensity,kg CO2eq/kg,1.1521,E,122640000.0
+India,Rice,1995,Emissions intensity,kg CO2eq/kg,1.2221,E,115440000.0
+India,Rice,1996,Emissions intensity,kg CO2eq/kg,1.1707,E,122500000.0
+India,Rice,1997,Emissions intensity,kg CO2eq/kg,1.1632,E,123700000.0
+India,Rice,1998,Emissions intensity,kg CO2eq/kg,1.1499,E,129055000.0
+India,Rice,1999,Emissions intensity,kg CO2eq/kg,1.1139,E,134495904.0
+India,Rice,2000,Emissions intensity,kg CO2eq/kg,1.1603,E,127464896.0
+India,Rice,2001,Emissions intensity,kg CO2eq/kg,1.0659,E,139900000.0
+India,Rice,2002,Emissions intensity,kg CO2eq/kg,1.2622,E,107730304.0
+India,Rice,2003,Emissions intensity,kg CO2eq/kg,1.0663,E,132789000.0
+India,Rice,2004,Emissions intensity,kg CO2eq/kg,1.1177,E,124697104.0
+India,Rice,2005,Emissions intensity,kg CO2eq/kg,1.0582,E,137690096.0
+India,Rice,2006,Emissions intensity,kg CO2eq/kg,1.0537,E,139136992.0
+India,Rice,2007,Emissions intensity,kg CO2eq/kg,1.0194,E,144570000.0
+India,Rice,2008,Emissions intensity,kg CO2eq/kg,1.0318,E,148036000.0
+India,Rice,2009,Emissions intensity,kg CO2eq/kg,1.0412,E,135672992.0
+India,Rice,2010,Emissions intensity,kg CO2eq/kg,1.0062,E,143963008.0
+India,Rice,2011,Emissions intensity,kg CO2eq/kg,0.9456,E,157900000.0
+India,Rice,2012,Emissions intensity,kg CO2eq/kg,0.9202,E,157800000.0
+India,Rice,2013,Emissions intensity,kg CO2eq/kg,0.9349,E,159960000.0
+India,Rice,2014,Emissions intensity,kg CO2eq/kg,0.9448,E,158214000.0
+India,Rice,2015,Emissions intensity,kg CO2eq/kg,0.943,E,156604000.0
+India,Rice,2016,Emissions intensity,kg CO2eq/kg,0.9073,E,164539000.0
+India,Rice,2017,Emissions intensity,kg CO2eq/kg,0.8802,E,169128000.0
+India,Rice,2018,Emissions intensity,kg CO2eq/kg,0.8616,E,174711000.0
+India,Rice,2019,Emissions intensity,kg CO2eq/kg,0.839,E,178296000.0
+India,Rice,2020,Emissions intensity,kg CO2eq/kg,0.8418,E,186543000.0
+India,Rice,2021,Emissions intensity,kg CO2eq/kg,0.8166,E,194198000.0
+India,Rice,2022,Emissions intensity,kg CO2eq/kg,0.8056,E,203624000.0
+India,Rice,2023,Emissions intensity,kg CO2eq/kg,0.7945,E,206727000.0
+India,"Meat of cattle with the bone, fresh or chilled",1961,Emissions intensity,kg CO2eq/kg,277.0149,E,505680.0
+India,"Meat of cattle with the bone, fresh or chilled",1962,Emissions intensity,kg CO2eq/kg,273.497,E,514720.0
+India,"Meat of cattle with the bone, fresh or chilled",1963,Emissions intensity,kg CO2eq/kg,267.7895,E,528800.0
+India,"Meat of cattle with the bone, fresh or chilled",1964,Emissions intensity,kg CO2eq/kg,270.0234,E,534400.0
+India,"Meat of cattle with the bone, fresh or chilled",1965,Emissions intensity,kg CO2eq/kg,264.5857,E,548800.0
+India,"Meat of cattle with the bone, fresh or chilled",1966,Emissions intensity,kg CO2eq/kg,250.6369,E,560000.0
+India,"Meat of cattle with the bone, fresh or chilled",1967,Emissions intensity,kg CO2eq/kg,246.8873,E,578400.0
+India,"Meat of cattle with the bone, fresh or chilled",1968,Emissions intensity,kg CO2eq/kg,239.0484,E,593600.0
+India,"Meat of cattle with the bone, fresh or chilled",1969,Emissions intensity,kg CO2eq/kg,233.3748,E,608000.0
+India,"Meat of cattle with the bone, fresh or chilled",1970,Emissions intensity,kg CO2eq/kg,230.1887,E,624000.0
+India,"Meat of cattle with the bone, fresh or chilled",1971,Emissions intensity,kg CO2eq/kg,222.7967,E,640000.0
+India,"Meat of cattle with the bone, fresh or chilled",1972,Emissions intensity,kg CO2eq/kg,218.1513,E,648000.0
+India,"Meat of cattle with the bone, fresh or chilled",1973,Emissions intensity,kg CO2eq/kg,213.5846,E,672400.0
+India,"Meat of cattle with the bone, fresh or chilled",1974,Emissions intensity,kg CO2eq/kg,205.1148,E,696370.0
+India,"Meat of cattle with the bone, fresh or chilled",1975,Emissions intensity,kg CO2eq/kg,197.8967,E,723492.0
+India,"Meat of cattle with the bone, fresh or chilled",1976,Emissions intensity,kg CO2eq/kg,190.2417,E,751145.0
+India,"Meat of cattle with the bone, fresh or chilled",1977,Emissions intensity,kg CO2eq/kg,185.3827,E,766190.0
+India,"Meat of cattle with the bone, fresh or chilled",1978,Emissions intensity,kg CO2eq/kg,183.106,E,782600.0
+India,"Meat of cattle with the bone, fresh or chilled",1979,Emissions intensity,kg CO2eq/kg,175.9156,E,817713.0
+India,"Meat of cattle with the bone, fresh or chilled",1980,Emissions intensity,kg CO2eq/kg,170.7793,E,853424.0
+India,"Meat of cattle with the bone, fresh or chilled",1981,Emissions intensity,kg CO2eq/kg,170.8893,E,863456.0
+India,"Meat of cattle with the bone, fresh or chilled",1982,Emissions intensity,kg CO2eq/kg,161.5859,E,933610.0
+India,"Meat of cattle with the bone, fresh or chilled",1983,Emissions intensity,kg CO2eq/kg,157.3927,E,959310.0
+India,"Meat of cattle with the bone, fresh or chilled",1984,Emissions intensity,kg CO2eq/kg,156.6271,E,966060.0
+India,"Meat of cattle with the bone, fresh or chilled",1985,Emissions intensity,kg CO2eq/kg,161.2813,E,946400.0
+India,"Meat of cattle with the bone, fresh or chilled",1986,Emissions intensity,kg CO2eq/kg,161.5643,E,948520.0
+India,"Meat of cattle with the bone, fresh or chilled",1987,Emissions intensity,kg CO2eq/kg,150.4126,E,1021140.0
+India,"Meat of cattle with the bone, fresh or chilled",1988,Emissions intensity,kg CO2eq/kg,150.3523,E,1026198.0
+India,"Meat of cattle with the bone, fresh or chilled",1989,Emissions intensity,kg CO2eq/kg,150.3323,E,1030845.0
+India,"Meat of cattle with the bone, fresh or chilled",1990,Emissions intensity,kg CO2eq/kg,146.7128,E,1060590.82
+India,Raw milk of cattle,1961,Emissions intensity,kg CO2eq/kg,4.8745,E,8753000.0
+India,Raw milk of cattle,1962,Emissions intensity,kg CO2eq/kg,4.5821,E,8200000.0
+India,Raw milk of cattle,1963,Emissions intensity,kg CO2eq/kg,4.5921,E,7800000.0
+India,Raw milk of cattle,1964,Emissions intensity,kg CO2eq/kg,4.5814,E,7300000.0
+India,Raw milk of cattle,1965,Emissions intensity,kg CO2eq/kg,4.5777,E,6900000.0
+India,Raw milk of cattle,1966,Emissions intensity,kg CO2eq/kg,6.259,E,6918000.0
+India,Raw milk of cattle,1967,Emissions intensity,kg CO2eq/kg,4.5628,E,8345000.0
+India,Raw milk of cattle,1968,Emissions intensity,kg CO2eq/kg,4.5878,E,8904000.0
+India,Raw milk of cattle,1969,Emissions intensity,kg CO2eq/kg,4.5854,E,9072000.0
+India,Raw milk of cattle,1970,Emissions intensity,kg CO2eq/kg,4.3896,E,8736000.0
+India,Raw milk of cattle,1971,Emissions intensity,kg CO2eq/kg,4.3924,E,9450000.0
+India,Raw milk of cattle,1972,Emissions intensity,kg CO2eq/kg,4.7502,E,9576000.0
+India,Raw milk of cattle,1973,Emissions intensity,kg CO2eq/kg,4.1293,E,9744000.0
+India,Raw milk of cattle,1974,Emissions intensity,kg CO2eq/kg,4.1329,E,10290000.0
+India,Raw milk of cattle,1975,Emissions intensity,kg CO2eq/kg,4.0514,E,10752000.0
+India,Raw milk of cattle,1976,Emissions intensity,kg CO2eq/kg,4.0151,E,11466000.0
+India,Raw milk of cattle,1977,Emissions intensity,kg CO2eq/kg,3.9992,E,11970000.0
+India,Raw milk of cattle,1978,Emissions intensity,kg CO2eq/kg,3.9832,E,12180000.0
+India,Raw milk of cattle,1979,Emissions intensity,kg CO2eq/kg,4.1289,E,12600000.0
+India,Raw milk of cattle,1980,Emissions intensity,kg CO2eq/kg,3.9405,E,13255000.0
+India,Raw milk of cattle,1981,Emissions intensity,kg CO2eq/kg,3.6543,E,14406000.0
+India,Raw milk of cattle,1982,Emissions intensity,kg CO2eq/kg,3.5149,E,15036000.0
+India,Raw milk of cattle,1983,Emissions intensity,kg CO2eq/kg,3.5695,E,15500000.0
+India,Raw milk of cattle,1984,Emissions intensity,kg CO2eq/kg,3.4783,E,16500000.0
+India,Raw milk of cattle,1985,Emissions intensity,kg CO2eq/kg,3.2677,E,17500000.0
+India,Raw milk of cattle,1986,Emissions intensity,kg CO2eq/kg,3.1692,E,18500000.0
+India,Raw milk of cattle,1987,Emissions intensity,kg CO2eq/kg,3.1568,E,19500000.0
+India,Raw milk of cattle,1988,Emissions intensity,kg CO2eq/kg,3.0212,E,20500000.0
+India,Raw milk of cattle,1989,Emissions intensity,kg CO2eq/kg,2.8998,E,21500000.0
+India,Raw milk of cattle,1990,Emissions intensity,kg CO2eq/kg,2.8219,E,22240000.0
+India,Raw milk of cattle,1991,Emissions intensity,kg CO2eq/kg,2.7511,E,23038000.0
+India,Raw milk of cattle,1992,Emissions intensity,kg CO2eq/kg,2.6824,E,24291000.0
+India,Raw milk of cattle,1993,Emissions intensity,kg CO2eq/kg,2.5815,E,25351000.0
+India,Raw milk of cattle,1994,Emissions intensity,kg CO2eq/kg,2.557,E,26122000.0
+India,Raw milk of cattle,1995,Emissions intensity,kg CO2eq/kg,2.5338,E,26715000.0
+India,Raw milk of cattle,1996,Emissions intensity,kg CO2eq/kg,2.4586,E,27916000.0
+India,Raw milk of cattle,1997,Emissions intensity,kg CO2eq/kg,2.3595,E,29128000.0
+India,Raw milk of cattle,1998,Emissions intensity,kg CO2eq/kg,2.2648,E,30454000.0
+India,Raw milk of cattle,1999,Emissions intensity,kg CO2eq/kg,2.1143,E,32636000.0
+India,Raw milk of cattle,2000,Emissions intensity,kg CO2eq/kg,2.0592,E,32967000.0
+India,Raw milk of cattle,2001,Emissions intensity,kg CO2eq/kg,2.0401,E,34516000.0
+India,Raw milk of cattle,2002,Emissions intensity,kg CO2eq/kg,2.0661,E,34612000.0
+India,Raw milk of cattle,2003,Emissions intensity,kg CO2eq/kg,2.1135,E,34973000.0
+India,Raw milk of cattle,2004,Emissions intensity,kg CO2eq/kg,1.9917,E,37344000.0
+India,Raw milk of cattle,2005,Emissions intensity,kg CO2eq/kg,1.8997,E,39759000.0
+India,Raw milk of cattle,2006,Emissions intensity,kg CO2eq/kg,1.7902,E,42066000.0
+India,Raw milk of cattle,2007,Emissions intensity,kg CO2eq/kg,1.7517,E,46822000.0
+India,Raw milk of cattle,2008,Emissions intensity,kg CO2eq/kg,1.6795,E,49810000.0
+India,Raw milk of cattle,2009,Emissions intensity,kg CO2eq/kg,1.6397,E,52200000.0
+India,Raw milk of cattle,2010,Emissions intensity,kg CO2eq/kg,1.6077,E,54903000.0
+India,Raw milk of cattle,2011,Emissions intensity,kg CO2eq/kg,1.5623,E,57770000.0
+India,Raw milk of cattle,2012,Emissions intensity,kg CO2eq/kg,1.5366,E,59805248.0
+India,Raw milk of cattle,2013,Emissions intensity,kg CO2eq/kg,1.4868,E,62194871.65
+India,Raw milk of cattle,2014,Emissions intensity,kg CO2eq/kg,1.4281,E,66423450.0
+India,Raw milk of cattle,2015,Emissions intensity,kg CO2eq/kg,1.3222,E,73645390.0
+India,Raw milk of cattle,2016,Emissions intensity,kg CO2eq/kg,1.2987,E,78098880.0
+India,Raw milk of cattle,2017,Emissions intensity,kg CO2eq/kg,1.2566,E,83633570.0
+India,Raw milk of cattle,2018,Emissions intensity,kg CO2eq/kg,1.2144,E,89833590.0
+India,Raw milk of cattle,2019,Emissions intensity,kg CO2eq/kg,1.1619,E,96646932.08
+India,Raw milk of cattle,2020,Emissions intensity,kg CO2eq/kg,1.0977,E,108306663.5
+India,Raw milk of cattle,2021,Emissions intensity,kg CO2eq/kg,1.0624,E,115839640.0
+India,Raw milk of cattle,2022,Emissions intensity,kg CO2eq/kg,1.0447,E,119677600.0
+India,Raw milk of cattle,2023,Emissions intensity,kg CO2eq/kg,1.0329,E,127105140.0
+India,"Meat of goat, fresh or chilled",1961,Emissions intensity,kg CO2eq/kg,55.6499,E,235000.0
+India,"Meat of goat, fresh or chilled",1962,Emissions intensity,kg CO2eq/kg,55.8622,E,237000.0
+India,"Meat of goat, fresh or chilled",1963,Emissions intensity,kg CO2eq/kg,55.8845,E,240000.0
+India,"Meat of goat, fresh or chilled",1964,Emissions intensity,kg CO2eq/kg,56.6067,E,240000.0
+India,"Meat of goat, fresh or chilled",1965,Emissions intensity,kg CO2eq/kg,57.2252,E,240000.0
+India,"Meat of goat, fresh or chilled",1966,Emissions intensity,kg CO2eq/kg,57.3257,E,242000.0
+India,"Meat of goat, fresh or chilled",1967,Emissions intensity,kg CO2eq/kg,57.4979,E,242000.0
+India,"Meat of goat, fresh or chilled",1968,Emissions intensity,kg CO2eq/kg,57.4814,E,242000.0
+India,"Meat of goat, fresh or chilled",1969,Emissions intensity,kg CO2eq/kg,57.9555,E,242000.0
+India,"Meat of goat, fresh or chilled",1970,Emissions intensity,kg CO2eq/kg,58.4325,E,242000.0
+India,"Meat of goat, fresh or chilled",1971,Emissions intensity,kg CO2eq/kg,57.9534,E,244000.0
+India,"Meat of goat, fresh or chilled",1972,Emissions intensity,kg CO2eq/kg,57.9535,E,246000.0
+India,"Meat of goat, fresh or chilled",1973,Emissions intensity,kg CO2eq/kg,58.8938,E,248000.0
+India,"Meat of goat, fresh or chilled",1974,Emissions intensity,kg CO2eq/kg,59.5976,E,251000.0
+India,"Meat of goat, fresh or chilled",1975,Emissions intensity,kg CO2eq/kg,58.1055,E,261500.0
+India,"Meat of goat, fresh or chilled",1976,Emissions intensity,kg CO2eq/kg,58.1667,E,267300.0
+India,"Meat of goat, fresh or chilled",1977,Emissions intensity,kg CO2eq/kg,57.7917,E,273600.0
+India,"Meat of goat, fresh or chilled",1978,Emissions intensity,kg CO2eq/kg,58.7273,E,282800.0
+India,"Meat of goat, fresh or chilled",1979,Emissions intensity,kg CO2eq/kg,59.5986,E,292500.0
+India,"Meat of goat, fresh or chilled",1980,Emissions intensity,kg CO2eq/kg,60.296,E,302400.0
+India,"Meat of goat, fresh or chilled",1981,Emissions intensity,kg CO2eq/kg,60.6648,E,312600.0
+India,"Meat of goat, fresh or chilled",1982,Emissions intensity,kg CO2eq/kg,61.4045,E,324000.0
+India,"Meat of goat, fresh or chilled",1983,Emissions intensity,kg CO2eq/kg,60.687,E,335000.0
+India,"Meat of goat, fresh or chilled",1984,Emissions intensity,kg CO2eq/kg,59.1354,E,346300.0
+India,"Meat of goat, fresh or chilled",1985,Emissions intensity,kg CO2eq/kg,56.7657,E,358100.0
+India,"Meat of goat, fresh or chilled",1986,Emissions intensity,kg CO2eq/kg,56.5368,E,370300.0
+India,"Meat of goat, fresh or chilled",1987,Emissions intensity,kg CO2eq/kg,54.0907,E,419000.0
+India,"Meat of goat, fresh or chilled",1988,Emissions intensity,kg CO2eq/kg,53.5754,E,423000.0
+India,"Meat of goat, fresh or chilled",1989,Emissions intensity,kg CO2eq/kg,53.6251,E,427000.0
+India,"Meat of goat, fresh or chilled",1990,Emissions intensity,kg CO2eq/kg,48.9777,E,430000.0
+India,"Meat of goat, fresh or chilled",1991,Emissions intensity,kg CO2eq/kg,48.8738,E,437662.87
+India,"Meat of goat, fresh or chilled",1992,Emissions intensity,kg CO2eq/kg,49.5146,E,443331.35
+India,"Meat of goat, fresh or chilled",1993,Emissions intensity,kg CO2eq/kg,48.4184,E,450050.69
+India,"Meat of goat, fresh or chilled",1994,Emissions intensity,kg CO2eq/kg,47.8156,E,457833.33
+India,"Meat of goat, fresh or chilled",1995,Emissions intensity,kg CO2eq/kg,48.294,E,465668.41
+India,"Meat of goat, fresh or chilled",1996,Emissions intensity,kg CO2eq/kg,48.836,E,472530.03
+India,"Meat of goat, fresh or chilled",1997,Emissions intensity,kg CO2eq/kg,49.2419,E,480470.29
+India,"Meat of goat, fresh or chilled",1998,Emissions intensity,kg CO2eq/kg,48.9831,E,483292.75
+India,"Meat of goat, fresh or chilled",1999,Emissions intensity,kg CO2eq/kg,45.3802,E,486134.76
+India,"Meat of goat, fresh or chilled",2000,Emissions intensity,kg CO2eq/kg,46.6316,E,488997.49
+India,"Meat of goat, fresh or chilled",2001,Emissions intensity,kg CO2eq/kg,45.4367,E,491882.1
+India,"Meat of goat, fresh or chilled",2002,Emissions intensity,kg CO2eq/kg,43.9197,E,495209.99
+India,"Meat of goat, fresh or chilled",2003,Emissions intensity,kg CO2eq/kg,43.9299,E,498248.96
+India,"Meat of goat, fresh or chilled",2004,Emissions intensity,kg CO2eq/kg,45.7036,E,515498.36
+India,"Meat of goat, fresh or chilled",2005,Emissions intensity,kg CO2eq/kg,45.2624,E,533415.4
+India,"Meat of goat, fresh or chilled",2006,Emissions intensity,kg CO2eq/kg,45.7217,E,552329.15
+India,"Meat of goat, fresh or chilled",2007,Emissions intensity,kg CO2eq/kg,45.0364,E,571634.92
+India,"Meat of goat, fresh or chilled",2008,Emissions intensity,kg CO2eq/kg,41.2315,E,623391.04
+India,"Meat of goat, fresh or chilled",2009,Emissions intensity,kg CO2eq/kg,39.1369,E,643291.13
+India,"Meat of goat, fresh or chilled",2010,Emissions intensity,kg CO2eq/kg,36.3953,E,691418.66
+India,"Meat of goat, fresh or chilled",2011,Emissions intensity,kg CO2eq/kg,34.268,E,724290.35
+India,"Meat of goat, fresh or chilled",2012,Emissions intensity,kg CO2eq/kg,32.0948,E,758315.56
+India,"Meat of goat, fresh or chilled",2013,Emissions intensity,kg CO2eq/kg,31.046,E,828119.11
+India,"Meat of goat, fresh or chilled",2014,Emissions intensity,kg CO2eq/kg,28.4414,E,914130.0
+India,"Meat of goat, fresh or chilled",2015,Emissions intensity,kg CO2eq/kg,28.0004,E,928907.52
+India,"Meat of goat, fresh or chilled",2016,Emissions intensity,kg CO2eq/kg,26.4322,E,978733.67
+India,"Meat of goat, fresh or chilled",2017,Emissions intensity,kg CO2eq/kg,25.1227,E,1028421.03
+India,"Meat of goat, fresh or chilled",2018,Emissions intensity,kg CO2eq/kg,23.7026,E,1097910.0
+India,"Meat of goat, fresh or chilled",2019,Emissions intensity,kg CO2eq/kg,22.477,E,1179490.0
+India,"Meat of goat, fresh or chilled",2020,Emissions intensity,kg CO2eq/kg,22.1691,E,1212550.0
+India,"Meat of goat, fresh or chilled",2021,Emissions intensity,kg CO2eq/kg,20.8659,E,1266050.0
+India,"Meat of goat, fresh or chilled",2022,Emissions intensity,kg CO2eq/kg,18.5115,E,1413620.0
+India,"Meat of goat, fresh or chilled",2023,Emissions intensity,kg CO2eq/kg,16.3457,E,1588940.0
+India,Raw milk of goats,1961,Emissions intensity,kg CO2eq/kg,2.3558,E,535000.0
+India,Raw milk of goats,1962,Emissions intensity,kg CO2eq/kg,2.3645,E,538000.0
+India,Raw milk of goats,1963,Emissions intensity,kg CO2eq/kg,2.3514,E,541000.0
+India,Raw milk of goats,1964,Emissions intensity,kg CO2eq/kg,2.3384,E,544000.0
+India,Raw milk of goats,1965,Emissions intensity,kg CO2eq/kg,2.3687,E,547000.0
+India,Raw milk of goats,1966,Emissions intensity,kg CO2eq/kg,2.3516,E,571000.0
+India,Raw milk of goats,1967,Emissions intensity,kg CO2eq/kg,2.3716,E,596000.0
+India,Raw milk of goats,1968,Emissions intensity,kg CO2eq/kg,2.4076,E,636000.0
+India,Raw milk of goats,1969,Emissions intensity,kg CO2eq/kg,2.363,E,648000.0
+India,Raw milk of goats,1970,Emissions intensity,kg CO2eq/kg,2.4539,E,624000.0
+India,Raw milk of goats,1971,Emissions intensity,kg CO2eq/kg,2.443,E,675000.0
+India,Raw milk of goats,1972,Emissions intensity,kg CO2eq/kg,2.4109,E,684000.0
+India,Raw milk of goats,1973,Emissions intensity,kg CO2eq/kg,2.3693,E,696000.0
+India,Raw milk of goats,1974,Emissions intensity,kg CO2eq/kg,2.4038,E,735000.0
+India,Raw milk of goats,1975,Emissions intensity,kg CO2eq/kg,2.4539,E,768000.0
+India,Raw milk of goats,1976,Emissions intensity,kg CO2eq/kg,2.3011,E,819000.0
+India,Raw milk of goats,1977,Emissions intensity,kg CO2eq/kg,2.342,E,855000.0
+India,Raw milk of goats,1978,Emissions intensity,kg CO2eq/kg,2.3558,E,870000.0
+India,Raw milk of goats,1979,Emissions intensity,kg CO2eq/kg,2.3558,E,900000.0
+India,Raw milk of goats,1980,Emissions intensity,kg CO2eq/kg,2.3632,E,947000.0
+India,Raw milk of goats,1981,Emissions intensity,kg CO2eq/kg,2.4038,E,1029000.0
+India,Raw milk of goats,1982,Emissions intensity,kg CO2eq/kg,2.3689,E,1074000.0
+India,Raw milk of goats,1983,Emissions intensity,kg CO2eq/kg,2.4224,E,1167000.0
+India,Raw milk of goats,1984,Emissions intensity,kg CO2eq/kg,2.3652,E,1245000.0
+India,Raw milk of goats,1985,Emissions intensity,kg CO2eq/kg,2.3558,E,1320000.0
+India,Raw milk of goats,1986,Emissions intensity,kg CO2eq/kg,2.4109,E,1368000.0
+India,Raw milk of goats,1987,Emissions intensity,kg CO2eq/kg,2.3951,E,1377000.0
+India,Raw milk of goats,1988,Emissions intensity,kg CO2eq/kg,2.4186,E,1461000.0
+India,Raw milk of goats,1989,Emissions intensity,kg CO2eq/kg,2.3747,E,1488000.0
+India,Raw milk of goats,1990,Emissions intensity,kg CO2eq/kg,2.3548,E,2381000.0
+India,Raw milk of goats,1991,Emissions intensity,kg CO2eq/kg,2.3477,E,2348000.0
+India,Raw milk of goats,1992,Emissions intensity,kg CO2eq/kg,2.0698,E,2515000.0
+India,Raw milk of goats,1993,Emissions intensity,kg CO2eq/kg,2.1408,E,2663000.0
+India,Raw milk of goats,1994,Emissions intensity,kg CO2eq/kg,2.1657,E,2749000.0
+India,Raw milk of goats,1995,Emissions intensity,kg CO2eq/kg,2.0515,E,2783000.0
+India,Raw milk of goats,1996,Emissions intensity,kg CO2eq/kg,1.8893,E,2898000.0
+India,Raw milk of goats,1997,Emissions intensity,kg CO2eq/kg,1.7267,E,3041000.0
+India,Raw milk of goats,1998,Emissions intensity,kg CO2eq/kg,1.638,E,3236000.0
+India,Raw milk of goats,1999,Emissions intensity,kg CO2eq/kg,2.0907,E,3337000.0
+India,Raw milk of goats,2000,Emissions intensity,kg CO2eq/kg,1.9285,E,3266000.0
+India,Raw milk of goats,2001,Emissions intensity,kg CO2eq/kg,1.9468,E,3501000.0
+India,Raw milk of goats,2002,Emissions intensity,kg CO2eq/kg,2.0572,E,3636000.0
+India,Raw milk of goats,2003,Emissions intensity,kg CO2eq/kg,1.9978,E,3708000.0
+India,Raw milk of goats,2004,Emissions intensity,kg CO2eq/kg,1.8783,E,3537000.0
+India,Raw milk of goats,2005,Emissions intensity,kg CO2eq/kg,1.8461,E,3790000.0
+India,Raw milk of goats,2006,Emissions intensity,kg CO2eq/kg,1.7947,E,3818000.0
+India,Raw milk of goats,2007,Emissions intensity,kg CO2eq/kg,1.6432,E,4481000.0
+India,Raw milk of goats,2008,Emissions intensity,kg CO2eq/kg,1.5971,E,4478000.0
+India,Raw milk of goats,2009,Emissions intensity,kg CO2eq/kg,1.6624,E,4467000.0
+India,Raw milk of goats,2010,Emissions intensity,kg CO2eq/kg,1.564,E,4594000.0
+India,Raw milk of goats,2011,Emissions intensity,kg CO2eq/kg,1.5217,E,4782000.0
+India,Raw milk of goats,2012,Emissions intensity,kg CO2eq/kg,1.5163,E,4949910.0
+India,Raw milk of goats,2013,Emissions intensity,kg CO2eq/kg,1.4425,E,5048404.52
+India,Raw milk of goats,2014,Emissions intensity,kg CO2eq/kg,1.4065,E,5180180.0
+India,Raw milk of goats,2015,Emissions intensity,kg CO2eq/kg,1.4222,E,5377590.0
+India,Raw milk of goats,2016,Emissions intensity,kg CO2eq/kg,1.4134,E,5752390.0
+India,Raw milk of goats,2017,Emissions intensity,kg CO2eq/kg,1.3807,E,6165500.0
+India,Raw milk of goats,2018,Emissions intensity,kg CO2eq/kg,1.4228,E,6098730.0
+India,Raw milk of goats,2019,Emissions intensity,kg CO2eq/kg,1.4636,E,5850140.62
+India,Raw milk of goats,2020,Emissions intensity,kg CO2eq/kg,1.3664,E,6261874.41
+India,Raw milk of goats,2021,Emissions intensity,kg CO2eq/kg,1.4124,E,6602560.0
+India,Raw milk of goats,2022,Emissions intensity,kg CO2eq/kg,1.2997,E,7599600.0
+India,Raw milk of goats,2023,Emissions intensity,kg CO2eq/kg,1.3283,E,7805560.0
+India,"Meat of buffalo, fresh or chilled",1961,Emissions intensity,kg CO2eq/kg,133.905,E,551172.0
+India,"Meat of buffalo, fresh or chilled",1962,Emissions intensity,kg CO2eq/kg,132.0696,E,561660.0
+India,"Meat of buffalo, fresh or chilled",1963,Emissions intensity,kg CO2eq/kg,131.5197,E,559866.0
+India,"Meat of buffalo, fresh or chilled",1964,Emissions intensity,kg CO2eq/kg,129.0401,E,582360.0
+India,"Meat of buffalo, fresh or chilled",1965,Emissions intensity,kg CO2eq/kg,127.4098,E,593400.0
+India,"Meat of buffalo, fresh or chilled",1966,Emissions intensity,kg CO2eq/kg,125.87,E,605820.0
+India,"Meat of buffalo, fresh or chilled",1967,Emissions intensity,kg CO2eq/kg,127.0232,E,621000.0
+India,"Meat of buffalo, fresh or chilled",1968,Emissions intensity,kg CO2eq/kg,123.7293,E,640596.0
+India,"Meat of buffalo, fresh or chilled",1969,Emissions intensity,kg CO2eq/kg,123.6745,E,649428.0
+India,"Meat of buffalo, fresh or chilled",1970,Emissions intensity,kg CO2eq/kg,121.8978,E,665988.0
+India,"Meat of buffalo, fresh or chilled",1971,Emissions intensity,kg CO2eq/kg,117.1012,E,682824.0
+India,"Meat of buffalo, fresh or chilled",1972,Emissions intensity,kg CO2eq/kg,116.9325,E,690000.0
+India,"Meat of buffalo, fresh or chilled",1973,Emissions intensity,kg CO2eq/kg,117.8686,E,703800.0
+India,"Meat of buffalo, fresh or chilled",1974,Emissions intensity,kg CO2eq/kg,116.8558,E,723120.0
+India,"Meat of buffalo, fresh or chilled",1975,Emissions intensity,kg CO2eq/kg,115.556,E,735540.0
+India,"Meat of buffalo, fresh or chilled",1976,Emissions intensity,kg CO2eq/kg,113.7075,E,749340.0
+India,"Meat of buffalo, fresh or chilled",1977,Emissions intensity,kg CO2eq/kg,111.4919,E,770040.0
+India,"Meat of buffalo, fresh or chilled",1978,Emissions intensity,kg CO2eq/kg,114.6177,E,786600.0
+India,"Meat of buffalo, fresh or chilled",1979,Emissions intensity,kg CO2eq/kg,113.0846,E,803160.0
+India,"Meat of buffalo, fresh or chilled",1980,Emissions intensity,kg CO2eq/kg,111.5936,E,820548.0
+India,"Meat of buffalo, fresh or chilled",1981,Emissions intensity,kg CO2eq/kg,109.2592,E,847320.0
+India,"Meat of buffalo, fresh or chilled",1982,Emissions intensity,kg CO2eq/kg,101.9605,E,943920.0
+India,"Meat of buffalo, fresh or chilled",1983,Emissions intensity,kg CO2eq/kg,105.6477,E,934398.0
+India,"Meat of buffalo, fresh or chilled",1984,Emissions intensity,kg CO2eq/kg,104.4848,E,946128.0
+India,"Meat of buffalo, fresh or chilled",1985,Emissions intensity,kg CO2eq/kg,99.7447,E,1007400.0
+India,"Meat of buffalo, fresh or chilled",1986,Emissions intensity,kg CO2eq/kg,99.9372,E,1032240.0
+India,"Meat of buffalo, fresh or chilled",1987,Emissions intensity,kg CO2eq/kg,98.9228,E,1017060.0
+India,"Meat of buffalo, fresh or chilled",1988,Emissions intensity,kg CO2eq/kg,98.2135,E,1037070.0
+India,"Meat of buffalo, fresh or chilled",1989,Emissions intensity,kg CO2eq/kg,95.8303,E,1057494.0
+India,"Meat of buffalo, fresh or chilled",1990,Emissions intensity,kg CO2eq/kg,96.5629,E,1078470.0
+India,"Meat of buffalo, fresh or chilled",1991,Emissions intensity,kg CO2eq/kg,70.5656,E,1459000.0
+India,"Meat of buffalo, fresh or chilled",1992,Emissions intensity,kg CO2eq/kg,80.4356,E,1381000.0
+India,"Meat of buffalo, fresh or chilled",1993,Emissions intensity,kg CO2eq/kg,119.3689,E,945000.0
+India,"Meat of buffalo, fresh or chilled",1994,Emissions intensity,kg CO2eq/kg,110.3806,E,1025000.0
+India,"Meat of buffalo, fresh or chilled",1995,Emissions intensity,kg CO2eq/kg,103.7766,E,1100000.0
+India,"Meat of buffalo, fresh or chilled",1996,Emissions intensity,kg CO2eq/kg,127.9677,E,900000.0
+India,"Meat of buffalo, fresh or chilled",1997,Emissions intensity,kg CO2eq/kg,106.5143,E,1100000.0
+India,"Meat of buffalo, fresh or chilled",1998,Emissions intensity,kg CO2eq/kg,86.9249,E,1350000.0
+India,"Meat of buffalo, fresh or chilled",1999,Emissions intensity,kg CO2eq/kg,83.2225,E,1450000.0
+India,"Meat of buffalo, fresh or chilled",2000,Emissions intensity,kg CO2eq/kg,80.5174,E,1525000.0
+India,"Meat of buffalo, fresh or chilled",2001,Emissions intensity,kg CO2eq/kg,74.7951,E,1650000.0
+India,"Meat of buffalo, fresh or chilled",2002,Emissions intensity,kg CO2eq/kg,69.0895,E,1810000.0
+India,"Meat of buffalo, fresh or chilled",2003,Emissions intensity,kg CO2eq/kg,65.0422,E,1960000.0
+India,"Meat of buffalo, fresh or chilled",2004,Emissions intensity,kg CO2eq/kg,59.2929,E,2170000.0
+India,"Meat of buffalo, fresh or chilled",2005,Emissions intensity,kg CO2eq/kg,58.5472,E,2225000.0
+India,"Meat of buffalo, fresh or chilled",2006,Emissions intensity,kg CO2eq/kg,54.0521,E,2450000.0
+India,"Meat of buffalo, fresh or chilled",2007,Emissions intensity,kg CO2eq/kg,53.7285,E,2490000.0
+India,"Meat of buffalo, fresh or chilled",2008,Emissions intensity,kg CO2eq/kg,49.8333,E,2700000.0
+India,"Meat of buffalo, fresh or chilled",2009,Emissions intensity,kg CO2eq/kg,45.541,E,2950000.0
+India,"Meat of buffalo, fresh or chilled",2010,Emissions intensity,kg CO2eq/kg,42.8182,E,3125000.0
+India,"Meat of buffalo, fresh or chilled",2011,Emissions intensity,kg CO2eq/kg,40.2341,E,3308000.0
+India,"Meat of buffalo, fresh or chilled",2012,Emissions intensity,kg CO2eq/kg,38.2304,E,3491000.0
+India,"Meat of buffalo, fresh or chilled",2013,Emissions intensity,kg CO2eq/kg,35.1471,E,3800000.0
+India,"Meat of buffalo, fresh or chilled",2014,Emissions intensity,kg CO2eq/kg,33.4664,E,4000000.0
+India,"Meat of buffalo, fresh or chilled",2015,Emissions intensity,kg CO2eq/kg,32.2727,E,4080000.0
+India,"Meat of buffalo, fresh or chilled",2016,Emissions intensity,kg CO2eq/kg,30.9679,E,4170000.0
+India,"Meat of buffalo, fresh or chilled",2017,Emissions intensity,kg CO2eq/kg,30.1927,E,4230000.0
+India,"Meat of buffalo, fresh or chilled",2018,Emissions intensity,kg CO2eq/kg,29.3274,E,4240000.0
+India,"Meat of buffalo, fresh or chilled",2019,Emissions intensity,kg CO2eq/kg,28.6105,E,4270000.0
+India,"Meat of buffalo, fresh or chilled",2020,Emissions intensity,kg CO2eq/kg,33.134,E,3760000.0
+India,"Meat of buffalo, fresh or chilled",2021,Emissions intensity,kg CO2eq/kg,29.8,E,4195000.0
+India,"Meat of buffalo, fresh or chilled",2022,Emissions intensity,kg CO2eq/kg,28.4863,E,4350000.0
+India,"Meat of buffalo, fresh or chilled",2023,Emissions intensity,kg CO2eq/kg,27.2241,E,4470000.0
+India,Raw milk of buffalo,1961,Emissions intensity,kg CO2eq/kg,2.1413,E,11087000.0
+India,Raw milk of buffalo,1962,Emissions intensity,kg CO2eq/kg,2.1147,E,11350000.0
+India,Raw milk of buffalo,1963,Emissions intensity,kg CO2eq/kg,2.0855,E,11600000.0
+India,Raw milk of buffalo,1964,Emissions intensity,kg CO2eq/kg,2.0758,E,11700000.0
+India,Raw milk of buffalo,1965,Emissions intensity,kg CO2eq/kg,2.0744,E,11800000.0
+India,Raw milk of buffalo,1966,Emissions intensity,kg CO2eq/kg,2.0725,E,11879000.0
+India,Raw milk of buffalo,1967,Emissions intensity,kg CO2eq/kg,2.1693,E,10929000.0
+India,Raw milk of buffalo,1968,Emissions intensity,kg CO2eq/kg,2.1238,E,11660000.0
+India,Raw milk of buffalo,1969,Emissions intensity,kg CO2eq/kg,2.1165,E,11880000.0
+India,Raw milk of buffalo,1970,Emissions intensity,kg CO2eq/kg,2.2479,E,11440000.0
+India,Raw milk of buffalo,1971,Emissions intensity,kg CO2eq/kg,2.2936,E,12375000.0
+India,Raw milk of buffalo,1972,Emissions intensity,kg CO2eq/kg,2.2892,E,12540000.0
+India,Raw milk of buffalo,1973,Emissions intensity,kg CO2eq/kg,2.2542,E,12760000.0
+India,Raw milk of buffalo,1974,Emissions intensity,kg CO2eq/kg,2.1487,E,13475000.0
+India,Raw milk of buffalo,1975,Emissions intensity,kg CO2eq/kg,2.0699,E,14080000.0
+India,Raw milk of buffalo,1976,Emissions intensity,kg CO2eq/kg,2.0552,E,15015000.0
+India,Raw milk of buffalo,1977,Emissions intensity,kg CO2eq/kg,2.0609,E,15675000.0
+India,Raw milk of buffalo,1978,Emissions intensity,kg CO2eq/kg,1.9109,E,15950000.0
+India,Raw milk of buffalo,1979,Emissions intensity,kg CO2eq/kg,1.9162,E,16900000.0
+India,Raw milk of buffalo,1980,Emissions intensity,kg CO2eq/kg,1.9753,E,17358000.0
+India,Raw milk of buffalo,1981,Emissions intensity,kg CO2eq/kg,1.9084,E,18865008.0
+India,Raw milk of buffalo,1982,Emissions intensity,kg CO2eq/kg,1.8633,E,19690000.0
+India,Raw milk of buffalo,1983,Emissions intensity,kg CO2eq/kg,1.6996,E,22135000.0
+India,Raw milk of buffalo,1984,Emissions intensity,kg CO2eq/kg,1.7262,E,23725000.0
+India,Raw milk of buffalo,1985,Emissions intensity,kg CO2eq/kg,1.7008,E,25200000.0
+India,Raw milk of buffalo,1986,Emissions intensity,kg CO2eq/kg,1.6702,E,26232000.0
+India,Raw milk of buffalo,1987,Emissions intensity,kg CO2eq/kg,1.7077,E,25823000.0
+India,Raw milk of buffalo,1988,Emissions intensity,kg CO2eq/kg,1.7292,E,26439000.0
+India,Raw milk of buffalo,1989,Emissions intensity,kg CO2eq/kg,1.7293,E,28420000.0
+India,Raw milk of buffalo,1990,Emissions intensity,kg CO2eq/kg,1.6979,E,29057000.0
+India,Raw milk of buffalo,1991,Emissions intensity,kg CO2eq/kg,1.8675,E,28675000.0
+India,Raw milk of buffalo,1992,Emissions intensity,kg CO2eq/kg,1.6663,E,29600000.0
+India,Raw milk of buffalo,1993,Emissions intensity,kg CO2eq/kg,1.6118,E,30846000.0
+India,Raw milk of buffalo,1994,Emissions intensity,kg CO2eq/kg,1.5841,E,32527000.0
+India,Raw milk of buffalo,1995,Emissions intensity,kg CO2eq/kg,1.4688,E,35870000.0
+India,Raw milk of buffalo,1996,Emissions intensity,kg CO2eq/kg,1.435,E,37541000.0
+India,Raw milk of buffalo,1997,Emissions intensity,kg CO2eq/kg,1.3981,E,38708000.0
+India,Raw milk of buffalo,1998,Emissions intensity,kg CO2eq/kg,1.3952,E,40413000.0
+India,Raw milk of buffalo,1999,Emissions intensity,kg CO2eq/kg,1.3141,E,42268000.0
+India,Raw milk of buffalo,2000,Emissions intensity,kg CO2eq/kg,1.2883,E,43428000.0
+India,Raw milk of buffalo,2001,Emissions intensity,kg CO2eq/kg,1.2749,E,45402000.0
+India,Raw milk of buffalo,2002,Emissions intensity,kg CO2eq/kg,1.2649,E,46512000.0
+India,Raw milk of buffalo,2003,Emissions intensity,kg CO2eq/kg,1.2307,E,47979000.0
+India,Raw milk of buffalo,2004,Emissions intensity,kg CO2eq/kg,1.2216,E,50178000.0
+India,Raw milk of buffalo,2005,Emissions intensity,kg CO2eq/kg,1.2136,E,52070000.0
+India,Raw milk of buffalo,2006,Emissions intensity,kg CO2eq/kg,1.1877,E,54382000.0
+India,Raw milk of buffalo,2007,Emissions intensity,kg CO2eq/kg,1.1809,E,56630000.0
+India,Raw milk of buffalo,2008,Emissions intensity,kg CO2eq/kg,1.1641,E,57895000.0
+India,Raw milk of buffalo,2009,Emissions intensity,kg CO2eq/kg,1.1529,E,59758000.0
+India,Raw milk of buffalo,2010,Emissions intensity,kg CO2eq/kg,1.1344,E,62350000.0
+India,Raw milk of buffalo,2011,Emissions intensity,kg CO2eq/kg,1.1133,E,65352000.0
+India,Raw milk of buffalo,2012,Emissions intensity,kg CO2eq/kg,1.0876,E,67675432.0
+India,Raw milk of buffalo,2013,Emissions intensity,kg CO2eq/kg,1.0624,E,70442616.53
+India,Raw milk of buffalo,2014,Emissions intensity,kg CO2eq/kg,1.0129,E,74709900.0
+India,Raw milk of buffalo,2015,Emissions intensity,kg CO2eq/kg,1.0262,E,76459000.0
+India,Raw milk of buffalo,2016,Emissions intensity,kg CO2eq/kg,0.9978,E,81266300.0
+India,Raw milk of buffalo,2017,Emissions intensity,kg CO2eq/kg,0.9537,E,86261680.0
+India,Raw milk of buffalo,2018,Emissions intensity,kg CO2eq/kg,0.9288,E,91817140.0
+India,Raw milk of buffalo,2019,Emissions intensity,kg CO2eq/kg,0.9077,E,95942593.17
+India,Raw milk of buffalo,2020,Emissions intensity,kg CO2eq/kg,0.8839,E,95391341.85
+India,Raw milk of buffalo,2021,Emissions intensity,kg CO2eq/kg,0.8759,E,99626360.0
+India,Raw milk of buffalo,2022,Emissions intensity,kg CO2eq/kg,0.8609,E,103299830.0
+India,Raw milk of buffalo,2023,Emissions intensity,kg CO2eq/kg,0.8789,E,104388290.0
+India,"Meat of sheep, fresh or chilled",1961,Emissions intensity,kg CO2eq/kg,72.1719,E,122400.01
+India,"Meat of sheep, fresh or chilled",1962,Emissions intensity,kg CO2eq/kg,62.9396,E,141600.0
+India,"Meat of sheep, fresh or chilled",1963,Emissions intensity,kg CO2eq/kg,62.9598,E,142800.0
+India,"Meat of sheep, fresh or chilled",1964,Emissions intensity,kg CO2eq/kg,62.4531,E,145200.0
+India,"Meat of sheep, fresh or chilled",1965,Emissions intensity,kg CO2eq/kg,62.4812,E,146400.0
+India,"Meat of sheep, fresh or chilled",1966,Emissions intensity,kg CO2eq/kg,62.9257,E,146640.0
+India,"Meat of sheep, fresh or chilled",1967,Emissions intensity,kg CO2eq/kg,62.3594,E,146760.0
+India,"Meat of sheep, fresh or chilled",1968,Emissions intensity,kg CO2eq/kg,62.0011,E,146400.0
+India,"Meat of sheep, fresh or chilled",1969,Emissions intensity,kg CO2eq/kg,62.5176,E,144000.0
+India,"Meat of sheep, fresh or chilled",1970,Emissions intensity,kg CO2eq/kg,62.5275,E,142800.0
+India,"Meat of sheep, fresh or chilled",1971,Emissions intensity,kg CO2eq/kg,63.8178,E,138000.0
+India,"Meat of sheep, fresh or chilled",1972,Emissions intensity,kg CO2eq/kg,66.5407,E,132000.0
+India,"Meat of sheep, fresh or chilled",1973,Emissions intensity,kg CO2eq/kg,66.2825,E,133200.0
+India,"Meat of sheep, fresh or chilled",1974,Emissions intensity,kg CO2eq/kg,66.0174,E,134400.0
+India,"Meat of sheep, fresh or chilled",1975,Emissions intensity,kg CO2eq/kg,65.3708,E,136200.0
+India,"Meat of sheep, fresh or chilled",1976,Emissions intensity,kg CO2eq/kg,65.3729,E,136800.0
+India,"Meat of sheep, fresh or chilled",1977,Emissions intensity,kg CO2eq/kg,65.3865,E,137400.0
+India,"Meat of sheep, fresh or chilled",1978,Emissions intensity,kg CO2eq/kg,65.3572,E,141840.0
+India,"Meat of sheep, fresh or chilled",1979,Emissions intensity,kg CO2eq/kg,65.3616,E,146400.0
+India,"Meat of sheep, fresh or chilled",1980,Emissions intensity,kg CO2eq/kg,64.1991,E,153840.0
+India,"Meat of sheep, fresh or chilled",1981,Emissions intensity,kg CO2eq/kg,64.2155,E,158760.0
+India,"Meat of sheep, fresh or chilled",1982,Emissions intensity,kg CO2eq/kg,56.4855,E,189600.02
+India,"Meat of sheep, fresh or chilled",1983,Emissions intensity,kg CO2eq/kg,57.6566,E,183600.0
+India,"Meat of sheep, fresh or chilled",1984,Emissions intensity,kg CO2eq/kg,58.345,E,178800.0
+India,"Meat of sheep, fresh or chilled",1985,Emissions intensity,kg CO2eq/kg,58.8292,E,175200.0
+India,"Meat of sheep, fresh or chilled",1986,Emissions intensity,kg CO2eq/kg,58.8836,E,172800.0
+India,"Meat of sheep, fresh or chilled",1987,Emissions intensity,kg CO2eq/kg,58.9062,E,170400.0
+India,"Meat of sheep, fresh or chilled",1988,Emissions intensity,kg CO2eq/kg,58.9206,E,174000.0
+India,"Meat of sheep, fresh or chilled",1989,Emissions intensity,kg CO2eq/kg,58.9617,E,177600.0
+India,"Meat of sheep, fresh or chilled",1990,Emissions intensity,kg CO2eq/kg,59.0264,E,181200.02
+India,"Meat of sheep, fresh or chilled",1991,Emissions intensity,kg CO2eq/kg,58.3791,E,187133.27
+India,"Meat of sheep, fresh or chilled",1992,Emissions intensity,kg CO2eq/kg,58.478,E,190722.74
+India,"Meat of sheep, fresh or chilled",1993,Emissions intensity,kg CO2eq/kg,58.5212,E,195524.57
+India,"Meat of sheep, fresh or chilled",1994,Emissions intensity,kg CO2eq/kg,58.5444,E,200323.64
+India,"Meat of sheep, fresh or chilled",1995,Emissions intensity,kg CO2eq/kg,58.5674,E,205119.98
+India,"Meat of sheep, fresh or chilled",1996,Emissions intensity,kg CO2eq/kg,58.6945,E,209913.61
+India,"Meat of sheep, fresh or chilled",1997,Emissions intensity,kg CO2eq/kg,58.4148,E,216160.22
+India,"Meat of sheep, fresh or chilled",1998,Emissions intensity,kg CO2eq/kg,58.4943,E,218280.29
+India,"Meat of sheep, fresh or chilled",1999,Emissions intensity,kg CO2eq/kg,58.5173,E,220641.79
+India,"Meat of sheep, fresh or chilled",2000,Emissions intensity,kg CO2eq/kg,58.546,E,223002.15
+India,"Meat of sheep, fresh or chilled",2001,Emissions intensity,kg CO2eq/kg,58.5821,E,225361.41
+India,"Meat of sheep, fresh or chilled",2002,Emissions intensity,kg CO2eq/kg,58.6255,E,227719.61
+India,"Meat of sheep, fresh or chilled",2003,Emissions intensity,kg CO2eq/kg,58.3686,E,231287.72
+India,"Meat of sheep, fresh or chilled",2004,Emissions intensity,kg CO2eq/kg,58.5007,E,239696.52
+India,"Meat of sheep, fresh or chilled",2005,Emissions intensity,kg CO2eq/kg,58.7064,E,248100.99
+India,"Meat of sheep, fresh or chilled",2006,Emissions intensity,kg CO2eq/kg,58.7316,E,257590.12
+India,"Meat of sheep, fresh or chilled",2007,Emissions intensity,kg CO2eq/kg,58.8351,E,267114.83
+India,"Meat of sheep, fresh or chilled",2008,Emissions intensity,kg CO2eq/kg,51.3859,E,300310.64
+India,"Meat of sheep, fresh or chilled",2009,Emissions intensity,kg CO2eq/kg,47.898,E,316346.55
+India,"Meat of sheep, fresh or chilled",2010,Emissions intensity,kg CO2eq/kg,40.5406,E,366992.46
+India,"Meat of sheep, fresh or chilled",2011,Emissions intensity,kg CO2eq/kg,36.8525,E,396413.5
+India,"Meat of sheep, fresh or chilled",2012,Emissions intensity,kg CO2eq/kg,33.678,E,424330.6
+India,"Meat of sheep, fresh or chilled",2013,Emissions intensity,kg CO2eq/kg,30.9485,E,489264.23
+India,"Meat of sheep, fresh or chilled",2014,Emissions intensity,kg CO2eq/kg,28.9388,E,529080.0
+India,"Meat of sheep, fresh or chilled",2015,Emissions intensity,kg CO2eq/kg,26.4696,E,586744.31
+India,"Meat of sheep, fresh or chilled",2016,Emissions intensity,kg CO2eq/kg,24.6405,E,638640.23
+India,"Meat of sheep, fresh or chilled",2017,Emissions intensity,kg CO2eq/kg,23.0793,E,690965.18
+India,"Meat of sheep, fresh or chilled",2018,Emissions intensity,kg CO2eq/kg,23.8346,E,677990.0
+India,"Meat of sheep, fresh or chilled",2019,Emissions intensity,kg CO2eq/kg,21.2027,E,769210.0
+India,"Meat of sheep, fresh or chilled",2020,Emissions intensity,kg CO2eq/kg,18.6409,E,883190.0
+India,"Meat of sheep, fresh or chilled",2021,Emissions intensity,kg CO2eq/kg,17.4164,E,960100.0
+India,"Meat of sheep, fresh or chilled",2022,Emissions intensity,kg CO2eq/kg,16.4234,E,1026400.0
+India,"Meat of sheep, fresh or chilled",2023,Emissions intensity,kg CO2eq/kg,14.8969,E,1141450.0
+India,Raw milk of camel,1991,Emissions intensity,kg CO2eq/kg,10.337,E,16922.24
+India,Raw milk of camel,1992,Emissions intensity,kg CO2eq/kg,10.3466,E,17003.73
+India,Raw milk of camel,1993,Emissions intensity,kg CO2eq/kg,10.3444,E,17002.62
+India,Raw milk of camel,1994,Emissions intensity,kg CO2eq/kg,10.344,E,17011.84
+India,Raw milk of camel,1995,Emissions intensity,kg CO2eq/kg,10.3435,E,17021.07
+India,Raw milk of camel,1996,Emissions intensity,kg CO2eq/kg,10.3429,E,17030.3
+India,Raw milk of camel,1997,Emissions intensity,kg CO2eq/kg,10.1643,E,15790.73
+India,Raw milk of camel,1998,Emissions intensity,kg CO2eq/kg,10.0754,E,15207.44
+India,Raw milk of camel,1999,Emissions intensity,kg CO2eq/kg,9.9871,E,14643.45
+India,Raw milk of camel,2000,Emissions intensity,kg CO2eq/kg,9.8994,E,14100.01
+India,Raw milk of camel,2001,Emissions intensity,kg CO2eq/kg,9.8126,E,13578.47
+India,Raw milk of camel,2002,Emissions intensity,kg CO2eq/kg,9.7274,E,13080.26
+India,Raw milk of camel,2003,Emissions intensity,kg CO2eq/kg,9.6417,E,12594.46
+India,Raw milk of camel,2004,Emissions intensity,kg CO2eq/kg,9.5724,E,12211.01
+India,Raw milk of camel,2005,Emissions intensity,kg CO2eq/kg,9.5043,E,11845.44
+India,Raw milk of camel,2006,Emissions intensity,kg CO2eq/kg,9.4385,E,11498.75
+India,Raw milk of camel,2007,Emissions intensity,kg CO2eq/kg,9.3671,E,11131.59
+India,Raw milk of camel,2008,Emissions intensity,kg CO2eq/kg,9.3112,E,10852.44
+India,Raw milk of camel,2009,Emissions intensity,kg CO2eq/kg,9.256,E,10582.33
+India,Raw milk of camel,2010,Emissions intensity,kg CO2eq/kg,9.2016,E,10321.68
+India,Raw milk of camel,2011,Emissions intensity,kg CO2eq/kg,9.149,E,10070.92
+India,Raw milk of camel,2012,Emissions intensity,kg CO2eq/kg,9.028,E,9510.77
+India,Raw milk of camel,2013,Emissions intensity,kg CO2eq/kg,8.9608,E,9211.49
+India,Raw milk of camel,2014,Emissions intensity,kg CO2eq/kg,8.9604,E,9216.49
+India,Raw milk of camel,2015,Emissions intensity,kg CO2eq/kg,8.8981,E,8944.37
+India,Raw milk of camel,2016,Emissions intensity,kg CO2eq/kg,8.8082,E,8562.66
+India,Raw milk of camel,2017,Emissions intensity,kg CO2eq/kg,8.6928,E,8188.17
+India,Raw milk of camel,2018,Emissions intensity,kg CO2eq/kg,9.6902,E,7780.45
+India,Raw milk of camel,2019,Emissions intensity,kg CO2eq/kg,10.0074,E,7394.48
+India,Raw milk of camel,2020,Emissions intensity,kg CO2eq/kg,9.135,E,8048.57
+India,Raw milk of camel,2021,Emissions intensity,kg CO2eq/kg,9.2887,E,8000.0
+India,Raw milk of camel,2022,Emissions intensity,kg CO2eq/kg,9.2434,E,8000.0
+India,Raw milk of camel,2023,Emissions intensity,kg CO2eq/kg,9.2214,E,8016.19
+India,"Meat of chickens, fresh or chilled",1961,Emissions intensity,kg CO2eq/kg,3.9556,E,68998.5
+India,"Meat of chickens, fresh or chilled",1962,Emissions intensity,kg CO2eq/kg,3.7972,E,68998.5
+India,"Meat of chickens, fresh or chilled",1963,Emissions intensity,kg CO2eq/kg,3.7481,E,68998.5
+India,"Meat of chickens, fresh or chilled",1964,Emissions intensity,kg CO2eq/kg,3.7321,E,70002.0
+India,"Meat of chickens, fresh or chilled",1965,Emissions intensity,kg CO2eq/kg,3.6318,E,71001.0
+India,"Meat of chickens, fresh or chilled",1966,Emissions intensity,kg CO2eq/kg,3.4824,E,72000.0
+India,"Meat of chickens, fresh or chilled",1967,Emissions intensity,kg CO2eq/kg,3.7082,E,73998.0
+India,"Meat of chickens, fresh or chilled",1968,Emissions intensity,kg CO2eq/kg,3.6354,E,76000.5
+India,"Meat of chickens, fresh or chilled",1969,Emissions intensity,kg CO2eq/kg,3.5687,E,79002.0
+India,"Meat of chickens, fresh or chilled",1970,Emissions intensity,kg CO2eq/kg,3.5502,E,81000.0
+India,"Meat of chickens, fresh or chilled",1971,Emissions intensity,kg CO2eq/kg,3.578,E,82998.0
+India,"Meat of chickens, fresh or chilled",1972,Emissions intensity,kg CO2eq/kg,3.088,E,83997.0
+India,"Meat of chickens, fresh or chilled",1973,Emissions intensity,kg CO2eq/kg,3.0517,E,84996.0
+India,"Meat of chickens, fresh or chilled",1974,Emissions intensity,kg CO2eq/kg,3.0163,E,85995.0
+India,"Meat of chickens, fresh or chilled",1975,Emissions intensity,kg CO2eq/kg,2.6052,E,88020.0
+India,"Meat of chickens, fresh or chilled",1976,Emissions intensity,kg CO2eq/kg,2.3386,E,90000.0
+India,"Meat of chickens, fresh or chilled",1977,Emissions intensity,kg CO2eq/kg,2.8942,E,90000.0
+India,"Meat of chickens, fresh or chilled",1978,Emissions intensity,kg CO2eq/kg,3.7086,E,93150.0
+India,"Meat of chickens, fresh or chilled",1979,Emissions intensity,kg CO2eq/kg,3.9193,E,100800.0
+India,"Meat of chickens, fresh or chilled",1980,Emissions intensity,kg CO2eq/kg,3.7177,E,113040.0
+India,"Meat of chickens, fresh or chilled",1981,Emissions intensity,kg CO2eq/kg,3.9108,E,120150.0
+India,"Meat of chickens, fresh or chilled",1982,Emissions intensity,kg CO2eq/kg,3.1362,E,130050.0
+India,"Meat of chickens, fresh or chilled",1983,Emissions intensity,kg CO2eq/kg,3.8963,E,136800.0
+India,"Meat of chickens, fresh or chilled",1984,Emissions intensity,kg CO2eq/kg,3.6955,E,150030.0
+India,"Meat of chickens, fresh or chilled",1985,Emissions intensity,kg CO2eq/kg,3.8034,E,161100.0
+India,"Meat of chickens, fresh or chilled",1986,Emissions intensity,kg CO2eq/kg,3.617,E,180000.0
+India,"Meat of chickens, fresh or chilled",1987,Emissions intensity,kg CO2eq/kg,2.1596,E,276750.0
+India,"Meat of chickens, fresh or chilled",1988,Emissions intensity,kg CO2eq/kg,2.1349,E,282600.0
+India,"Meat of chickens, fresh or chilled",1989,Emissions intensity,kg CO2eq/kg,1.9093,E,315000.0
+India,"Meat of chickens, fresh or chilled",1990,Emissions intensity,kg CO2eq/kg,1.5896,E,361800.0
+India,"Meat of chickens, fresh or chilled",1991,Emissions intensity,kg CO2eq/kg,1.1966,E,493200.0
+India,"Meat of chickens, fresh or chilled",1992,Emissions intensity,kg CO2eq/kg,1.2797,E,511200.0
+India,"Meat of chickens, fresh or chilled",1993,Emissions intensity,kg CO2eq/kg,1.1468,E,576900.0
+India,"Meat of chickens, fresh or chilled",1994,Emissions intensity,kg CO2eq/kg,1.0981,E,591300.0
+India,"Meat of chickens, fresh or chilled",1995,Emissions intensity,kg CO2eq/kg,1.1057,E,605700.0
+India,"Meat of chickens, fresh or chilled",1996,Emissions intensity,kg CO2eq/kg,1.111,E,621000.0
+India,"Meat of chickens, fresh or chilled",1997,Emissions intensity,kg CO2eq/kg,1.0971,E,624600.0
+India,"Meat of chickens, fresh or chilled",1998,Emissions intensity,kg CO2eq/kg,1.0502,E,698000.0
+India,"Meat of chickens, fresh or chilled",1999,Emissions intensity,kg CO2eq/kg,1.0105,E,770000.0
+India,"Meat of chickens, fresh or chilled",2000,Emissions intensity,kg CO2eq/kg,0.8701,E,864000.0
+India,"Meat of chickens, fresh or chilled",2001,Emissions intensity,kg CO2eq/kg,0.8593,E,923000.0
+India,"Meat of chickens, fresh or chilled",2002,Emissions intensity,kg CO2eq/kg,0.7877,E,1088000.0
+India,"Meat of chickens, fresh or chilled",2003,Emissions intensity,kg CO2eq/kg,0.7997,E,1210000.0
+India,"Meat of chickens, fresh or chilled",2004,Emissions intensity,kg CO2eq/kg,0.8102,E,1304000.0
+India,"Meat of chickens, fresh or chilled",2005,Emissions intensity,kg CO2eq/kg,0.8481,E,1403000.0
+India,"Meat of chickens, fresh or chilled",2006,Emissions intensity,kg CO2eq/kg,0.8494,E,1518000.0
+India,"Meat of chickens, fresh or chilled",2007,Emissions intensity,kg CO2eq/kg,0.7919,E,1755000.0
+India,"Meat of chickens, fresh or chilled",2008,Emissions intensity,kg CO2eq/kg,0.7471,E,1884000.0
+India,"Meat of chickens, fresh or chilled",2009,Emissions intensity,kg CO2eq/kg,0.666,E,2087000.0
+India,"Meat of chickens, fresh or chilled",2010,Emissions intensity,kg CO2eq/kg,0.6165,E,2193000.0
+India,"Meat of chickens, fresh or chilled",2011,Emissions intensity,kg CO2eq/kg,0.5621,E,2483100.0
+India,"Meat of chickens, fresh or chilled",2012,Emissions intensity,kg CO2eq/kg,0.5195,E,2681600.0
+India,"Meat of chickens, fresh or chilled",2013,Emissions intensity,kg CO2eq/kg,0.507,E,2848921.97
+India,"Meat of chickens, fresh or chilled",2014,Emissions intensity,kg CO2eq/kg,0.4943,E,3045100.0
+India,"Meat of chickens, fresh or chilled",2015,Emissions intensity,kg CO2eq/kg,0.4181,E,3263810.0
+India,"Meat of chickens, fresh or chilled",2016,Emissions intensity,kg CO2eq/kg,0.4089,E,3444762.71
+India,"Meat of chickens, fresh or chilled",2017,Emissions intensity,kg CO2eq/kg,0.3752,E,3766940.0
+India,"Meat of chickens, fresh or chilled",2018,Emissions intensity,kg CO2eq/kg,0.3233,E,4061790.0
+India,"Meat of chickens, fresh or chilled",2019,Emissions intensity,kg CO2eq/kg,0.2449,E,4343702.0
+India,"Meat of chickens, fresh or chilled",2020,Emissions intensity,kg CO2eq/kg,0.2233,E,4472690.0
+India,"Meat of chickens, fresh or chilled",2021,Emissions intensity,kg CO2eq/kg,0.1926,E,4606613.18
+India,"Meat of chickens, fresh or chilled",2022,Emissions intensity,kg CO2eq/kg,0.1611,E,4995490.0
+India,"Meat of chickens, fresh or chilled",2023,Emissions intensity,kg CO2eq/kg,0.1311,E,5019410.0
+India,"Hen eggs in shell, fresh",1961,Emissions intensity,kg CO2eq/kg,1.0974,E,170000.0
+India,"Hen eggs in shell, fresh",1962,Emissions intensity,kg CO2eq/kg,1.0803,E,185000.0
+India,"Hen eggs in shell, fresh",1963,Emissions intensity,kg CO2eq/kg,1.083,E,187000.0
+India,"Hen eggs in shell, fresh",1964,Emissions intensity,kg CO2eq/kg,1.0545,E,187000.0
+India,"Hen eggs in shell, fresh",1965,Emissions intensity,kg CO2eq/kg,0.9655,E,207000.0
+India,"Hen eggs in shell, fresh",1966,Emissions intensity,kg CO2eq/kg,0.9622,E,216000.0
+India,"Hen eggs in shell, fresh",1967,Emissions intensity,kg CO2eq/kg,0.9772,E,240000.0
+India,"Hen eggs in shell, fresh",1968,Emissions intensity,kg CO2eq/kg,0.9718,E,255000.0
+India,"Hen eggs in shell, fresh",1969,Emissions intensity,kg CO2eq/kg,0.9335,E,274000.0
+India,"Hen eggs in shell, fresh",1970,Emissions intensity,kg CO2eq/kg,0.9281,E,290000.0
+India,"Hen eggs in shell, fresh",1971,Emissions intensity,kg CO2eq/kg,0.917,E,308000.0
+India,"Hen eggs in shell, fresh",1972,Emissions intensity,kg CO2eq/kg,0.9265,E,348000.0
+India,"Hen eggs in shell, fresh",1973,Emissions intensity,kg CO2eq/kg,0.9327,E,400000.0
+India,"Hen eggs in shell, fresh",1974,Emissions intensity,kg CO2eq/kg,0.9229,E,410000.0
+India,"Hen eggs in shell, fresh",1975,Emissions intensity,kg CO2eq/kg,0.9269,E,460000.0
+India,"Hen eggs in shell, fresh",1976,Emissions intensity,kg CO2eq/kg,0.9222,E,497000.0
+India,"Hen eggs in shell, fresh",1977,Emissions intensity,kg CO2eq/kg,0.8045,E,530000.0
+India,"Hen eggs in shell, fresh",1978,Emissions intensity,kg CO2eq/kg,0.7599,E,533000.0
+India,"Hen eggs in shell, fresh",1979,Emissions intensity,kg CO2eq/kg,0.7323,E,524000.0
+India,"Hen eggs in shell, fresh",1980,Emissions intensity,kg CO2eq/kg,0.6856,E,583000.0
+India,"Hen eggs in shell, fresh",1981,Emissions intensity,kg CO2eq/kg,0.6417,E,598000.0
+India,"Hen eggs in shell, fresh",1982,Emissions intensity,kg CO2eq/kg,0.6091,E,630000.0
+India,"Hen eggs in shell, fresh",1983,Emissions intensity,kg CO2eq/kg,0.5905,E,704000.0
+India,"Hen eggs in shell, fresh",1984,Emissions intensity,kg CO2eq/kg,0.5756,E,787000.0
+India,"Hen eggs in shell, fresh",1985,Emissions intensity,kg CO2eq/kg,0.4987,E,887000.0
+India,"Hen eggs in shell, fresh",1986,Emissions intensity,kg CO2eq/kg,0.487,E,952000.0
+India,"Hen eggs in shell, fresh",1987,Emissions intensity,kg CO2eq/kg,0.5008,E,979000.0
+India,"Hen eggs in shell, fresh",1988,Emissions intensity,kg CO2eq/kg,0.4901,E,1044000.0
+India,"Hen eggs in shell, fresh",1989,Emissions intensity,kg CO2eq/kg,0.4893,E,1111000.0
+India,"Hen eggs in shell, fresh",1990,Emissions intensity,kg CO2eq/kg,0.5279,E,1161000.0
+India,"Hen eggs in shell, fresh",1991,Emissions intensity,kg CO2eq/kg,0.5153,E,1210000.0
+India,"Hen eggs in shell, fresh",1992,Emissions intensity,kg CO2eq/kg,0.4645,E,1262000.0
+India,"Hen eggs in shell, fresh",1993,Emissions intensity,kg CO2eq/kg,0.4612,E,1329000.0
+India,"Hen eggs in shell, fresh",1994,Emissions intensity,kg CO2eq/kg,0.4672,E,1429000.0
+India,"Hen eggs in shell, fresh",1995,Emissions intensity,kg CO2eq/kg,0.4554,E,1496000.0
+India,"Hen eggs in shell, fresh",1996,Emissions intensity,kg CO2eq/kg,0.4553,E,1527000.0
+India,"Hen eggs in shell, fresh",1997,Emissions intensity,kg CO2eq/kg,0.4462,E,1590000.0
+India,"Hen eggs in shell, fresh",1998,Emissions intensity,kg CO2eq/kg,0.4525,E,1637000.0
+India,"Hen eggs in shell, fresh",1999,Emissions intensity,kg CO2eq/kg,0.4601,E,1691000.0
+India,"Hen eggs in shell, fresh",2000,Emissions intensity,kg CO2eq/kg,0.4557,E,2035000.0
+India,"Hen eggs in shell, fresh",2001,Emissions intensity,kg CO2eq/kg,0.4584,E,2151000.0
+India,"Hen eggs in shell, fresh",2002,Emissions intensity,kg CO2eq/kg,0.4602,E,2212000.0
+India,"Hen eggs in shell, fresh",2003,Emissions intensity,kg CO2eq/kg,0.475,E,2244000.0
+India,"Hen eggs in shell, fresh",2004,Emissions intensity,kg CO2eq/kg,0.45,E,2511000.0
+India,"Hen eggs in shell, fresh",2005,Emissions intensity,kg CO2eq/kg,0.4462,E,2568000.0
+India,"Hen eggs in shell, fresh",2006,Emissions intensity,kg CO2eq/kg,0.4356,E,2814000.0
+India,"Hen eggs in shell, fresh",2007,Emissions intensity,kg CO2eq/kg,0.4485,E,2947000.0
+India,"Hen eggs in shell, fresh",2008,Emissions intensity,kg CO2eq/kg,0.4514,E,3047000.0
+India,"Hen eggs in shell, fresh",2009,Emissions intensity,kg CO2eq/kg,0.4586,E,3230000.0
+India,"Hen eggs in shell, fresh",2010,Emissions intensity,kg CO2eq/kg,0.4791,E,3378100.0
+India,"Hen eggs in shell, fresh",2011,Emissions intensity,kg CO2eq/kg,0.4731,E,3466340.0
+India,"Hen eggs in shell, fresh",2012,Emissions intensity,kg CO2eq/kg,0.4695,E,3655000.0
+India,"Hen eggs in shell, fresh",2013,Emissions intensity,kg CO2eq/kg,0.4513,E,3835205.0
+India,"Hen eggs in shell, fresh",2014,Emissions intensity,kg CO2eq/kg,0.4208,E,4111360.0
+India,"Hen eggs in shell, fresh",2015,Emissions intensity,kg CO2eq/kg,0.4667,E,4316620.0
+India,"Hen eggs in shell, fresh",2016,Emissions intensity,kg CO2eq/kg,0.4472,E,4561000.0
+India,"Hen eggs in shell, fresh",2017,Emissions intensity,kg CO2eq/kg,0.4376,E,4847500.0
+India,"Hen eggs in shell, fresh",2018,Emissions intensity,kg CO2eq/kg,0.4494,E,5236935.0
+India,"Hen eggs in shell, fresh",2019,Emissions intensity,kg CO2eq/kg,0.4447,E,6291070.55
+India,"Hen eggs in shell, fresh",2020,Emissions intensity,kg CO2eq/kg,0.4438,E,6712675.41
+India,"Hen eggs in shell, fresh",2021,Emissions intensity,kg CO2eq/kg,0.4448,E,7128000.0
+India,"Hen eggs in shell, fresh",2022,Emissions intensity,kg CO2eq/kg,0.4417,E,7611456.0
+India,"Hen eggs in shell, fresh",2023,Emissions intensity,kg CO2eq/kg,0.4546,E,7853223.0
+India,"Meat of pig with the bone, fresh or chilled",1961,Emissions intensity,kg CO2eq/kg,7.041,E,154000.0
+India,"Meat of pig with the bone, fresh or chilled",1962,Emissions intensity,kg CO2eq/kg,7.0412,E,152775.0
+India,"Meat of pig with the bone, fresh or chilled",1963,Emissions intensity,kg CO2eq/kg,7.044,E,151375.0
+India,"Meat of pig with the bone, fresh or chilled",1964,Emissions intensity,kg CO2eq/kg,7.0292,E,150500.0
+India,"Meat of pig with the bone, fresh or chilled",1965,Emissions intensity,kg CO2eq/kg,7.0556,E,148750.0
+India,"Meat of pig with the bone, fresh or chilled",1966,Emissions intensity,kg CO2eq/kg,7.0394,E,148050.0
+India,"Meat of pig with the bone, fresh or chilled",1967,Emissions intensity,kg CO2eq/kg,7.039,E,157850.0
+India,"Meat of pig with the bone, fresh or chilled",1968,Emissions intensity,kg CO2eq/kg,7.0412,E,166250.0
+India,"Meat of pig with the bone, fresh or chilled",1969,Emissions intensity,kg CO2eq/kg,7.2128,E,165550.0
+India,"Meat of pig with the bone, fresh or chilled",1970,Emissions intensity,kg CO2eq/kg,7.2113,E,174300.0
+India,"Meat of pig with the bone, fresh or chilled",1971,Emissions intensity,kg CO2eq/kg,7.039,E,194425.0
+India,"Meat of pig with the bone, fresh or chilled",1972,Emissions intensity,kg CO2eq/kg,7.0435,E,205100.0
+India,"Meat of pig with the bone, fresh or chilled",1973,Emissions intensity,kg CO2eq/kg,7.0416,E,205275.0
+India,"Meat of pig with the bone, fresh or chilled",1974,Emissions intensity,kg CO2eq/kg,7.0415,E,211225.0
+India,"Meat of pig with the bone, fresh or chilled",1975,Emissions intensity,kg CO2eq/kg,7.1393,E,214200.0
+India,"Meat of pig with the bone, fresh or chilled",1976,Emissions intensity,kg CO2eq/kg,7.1265,E,217525.0
+India,"Meat of pig with the bone, fresh or chilled",1977,Emissions intensity,kg CO2eq/kg,7.1236,E,224875.0
+India,"Meat of pig with the bone, fresh or chilled",1978,Emissions intensity,kg CO2eq/kg,7.2144,E,235200.0
+India,"Meat of pig with the bone, fresh or chilled",1979,Emissions intensity,kg CO2eq/kg,7.2091,E,249900.0
+India,"Meat of pig with the bone, fresh or chilled",1980,Emissions intensity,kg CO2eq/kg,7.2112,E,261450.0
+India,"Meat of pig with the bone, fresh or chilled",1981,Emissions intensity,kg CO2eq/kg,7.2094,E,278950.0
+India,"Meat of pig with the bone, fresh or chilled",1982,Emissions intensity,kg CO2eq/kg,7.1258,E,296100.0
+India,"Meat of pig with the bone, fresh or chilled",1983,Emissions intensity,kg CO2eq/kg,7.1237,E,299950.0
+India,"Meat of pig with the bone, fresh or chilled",1984,Emissions intensity,kg CO2eq/kg,7.0901,E,304325.0
+India,"Meat of pig with the bone, fresh or chilled",1985,Emissions intensity,kg CO2eq/kg,6.0434,E,360500.0
+India,"Meat of pig with the bone, fresh or chilled",1986,Emissions intensity,kg CO2eq/kg,6.0429,E,364000.0
+India,"Meat of pig with the bone, fresh or chilled",1987,Emissions intensity,kg CO2eq/kg,6.0457,E,367500.0
+India,"Meat of pig with the bone, fresh or chilled",1988,Emissions intensity,kg CO2eq/kg,6.0402,E,381500.0
+India,"Meat of pig with the bone, fresh or chilled",1989,Emissions intensity,kg CO2eq/kg,6.0382,E,395500.0
+India,"Meat of pig with the bone, fresh or chilled",1990,Emissions intensity,kg CO2eq/kg,6.036,E,413000.0
+India,"Meat of pig with the bone, fresh or chilled",1991,Emissions intensity,kg CO2eq/kg,6.0344,E,427000.0
+India,"Meat of pig with the bone, fresh or chilled",1992,Emissions intensity,kg CO2eq/kg,6.0268,E,444500.0
+India,"Meat of pig with the bone, fresh or chilled",1993,Emissions intensity,kg CO2eq/kg,6.0321,E,448000.0
+India,"Meat of pig with the bone, fresh or chilled",1994,Emissions intensity,kg CO2eq/kg,6.0317,E,451500.0
+India,"Meat of pig with the bone, fresh or chilled",1995,Emissions intensity,kg CO2eq/kg,6.0314,E,455000.0
+India,"Meat of pig with the bone, fresh or chilled",1996,Emissions intensity,kg CO2eq/kg,6.031,E,458500.0
+India,"Meat of pig with the bone, fresh or chilled",1997,Emissions intensity,kg CO2eq/kg,6.0311,E,461650.0
+India,"Meat of pig with the bone, fresh or chilled",1998,Emissions intensity,kg CO2eq/kg,6.0251,E,463400.0
+India,"Meat of pig with the bone, fresh or chilled",1999,Emissions intensity,kg CO2eq/kg,6.025,E,464730.0
+India,"Meat of pig with the bone, fresh or chilled",2000,Emissions intensity,kg CO2eq/kg,6.0271,E,465850.0
+India,"Meat of pig with the bone, fresh or chilled",2001,Emissions intensity,kg CO2eq/kg,6.0266,E,467180.0
+India,"Meat of pig with the bone, fresh or chilled",2002,Emissions intensity,kg CO2eq/kg,6.0255,E,468580.0
+India,"Meat of pig with the bone, fresh or chilled",2003,Emissions intensity,kg CO2eq/kg,6.0268,E,469910.0
+India,"Meat of pig with the bone, fresh or chilled",2004,Emissions intensity,kg CO2eq/kg,6.0692,E,444500.0
+India,"Meat of pig with the bone, fresh or chilled",2005,Emissions intensity,kg CO2eq/kg,6.0435,E,425250.0
+India,"Meat of pig with the bone, fresh or chilled",2006,Emissions intensity,kg CO2eq/kg,6.0458,E,404915.0
+India,"Meat of pig with the bone, fresh or chilled",2007,Emissions intensity,kg CO2eq/kg,6.0582,E,385000.0
+India,"Meat of pig with the bone, fresh or chilled",2008,Emissions intensity,kg CO2eq/kg,6.0221,E,381500.0
+India,"Meat of pig with the bone, fresh or chilled",2009,Emissions intensity,kg CO2eq/kg,5.9865,E,378000.0
+India,"Meat of pig with the bone, fresh or chilled",2010,Emissions intensity,kg CO2eq/kg,6.0079,E,371000.0
+India,"Meat of pig with the bone, fresh or chilled",2011,Emissions intensity,kg CO2eq/kg,6.032,E,364000.0
+India,"Meat of pig with the bone, fresh or chilled",2012,Emissions intensity,kg CO2eq/kg,6.0403,E,357000.0
+India,"Meat of pig with the bone, fresh or chilled",2013,Emissions intensity,kg CO2eq/kg,6.0031,E,353500.0
+India,"Meat of pig with the bone, fresh or chilled",2014,Emissions intensity,kg CO2eq/kg,5.9853,E,350000.76
+India,"Meat of pig with the bone, fresh or chilled",2015,Emissions intensity,kg CO2eq/kg,5.7057,E,361685.83
+India,"Meat of pig with the bone, fresh or chilled",2016,Emissions intensity,kg CO2eq/kg,5.5265,E,367167.74
+India,"Meat of pig with the bone, fresh or chilled",2017,Emissions intensity,kg CO2eq/kg,5.2094,E,381608.37
+India,"Meat of pig with the bone, fresh or chilled",2018,Emissions intensity,kg CO2eq/kg,4.8028,E,404460.0
+India,"Meat of pig with the bone, fresh or chilled",2019,Emissions intensity,kg CO2eq/kg,4.5806,E,414140.0
+India,"Meat of pig with the bone, fresh or chilled",2020,Emissions intensity,kg CO2eq/kg,4.8836,E,379168.18
+India,"Meat of pig with the bone, fresh or chilled",2021,Emissions intensity,kg CO2eq/kg,5.0429,E,365630.0
+India,"Meat of pig with the bone, fresh or chilled",2022,Emissions intensity,kg CO2eq/kg,4.8064,E,376150.0
+India,"Meat of pig with the bone, fresh or chilled",2023,Emissions intensity,kg CO2eq/kg,4.7305,E,374730.57
