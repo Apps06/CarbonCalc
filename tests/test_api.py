@@ -134,3 +134,23 @@ def test_dashboard_summary_endpoint():
     assert "history_7d" in data
 
 
+def test_predict_all_models_endpoint():
+    payload = {
+        "lag_1": 7.42,
+        "lag_7": 8.15,
+        "rolling_mean_7": 7.85,
+        "day_of_week": 3,
+        "month": 8,
+    }
+    response = client.post("/api/models/predict-all", json=payload)
+    assert response.status_code == 200
+    data = response.json()
+    assert "models" in data
+    assert len(data["models"]) >= 1
+    champion_models = [m for m in data["models"] if m["is_champion"]]
+    assert len(champion_models) == 1
+    assert "feature_importances" in data
+    assert len(data["feature_importances"]) > 0
+
+
+

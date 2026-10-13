@@ -150,6 +150,11 @@ def main():
     champion_path = MODEL_DIR / "champion_model.joblib"
     joblib.dump(champion_model, champion_path)
 
+    # Save all candidate models for live multi-model demo showcase
+    for m_name, m_obj in trained_models.items():
+        clean_file_name = m_name.lower().replace(" ", "_") + ".joblib"
+        joblib.dump(m_obj, MODEL_DIR / clean_file_name)
+
     metadata = {
         "champion_model": champion_name,
         "metrics": {

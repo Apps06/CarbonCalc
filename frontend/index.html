@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=6" />
 </head>
 <body>
 
@@ -36,9 +36,15 @@
       </svg>
 
       <div class="banner-header-row">
-        <span class="banner-brand-logo">aila.</span>
+        <span class="banner-brand-logo">carbon calc.</span>
 
         <div class="banner-header-right">
+          <button type="button" class="banner-api-link banner-demo-btn" id="openArenaBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-1px;margin-right:4px;">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+            </svg>
+            Model Showcase
+          </button>
           <span class="banner-status-badge">
             <span class="status-dot"></span> Bareilly BR28 · Harvard Dataverse
           </span>
@@ -50,7 +56,6 @@
     <!-- Profile Icon (Overlapping the banner) -->
     <div class="profile-cluster-avatar">
       <svg viewBox="0 0 24 24" class="cluster-icon" fill="currentColor">
-        <!-- 6-node molecule cluster icon matching reference -->
         <circle cx="12" cy="12" r="3.2" />
         <circle cx="12" cy="4.5" r="2.2" />
         <circle cx="12" cy="19.5" r="2.2" />
@@ -64,7 +69,7 @@
     <!-- Company / Household Title Row -->
     <div class="profile-info-row">
       <div class="company-heading-group">
-        <h1 class="company-name">Spencer &amp; Kruger Ltd.</h1>
+        <h1 class="company-name">Arya Wadhwa</h1>
         <span class="scallop-check-badge" title="Validated with zero sensor dropouts across 827 days">
           <svg viewBox="0 0 24 24" fill="#15803d">
             <path d="M12 2l2.4 2.4 3.4-.4 1.4 3.1 3.2 1.4-.4 3.4 2.4 2.4-2.4 2.4.4 3.4-3.2 1.4-1.4 3.1-3.4-.4L12 22l-2.4-2.4-3.4.4-1.4-3.1-3.2-1.4.4-3.4L-0 12l2.4-2.4-.4-3.4 3.2-1.4 1.4-3.1 3.4.4L12 2zm-1 14.5l6-6-1.4-1.4-4.6 4.6-2.6-2.6-1.4 1.4 4 4z"/>
@@ -82,9 +87,11 @@
     <!-- Light Green Celebration / Verification Banner -->
     <div class="celebration-alert-banner">
       <div class="celebration-content">
-        <span class="celebration-icon">🥦</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2e6635" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
         <span class="celebration-text" id="alertBannerText">
-          Amazing, you've saved 1,240 trees last year! (Validated against 827 days of CEEW smart-meter data)
+          Validated against 827 days of continuous CEEW smart-meter electricity data (Meter BR28, Bareilly).
         </span>
       </div>
       <button type="button" class="alert-dismiss-btn" aria-label="Dismiss alert" onclick="this.parentElement.style.display='none'">✕</button>
@@ -99,18 +106,22 @@
         <!-- Card Title and Global Controls -->
         <div class="left-card-header">
           <div class="title-with-pill">
-            <span class="carbon-rock-icon">🪨</span>
-            <h2 class="card-title-text">My CO₂ emission</h2>
-            <span class="trend-pill" id="globalTrendPill">↘ 23%</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#363e38" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 20V10"></path>
+              <path d="M12 20V4"></path>
+              <path d="M6 20v-6"></path>
+            </svg>
+            <h2 class="card-title-text">Electricity &amp; Carbon Telemetry</h2>
+            <span class="trend-pill" id="globalTrendPill">-3.7% vs 7d avg</span>
           </div>
 
           <div class="controls-group">
             <button type="button" class="plus-btn" title="Run What-If Prediction" id="openSandboxBtn">+</button>
             <div class="dropdown-wrapper">
               <select id="seasonSelect" class="styled-dropdown" aria-label="Select Season">
-                <option value="monsoon" selected>This year</option>
+                <option value="monsoon" selected>Monsoon (August)</option>
                 <option value="summer">Summer Peak (May)</option>
-                <option value="winter">Winter (Nov)</option>
+                <option value="winter">Winter (November)</option>
               </select>
             </div>
           </div>
@@ -118,62 +129,62 @@
 
         <!-- Filter Tabs -->
         <nav class="filter-tab-bar" aria-label="Timeframe Navigation">
-          <button type="button" class="filter-tab active" data-tab="category">By category</button>
-          <button type="button" class="filter-tab" data-tab="yearly">Yearly</button>
-          <button type="button" class="filter-tab" data-tab="monthly">Monthly</button>
-          <button type="button" class="filter-tab" data-tab="weekly">Weekly</button>
+          <button type="button" class="filter-tab active" data-tab="category">By metric</button>
           <button type="button" class="filter-tab" data-tab="daily">Daily</button>
+          <button type="button" class="filter-tab" data-tab="weekly">Weekly</button>
+          <button type="button" class="filter-tab" data-tab="monthly">Monthly</button>
+          <button type="button" class="filter-tab" data-tab="yearly">Yearly</button>
         </nav>
 
-        <!-- Proportional Modular Treemap Grid -->
+        <!-- Proportional Modular Treemap Grid (Pure Smart-Meter Electricity Telemetry) -->
         <div class="treemap-grid" id="treemapGrid">
 
-          <!-- Block 1: Air travels (Next-Day Forecast) -->
+          <!-- Block 1: Next-Day Forecast -->
           <div class="treemap-block block-dark-slate block-span-row" id="blockForecast">
-            <span class="block-label">Air travels</span>
-            <span class="block-percentage" id="valForecastPct">35%</span>
+            <span class="block-label">Next-Day Forecast</span>
+            <span class="block-percentage" id="valForecastPct">7.56 kWh</span>
           </div>
 
-          <!-- Block 2: Travel & Transportation (Daily Tariff) -->
-          <div class="treemap-block block-medium-slate" id="blockTariff">
-            <span class="block-label">Travel &amp; Transportation</span>
-            <span class="block-percentage" id="valTariffPct">17%</span>
+          <!-- Block 2: Yesterday lag_1 -->
+          <div class="treemap-block block-medium-slate" id="blockLag1">
+            <span class="block-label">Yesterday (lag_1)</span>
+            <span class="block-percentage" id="valLag1Pct">7.42 kWh</span>
           </div>
 
-          <!-- Block 3: Electricity (7-Day Rolling Baseline) -->
+          <!-- Block 3: 7-Day Rolling Mean -->
           <div class="treemap-block block-forest-olive" id="blockBaseline">
-            <span class="block-label">Electricity</span>
-            <span class="block-percentage" id="valBaselinePct">13%</span>
+            <span class="block-label">7-Day Rolling Mean</span>
+            <span class="block-percentage" id="valBaselinePct">7.85 kWh</span>
           </div>
 
-          <!-- Block 4: Production (Ridge Model Accuracy) -->
-          <div class="treemap-block block-charcoal" id="blockAccuracy">
-            <span class="block-label">Production</span>
-            <span class="block-percentage" id="valAccuracyPct">8%</span>
+          <!-- Block 4: Same Day Last Week lag_7 -->
+          <div class="treemap-block block-charcoal" id="blockLag7">
+            <span class="block-label">Same Day Last Week</span>
+            <span class="block-percentage" id="valLag7Pct">8.15 kWh</span>
           </div>
 
-          <!-- Block 5: Digital devices (Confidence Interval) -->
-          <div class="treemap-block block-sage-green" id="blockCi">
-            <span class="block-label">Digital devices</span>
-            <span class="block-percentage" id="valCiPct">9%</span>
+          <!-- Block 5: Daily Tariff -->
+          <div class="treemap-block block-sage-green" id="blockTariff">
+            <span class="block-label">Daily Tariff</span>
+            <span class="block-percentage" id="valTariffPct">₹49.14</span>
           </div>
 
-          <!-- Block 6: Supply (Variance Explained R²) -->
-          <div class="treemap-block block-slate-gray" id="blockR2">
-            <span class="block-label">Supply</span>
-            <span class="block-percentage" id="valR2Pct">6%</span>
+          <!-- Block 6: Daily Carbon Footprint -->
+          <div class="treemap-block block-slate-gray" id="blockCarbon">
+            <span class="block-label">Daily Carbon Footprint</span>
+            <span class="block-percentage" id="valCarbonPct">5.41 kg</span>
           </div>
 
-          <!-- Block 7: Services (Tree Offset) -->
-          <div class="treemap-block block-light-sage" id="blockTrees">
-            <span class="block-label">Services</span>
-            <span class="block-percentage" id="valTreesPct">8%</span>
+          <!-- Block 7: Ridge Test MAE -->
+          <div class="treemap-block block-light-sage" id="blockMae">
+            <span class="block-label">Ridge Test MAE</span>
+            <span class="block-percentage" id="valMaePct">0.707 kWh</span>
           </div>
 
-          <!-- Block 8: Other (CEA Grid Factor) -->
-          <div class="treemap-block block-neutral-gray" id="blockGrid">
-            <span class="block-label">Other</span>
-            <span class="block-percentage" id="valGridPct">4%</span>
+          <!-- Block 8: Variance Explained R² -->
+          <div class="treemap-block block-neutral-gray" id="blockR2">
+            <span class="block-label">Explained Variance</span>
+            <span class="block-percentage" id="valR2Pct">R² 0.304</span>
           </div>
 
         </div>
@@ -186,36 +197,39 @@
           </span>
         </div>
 
-        <!-- Table Row Breakdown matching reference bottom row -->
+        <!-- Table Row Breakdown -->
         <div class="breakdown-table-wrap">
           <table class="reference-style-table">
             <thead>
               <tr>
-                <th>Category</th>
-                <th>Trend</th>
-                <th>Emitted</th>
-                <th>Vs. last year</th>
+                <th>Telemetry Source</th>
+                <th>Baseline Delta</th>
+                <th>Daily Carbon</th>
+                <th>Daily Tariff</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td>
                   <div class="category-name-cell">
-                    <span class="cat-round-icon">✈</span>
-                    <span>Air travels</span>
+                    <span class="cat-round-icon">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                      </svg>
+                    </span>
+                    <span>Meter BR28 Electricity Telemetry</span>
                   </div>
                 </td>
                 <td>
                   <div class="trend-cell">
-                    <span class="trend-sub-pill">↘ 14.5%</span>
-                    <!-- Sparkline Wave SVG -->
+                    <span class="trend-sub-pill">-3.7% vs 7d avg</span>
                     <svg class="sparkline-svg" viewBox="0 0 60 16">
                       <path d="M2,14 Q15,4 30,10 T58,3" fill="none" stroke="#7da382" stroke-width="2" stroke-linecap="round" />
                     </svg>
                   </div>
                 </td>
-                <td class="emitted-val" id="tableEmittedVal">15,309 kgCO₂e</td>
-                <td class="vs-year-val" id="tableVsVal">-2,494 kgCO₂e</td>
+                <td class="emitted-val" id="tableEmittedVal">5.41 kg CO₂e</td>
+                <td class="vs-year-val" id="tableVsVal">₹49.14 / day</td>
               </tr>
             </tbody>
           </table>
@@ -236,24 +250,26 @@
             </svg>
             <div class="gauge-center-box">
               <span class="grade-letter" id="gaugeGradeLetter">B+</span>
-              <span class="grade-score-label">SCORE ︽</span>
+              <span class="grade-score-label">SCORE</span>
             </div>
           </div>
 
           <!-- Your Certificate Button -->
           <button type="button" class="certificate-btn" id="openCertificateBtn">
-            <span class="clover-icon">🍀</span>
-            <span>Your certificate</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2e6635" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+            <span>Verification Certificate</span>
           </button>
 
           <!-- Toggle: This month / This year -->
           <div class="segmented-period-toggle">
-            <button type="button" class="period-btn active" id="periodMonth">This month</button>
-            <button type="button" class="period-btn" id="periodYear">This year</button>
+            <button type="button" class="period-btn active" id="periodMonth">Daily View</button>
+            <button type="button" class="period-btn" id="periodYear">Monthly View</button>
           </div>
 
           <div class="countdown-label" id="countdownLabel">
-            5 days til the end of month
+            Next-day calibrated forecast
           </div>
 
           <!-- Horizontal Bar of Vertical Tick Lines -->
@@ -263,17 +279,23 @@
 
           <!-- Large Emission Savings / Consumption Number -->
           <div class="large-savings-display">
-            <div class="savings-number" id="savingsBigNumber">8,309.39 kgCO2e</div>
-            <div class="savings-caption" id="savingsCaption">Emission savings this month</div>
+            <div class="savings-number" id="savingsBigNumber">7.56 kWh</div>
+            <div class="savings-caption" id="savingsCaption">5.41 kg CO₂e next-day estimate</div>
           </div>
 
         </div>
 
-        <!-- Light Green / Tan Insight Callout Banner -->
+        <!-- Insight Callout Banner -->
         <div class="insight-tip-card">
-          <div class="bulb-icon-wrap">💡</div>
+          <div class="bulb-icon-wrap">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2b392f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+          </div>
           <p class="insight-tip-text" id="insightTipText">
-            You can reduce your emission by another 12% and level up to A!
+            Set AC thermostat to 24°C to save ~1.5 kWh without comfort compromise.
           </p>
         </div>
 
@@ -337,6 +359,54 @@
     </div>
   </div>
 
-  <script src="app.js?v=4"></script>
+  <!-- Live Multi-Model Showcase Arena Modal -->
+  <div class="modal-backdrop hidden" id="arenaModal">
+    <div class="modal-card modal-large">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title">MLOps Model Showcase &amp; Live Evaluation Arena</h3>
+          <p class="modal-subtitle">Benchmark live predictions across Ridge, Random Forest, Gradient Boosting, and Baseline.</p>
+        </div>
+        <button type="button" class="modal-close-btn" id="closeArenaModal">✕</button>
+      </div>
+      <div class="modal-body">
+        
+        <!-- Showcase Navigation Tabs -->
+        <div class="arena-tabs-row">
+          <button type="button" class="arena-tab-pill active" id="tabArenaCompare">Multi-Model Arena</button>
+          <button type="button" class="arena-tab-pill" id="tabArenaFeatures">Feature Importances</button>
+          <button type="button" class="arena-tab-pill" id="tabArenaStream">Live Telemetry Stream</button>
+        </div>
+
+        <!-- Section 1: Side-by-Side Model Cards -->
+        <div class="arena-view" id="arenaViewCompare">
+          <div class="arena-cards-grid" id="arenaCardsGrid">
+            <!-- Rendered via JS -->
+          </div>
+        </div>
+
+        <!-- Section 2: Feature Importance Bars -->
+        <div class="arena-view hidden" id="arenaViewFeatures">
+          <div class="feature-importance-list" id="featureImportanceList">
+            <!-- Rendered via JS -->
+          </div>
+        </div>
+
+        <!-- Section 3: Live Telemetry Stream Simulation -->
+        <div class="arena-view hidden" id="arenaViewStream">
+          <div class="stream-controls">
+            <button type="button" class="stream-run-btn" id="streamRunBtn">Stream Real Chronological Test Telemetry</button>
+            <span class="stream-status" id="streamStatus">156-Day Test Set Ready</span>
+          </div>
+          <div class="stream-log-terminal" id="streamLogTerminal">
+            <div class="term-line term-dim">Click button above to stream live chronological test records through Ridge champion model...</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js?v=6"></script>
 </body>
 </html>
