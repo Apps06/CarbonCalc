@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,7 +7,7 @@
   <meta name="description" content="Next-day electricity consumption forecasting and carbon footprint estimation for Indian smart-meter data." />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
@@ -33,6 +33,10 @@
           <span id="backendStatus">Connecting...</span>
         </div>
         <div class="meta-item badge-pill">Bareilly BR28 · CEEW</div>
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
+          <span class="theme-icon" id="themeIcon" aria-hidden="true">☾</span>
+          <span id="themeToggleLabel">Dark mode</span>
+        </button>
       </div>
     </div>
   </header>
@@ -147,6 +151,7 @@
             <span class="btn-text">Generate Forecast</span>
             <div class="spinner hidden" id="btnSpinner"></div>
           </button>
+          <p class="form-feedback" id="forecastStatus" role="status" aria-live="polite"></p>
         </form>
       </div>
 
@@ -201,10 +206,10 @@
 
         <div class="chart-container">
           <div class="chart-header">
-            <span>Past 6 days to tomorrow's forecast</span>
-            <span class="chart-sub">Meter BR28</span>
+            <span>Illustrative inputs and next-day forecast</span>
+            <span class="chart-sub">Not observed meter history</span>
           </div>
-          <canvas id="forecastChart"></canvas>
+          <div class="chart-canvas-wrap"><canvas id="forecastChart"></canvas></div>
         </div>
 
         <div class="rec-section" id="recSection">

@@ -10,6 +10,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const form = document.getElementById("forecastForm");
   const submitBtn = document.getElementById("submitBtn");
   const btnSpinner = document.getElementById("btnSpinner");
+  const forecastStatus = document.getElementById("forecastStatus");
 
   const lag1Input = document.getElementById("lag1");
   const lag7Input = document.getElementById("lag7");
@@ -26,8 +27,46 @@ document.addEventListener("DOMContentLoaded", () => {
   const presetSummer = document.getElementById("presetSummer");
   const presetMonsoon = document.getElementById("presetMonsoon");
   const presetWinter = document.getElementById("presetWinter");
-
+  const themeToggle = document.getElementById("themeToggle");
+  const themeToggleLabel = document.getElementById("themeToggleLabel");
+  const themeIcon = document.getElementById("themeIcon");
   let forecastChart = null;
+
+  function applyChartTheme() {
+    if (!forecastChart) return;
+    const isDark = document.documentElement.dataset.theme === "dark";
+    const textColor = isDark ? "#d1d9d2" : "#6b7280";
+    const mutedColor = isDark ? "#a3aea5" : "#9ca3af";
+    const gridColor = isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.04)";
+
+    forecastChart.options.plugins.legend.labels.color = textColor;
+    forecastChart.options.plugins.tooltip.backgroundColor = isDark ? "#202722" : "#fff";
+    forecastChart.options.plugins.tooltip.titleColor = isDark ? "#edf2ed" : "#111827";
+    forecastChart.options.plugins.tooltip.bodyColor = isDark ? "#d1d9d2" : "#374151";
+    forecastChart.options.plugins.tooltip.borderColor = isDark ? "#343e37" : "#e5e8ed";
+    forecastChart.options.scales.x.grid.color = gridColor;
+    forecastChart.options.scales.x.ticks.color = mutedColor;
+    forecastChart.options.scales.y.grid.color = gridColor;
+    forecastChart.options.scales.y.ticks.color = mutedColor;
+    forecastChart.options.scales.y.title.color = mutedColor;
+    forecastChart.update("none");
+  }
+
+  function applyTheme(theme) {
+    const isDark = theme === "dark";
+    document.documentElement.dataset.theme = isDark ? "dark" : "light";
+    themeToggle.setAttribute("aria-pressed", String(isDark));
+    themeToggle.setAttribute("aria-label", `Switch to ${isDark ? "light" : "dark"} mode`);
+    themeToggleLabel.textContent = isDark ? "Light mode" : "Dark mode";
+    themeIcon.textContent = isDark ? "☀" : "☾";
+    localStorage.setItem("carboncalc-theme", isDark ? "dark" : "light");
+    applyChartTheme();
+  }
+
+  applyTheme(localStorage.getItem("carboncalc-theme") || "light");
+  themeToggle.addEventListener("click", () => {
+    applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+  });
 
   // Presets based on actual Bareilly BR28 historical seasonal statistics
   const presets = {
@@ -56,15 +95,25 @@ document.addEventListener("DOMContentLoaded", () => {
   presetWinter.addEventListener("click", () => applyPreset("winter", presetWinter));
 
   // Initialize Chart
-  function initChart(historyPoints = [7.1, 7.8, 8.2, 7.5, 8.0, 7.9, 7.42], forecastPoint = 7.62, lower = 6.23, upper = 9.01) {
-    const ctx = document.getElementById("forecastChart").getContext("2d");
-    if (forecastChart) forecastChart.destroy();
-
-    const labels = ["T-6", "T-5", "T-4", "T-3", "T-2", "Yesterday", "Forecast (T+1)"];
+  function initChart(historyPoints = [7.1, 7.8, 8.2, 7.5, 8.0, 7.42], forecastPoint = 7.62, lower = 6.23, upper = 9.01) {
+    const labels = ["T-5", "T-4", "T-3", "T-2", "Yesterday", "Forecast (T+1)"];
     const historyData = [...historyPoints, null];
-    const forecastData = [null, null, null, null, null, historyPoints[historyPoints.length - 1], forecastPoint];
-    const upperData = [null, null, null, null, null, historyPoints[historyPoints.length - 1], upper];
-    const lowerData = [null, null, null, null, null, historyPoints[historyPoints.length - 1], lower];
+    const lastHistoryPoint = historyPoints[historyPoints.length - 1];
+    const forecastData = [null, null, null, null, lastHistoryPoint, forecastPoint];
+    const upperData = [null, null, null, null, lastHistoryPoint, upper];
+    const lowerData = [null, null, null, null, lastHistoryPoint, lower];
+
+    if (forecastChart) {
+      forecastChart.data.labels = labels;
+      forecastChart.data.datasets[0].data = historyData;
+      forecastChart.data.datasets[1].data = forecastData;
+      forecastChart.data.datasets[2].data = upperData;
+      forecastChart.data.datasets[3].data = lowerData;
+      forecastChart.update();
+      return;
+    }
+
+    const ctx = document.getElementById("forecastChart").getContext("2d");
 
     forecastChart = new Chart(ctx, {
       type: "line",
@@ -72,7 +121,7 @@ document.addEventListener("DOMContentLoaded", () => {
         labels: labels,
         datasets: [
           {
-            label: "Historical Consumption (kWh)",
+            label: "Illustrative Consumption Inputs (kWh)",
             data: historyData,
             borderColor: "#9ca3af",
             backgroundColor: "rgba(156, 163, 175, 0.08)",
@@ -119,7 +168,7 @@ document.addEventListener("DOMContentLoaded", () => {
             display: true,
             labels: {
               color: "#6b7280",
-              font: { family: "'Inter', sans-serif", size: 11 },
+              font: { family: "'Segoe UI', sans-serif", size: 11 },
               filter: (item) => !item.text.includes("CI")
             }
           },
@@ -145,6 +194,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       }
     });
+    applyChartTheme();
   }
 
   // Fetch Telemetry on Mount
@@ -215,6 +265,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     btnSpinner.classList.remove("hidden");
     submitBtn.disabled = true;
+    forecastStatus.className = "form-feedback";
+    forecastStatus.textContent = "Generating forecast…";
 
     try {
       const res = await fetch("/api/forecast", {
@@ -223,7 +275,20 @@ document.addEventListener("DOMContentLoaded", () => {
         body: JSON.stringify(payload)
       });
 
-      if (!res.ok) throw new Error("Forecast request failed");
+      if (!res.ok) {
+        let message = `Request failed with HTTP ${res.status}.`;
+        try {
+          const errorData = await res.json();
+          if (errorData.detail) {
+            message = typeof errorData.detail === "string"
+              ? errorData.detail
+              : JSON.stringify(errorData.detail);
+          }
+        } catch (_) {
+          // Keep the HTTP status message when the error response is not JSON.
+        }
+        throw new Error(message);
+      }
       const data = await res.json();
 
       // Update UI with real outputs
@@ -248,9 +313,13 @@ document.addEventListener("DOMContentLoaded", () => {
       if (data.recommendations) {
         renderRecommendations(data.recommendations);
       }
+      forecastStatus.classList.add("success");
+      forecastStatus.textContent = "Forecast updated.";
 
     } catch (err) {
       console.error(err);
+      forecastStatus.classList.add("error");
+      forecastStatus.textContent = `Forecast failed (${err.message}). Showing a local estimate.`;
       // Fallback local formula if backend disconnected
       const est = Math.max(1.0, (payload.lag_1 * 0.6) + (payload.rolling_mean_7 * 0.4));
       forecastValue.textContent = est.toFixed(2);
@@ -258,6 +327,19 @@ document.addEventListener("DOMContentLoaded", () => {
       treesValue.textContent = ((est * 0.716) / 0.0596).toFixed(1);
       costValue.textContent = `₹${(est * 6.5).toFixed(2)}`;
       ciPill.innerHTML = `95% Confidence: <strong>${(est - 1.4).toFixed(2)} kWh to ${(est + 1.4).toFixed(2)} kWh</strong>`;
+      initChart(
+        [
+          Math.max(1, payload.rolling_mean_7 * 0.95),
+          Math.max(1, payload.rolling_mean_7 * 1.05),
+          payload.lag_7,
+          Math.max(1, payload.rolling_mean_7 * 0.98),
+          Math.max(1, payload.rolling_mean_7 * 1.02),
+          payload.lag_1,
+        ],
+        est,
+        est - 1.4,
+        est + 1.4
+      );
 
       renderRecommendations([
         {
@@ -334,6 +416,5 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Initial Boot
   fetchTelemetry();
-  initChart();
   triggerForecast();
 });
