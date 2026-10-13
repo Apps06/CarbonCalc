@@ -194,6 +194,9 @@ class ForecastResponse(BaseModel):
     model_name: str
     confidence_interval: Dict[str, float]
     recommendations: List[RecommendationItem] = []
+    efficiency_grade: Optional[str] = "B+"
+    efficiency_score: Optional[int] = 82
+    efficiency_note: Optional[str] = "Moderate Efficiency"
 
 
 @app.get("/health")
@@ -267,6 +270,17 @@ def generate_forecast(req: ForecastRequest):
         day_of_week=req.day_of_week,
     )
 
+    if prediction <= 3.5:
+        eff_grade, eff_score, eff_note = "A+", 95, "Optimal Efficiency"
+    elif prediction <= 5.5:
+        eff_grade, eff_score, eff_note = "A", 88, "High Efficiency"
+    elif prediction <= 8.0:
+        eff_grade, eff_score, eff_note = "B+", 82, "Moderate Efficiency"
+    elif prediction <= 11.0:
+        eff_grade, eff_score, eff_note = "B", 74, "Elevated Seasonal Load"
+    else:
+        eff_grade, eff_score, eff_note = "C", 62, "Peak Seasonal Load"
+
     return ForecastResponse(
         forecast_kwh=round(prediction, 3),
         carbon_emissions_kg=carbon_kg,
@@ -278,6 +292,9 @@ def generate_forecast(req: ForecastRequest):
             "upper_kwh": upper_bound,
         },
         recommendations=recommendations,
+        efficiency_grade=eff_grade,
+        efficiency_score=eff_score,
+        efficiency_note=eff_note,
     )
 
 
@@ -457,7 +474,27 @@ def get_dashboard_summary(scenario: str = "monsoon"):
 
     hist_mean = float(df["target_kwh"].mean())
     load_ratio = round((prediction / hist_mean) * 100, 0)
-    score_note = f"{load_ratio:.0f}% of historical average ({hist_mean:.2f} kWh)"
+
+    if prediction <= 3.5:
+        score_grade = "A+"
+        score_note = "Optimal Efficiency"
+        score_num = 95
+    elif prediction <= 5.5:
+        score_grade = "A"
+        score_note = "High Efficiency"
+        score_num = 88
+    elif prediction <= 8.0:
+        score_grade = "B+"
+        score_note = "Moderate Efficiency"
+        score_num = 82
+    elif prediction <= 11.0:
+        score_grade = "B"
+        score_note = "Elevated Seasonal Load"
+        score_num = 74
+    else:
+        score_grade = "C"
+        score_note = "Peak Seasonal Load"
+        score_num = 62
 
     recs = generate_recommendations(
         forecast_kwh=prediction,
@@ -491,8 +528,8 @@ def get_dashboard_summary(scenario: str = "monsoon"):
         },
         "observation": observation,
         "efficiency": {
-            "grade": f"{prediction:.1f}",
-            "score": int(min(100, max(15, (prediction / 17.12) * 100))),
+            "grade": score_grade,
+            "score": score_num,
             "note": score_note,
         },
         "history_7d": selected["history_7d"],

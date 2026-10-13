@@ -177,21 +177,32 @@ document.addEventListener("DOMContentLoaded", () => {
     if (tableEmittedVal) tableEmittedVal.textContent = `${data.carbon_emissions_kg.toFixed(2)} kg CO₂e`;
     if (tableVsVal) tableVsVal.textContent = `₹${data.estimated_cost_inr.toFixed(2)} / day`;
 
-    // Radial Dial Load Intensity
+    // Radial Dial Load Intensity / Grade
+    const grade = (data.efficiency && data.efficiency.grade) || "B+";
     if (gaugeGradeLetter) {
-      gaugeGradeLetter.textContent = data.forecast_kwh.toFixed(2);
+      gaugeGradeLetter.textContent = grade;
+      if (grade === "A+" || grade === "A") {
+        gaugeGradeLetter.style.color = "#2e6635";
+      } else if (grade === "B+" || grade === "B") {
+        gaugeGradeLetter.style.color = "#477840";
+      } else {
+        gaugeGradeLetter.style.color = "#8f5e26";
+      }
     }
-    const score = (data.efficiency && data.efficiency.score) || Math.min(100, Math.round((data.forecast_kwh / 17.12) * 100));
+    const score = (data.efficiency && data.efficiency.score) || 82;
     drawRadialTicks(score / 100);
 
-    // Tip Banner based on real historical average (6.42 kWh)
+    // Tip Banner based on real historical average (6.42 kWh) and letter grading system
     if (insightTipText) {
       const histMean = 6.42;
       const diffFromMean = ((data.forecast_kwh - histMean) / histMean) * 100;
-      if (diffFromMean > 0) {
-        insightTipText.textContent = `Predicted load (${data.forecast_kwh.toFixed(2)} kWh) is ${diffFromMean.toFixed(1)}% above the household historical average (6.42 kWh).`;
+      const targetGrade = grade.startsWith("A") ? "A+" : "A";
+      if (grade === "A+") {
+        insightTipText.textContent = `Grade A+ achieved. Predicted load (${data.forecast_kwh.toFixed(2)} kWh) is in the optimal top efficiency tier for household BR28.`;
+      } else if (diffFromMean > 0) {
+        insightTipText.textContent = `Currently Grade ${grade} (${data.forecast_kwh.toFixed(2)} kWh). Shave ~1.5 kWh during peak hours to reach Grade ${targetGrade}.`;
       } else {
-        insightTipText.textContent = `Predicted load (${data.forecast_kwh.toFixed(2)} kWh) is ${Math.abs(diffFromMean).toFixed(1)}% below the household historical average (6.42 kWh).`;
+        insightTipText.textContent = `Grade ${grade} efficiency (${data.forecast_kwh.toFixed(2)} kWh). Maintaining sub-6.0 kWh consumption secures Grade ${targetGrade}.`;
       }
     }
 
@@ -385,6 +396,23 @@ document.addEventListener("DOMContentLoaded", () => {
           }
           if (data.recommendations && data.recommendations.length > 0) {
             updateRecommendation(data.recommendations[0]);
+          }
+          if (data.efficiency_grade && gaugeGradeLetter) {
+            gaugeGradeLetter.textContent = data.efficiency_grade;
+            if (data.efficiency_grade === "A+" || data.efficiency_grade === "A") {
+              gaugeGradeLetter.style.color = "#2e6635";
+            } else if (data.efficiency_grade === "B+" || data.efficiency_grade === "B") {
+              gaugeGradeLetter.style.color = "#477840";
+            } else {
+              gaugeGradeLetter.style.color = "#8f5e26";
+            }
+            drawRadialTicks((data.efficiency_score || 82) / 100);
+          }
+          if (savingsBigNumber) {
+            savingsBigNumber.textContent = `${data.forecast_kwh.toFixed(2)} kWh`;
+          }
+          if (savingsCaption) {
+            savingsCaption.textContent = `${data.carbon_emissions_kg.toFixed(2)} kg CO₂e custom estimate`;
           }
           sandboxModal.classList.add("hidden");
         }
