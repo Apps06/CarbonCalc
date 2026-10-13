@@ -197,23 +197,7 @@ body {
   height: 20px;
 }
 
-.hamburger-btn {
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 4px;
-}
 
-.hamburger-btn span {
-  display: block;
-  width: 18px;
-  height: 2px;
-  background: var(--text-dark);
-  border-radius: 2px;
-}
 
 /* ─── Celebration / Verification Alert Banner ────────── */
 .celebration-alert-banner {
@@ -663,25 +647,45 @@ body {
   margin: 14px 0 8px;
 }
 
-/* Horizontal Vertical Ticks Bar */
-.horizontal-tick-bar {
+/* Real 7-Day Historical Daily Load Mini-Bars */
+.recent-7d-bars {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  gap: 3px;
+  align-items: flex-end;
+  gap: 4px;
+  height: 48px;
   margin: 6px 0 14px;
-  height: 20px;
+  padding: 6px 8px 4px;
+  background: #f4f2eb;
+  border-radius: 8px;
 }
 
-.h-tick {
+.history-col {
   flex: 1;
-  height: 18px;
-  border-radius: 2px;
-  background: #4e6b52;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  justify-content: flex-end;
 }
 
-.h-tick.empty {
-  background: #e3dfd6;
+.history-bar {
+  width: 100%;
+  border-radius: 2px 2px 0 0;
+  background: #465149;
+  transition: height 0.25s ease;
+  min-height: 4px;
+}
+
+.history-bar.peak {
+  background: #2e6635;
+}
+
+.history-label {
+  font-size: 8.5px;
+  color: var(--text-caption);
+  margin-top: 3px;
+  text-align: center;
 }
 
 /* Large Savings Display */

@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=7" />
+  <link rel="stylesheet" href="styles.css?v=8" />
 </head>
 <body>
 
@@ -70,18 +70,12 @@
     <div class="profile-info-row">
       <div class="company-heading-group">
         <h1 class="company-name">Arya Wadhwa</h1>
-        <span class="scallop-check-badge" title="Validated with zero sensor dropouts across 827 days">
+        <span class="scallop-check-badge" title="Validated with zero sensor dropouts across 776 days">
           <svg viewBox="0 0 24 24" fill="#15803d">
             <path d="M12 2l2.4 2.4 3.4-.4 1.4 3.1 3.2 1.4-.4 3.4 2.4 2.4-2.4 2.4.4 3.4-3.2 1.4-1.4 3.1-3.4-.4L12 22l-2.4-2.4-3.4.4-1.4-3.1-3.2-1.4.4-3.4L-0 12l2.4-2.4-.4-3.4 3.2-1.4 1.4-3.1 3.4.4L12 2zm-1 14.5l6-6-1.4-1.4-4.6 4.6-2.6-2.6-1.4 1.4 4 4z"/>
           </svg>
         </span>
       </div>
-
-      <button type="button" class="hamburger-btn" aria-label="Menu" id="menuToggleBtn">
-        <span></span>
-        <span></span>
-        <span></span>
-      </button>
     </div>
 
     <!-- Light Green Celebration / Verification Banner -->
@@ -91,7 +85,7 @@
           <polyline points="20 6 9 17 4 12"></polyline>
         </svg>
         <span class="celebration-text" id="alertBannerText">
-          Validated against 827 days of continuous CEEW smart-meter electricity data (Meter BR28, Bareilly).
+          Validated against 776 days of continuous CEEW smart-meter electricity data (Meter BR28, Bareilly).
         </span>
       </div>
       <button type="button" class="alert-dismiss-btn" aria-label="Dismiss alert" onclick="this.parentElement.style.display='none'">✕</button>
@@ -222,9 +216,9 @@
                 </td>
                 <td>
                   <div class="trend-cell">
-                    <span class="trend-sub-pill">-3.7% vs 7d avg</span>
-                    <svg class="sparkline-svg" viewBox="0 0 60 16">
-                      <path d="M2,14 Q15,4 30,10 T58,3" fill="none" stroke="#7da382" stroke-width="2" stroke-linecap="round" />
+                    <span class="trend-sub-pill" id="tableTrendPill">-3.7% vs 7d avg</span>
+                    <svg class="sparkline-svg" viewBox="0 0 60 16" id="tableSparklineSvg">
+                      <path id="tableSparklinePath" d="M2,14 Q15,4 30,10 T58,3" fill="none" stroke="#7da382" stroke-width="2" stroke-linecap="round" />
                     </svg>
                   </div>
                 </td>
@@ -270,12 +264,12 @@
           </div>
 
           <div class="countdown-label" id="countdownLabel">
-            Next-day calibrated forecast
+            Preceding 7-Day Smart-Meter Telemetry
           </div>
 
-          <!-- Horizontal Bar of Vertical Tick Lines -->
-          <div class="horizontal-tick-bar" id="horizontalTickBar">
-            <!-- 28 vertical ticks injected via JS -->
+          <!-- Real 7-Day Historical Daily Load Mini-Bars -->
+          <div class="recent-7d-bars" id="recent7dBars" title="Actual 7-day preceding electricity consumption">
+            <!-- Rendered from real data.history_7d via JS -->
           </div>
 
           <!-- Large Emission Savings / Consumption Number -->
@@ -414,6 +408,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=7"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>

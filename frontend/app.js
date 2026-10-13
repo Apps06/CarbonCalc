@@ -18,11 +18,13 @@ document.addEventListener("DOMContentLoaded", () => {
   // Table Row Elements
   const tableEmittedVal = document.getElementById("tableEmittedVal");
   const tableVsVal = document.getElementById("tableVsVal");
+  const tableTrendPill = document.getElementById("tableTrendPill");
+  const tableSparklinePath = document.getElementById("tableSparklinePath");
 
   // Sidebar Elements
   const gaugeGradeLetter = document.getElementById("gaugeGradeLetter");
   const radialTicksSvg = document.getElementById("radialTicksSvg");
-  const horizontalTickBar = document.getElementById("horizontalTickBar");
+  const recent7dBars = document.getElementById("recent7dBars");
   const savingsBigNumber = document.getElementById("savingsBigNumber");
   const savingsCaption = document.getElementById("savingsCaption");
   const countdownLabel = document.getElementById("countdownLabel");
@@ -92,16 +94,49 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // 2. Draw Horizontal Bar Ticks
-  function drawHorizontalTicks(filledCount = 20, totalCount = 28) {
-    if (!horizontalTickBar) return;
-    horizontalTickBar.innerHTML = "";
+  // 2. Render Real 7-Day Recent Daily Bars
+  function render7dRecentBars(history = [], dates = []) {
+    if (!recent7dBars) return;
+    recent7dBars.innerHTML = "";
+    if (!history || history.length === 0) return;
 
-    for (let i = 0; i < totalCount; i++) {
-      const tick = document.createElement("div");
-      tick.className = i < filledCount ? "h-tick" : "h-tick empty";
-      horizontalTickBar.appendChild(tick);
-    }
+    const maxVal = Math.max(...history, 1.0);
+    history.forEach((val, i) => {
+      const col = document.createElement("div");
+      col.className = "history-col";
+
+      const pctHeight = Math.max(8, Math.min(100, Math.round((val / maxVal) * 100)));
+      const isPeak = val === maxVal;
+      const dateStr = dates[i] ? (dates[i].length > 5 ? dates[i].slice(5) : dates[i]) : `D-${7 - i}`;
+
+      col.innerHTML = `
+        <div class="history-bar ${isPeak ? 'peak' : ''}" style="height: ${pctHeight}%;" title="${dateStr}: ${val.toFixed(2)} kWh"></div>
+        <span class="history-label">${val.toFixed(1)}</span>
+      `;
+      recent7dBars.appendChild(col);
+    });
+  }
+
+  // 3. Render Dynamic Sparkline SVG from Real Telemetry
+  function renderSparkline(history = []) {
+    if (!tableSparklinePath || !history || history.length < 2) return;
+    const minVal = Math.min(...history);
+    const maxVal = Math.max(...history);
+    const range = (maxVal - minVal) || 1.0;
+
+    const width = 60;
+    const height = 16;
+    const paddingX = 2;
+    const paddingY = 2;
+
+    const points = history.map((val, idx) => {
+      const x = paddingX + (idx / (history.length - 1)) * (width - 2 * paddingX);
+      const normalized = (val - minVal) / range;
+      const y = (height - paddingY) - normalized * (height - 2 * paddingY);
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    });
+
+    tableSparklinePath.setAttribute("d", `M ${points.join(" L ")}`);
   }
 
   // 3. Update Dashboard with API Response
@@ -150,6 +185,12 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
 
+    // Real 7-Day Telemetry Bars and Sparkline
+    if (data.history_7d) {
+      render7dRecentBars(data.history_7d, data.dates_7d);
+      renderSparkline(data.history_7d);
+    }
+
     // Savings Number based on active period
     updateSavingsDisplay();
   }
@@ -160,15 +201,13 @@ document.addEventListener("DOMContentLoaded", () => {
     if (activePeriod === "daily") {
       savingsBigNumber.textContent = `${fKwh.toFixed(2)} kWh`;
       savingsCaption.textContent = `${(fKwh * 0.716).toFixed(2)} kg CO₂e daily carbon footprint`;
-      countdownLabel.textContent = "Next-day calibrated forecast";
-      drawHorizontalTicks(20, 28);
+      countdownLabel.textContent = "Preceding 7-Day Smart-Meter Telemetry";
     } else {
       const monthlyKwh = (fKwh * 30).toFixed(1);
       const monthlyCarbon = (fKwh * 30 * 0.716).toFixed(1);
       savingsBigNumber.textContent = `${monthlyKwh} kWh`;
       savingsCaption.textContent = `${monthlyCarbon} kg CO₂e monthly projection`;
       countdownLabel.textContent = "30-day projected electricity consumption";
-      drawHorizontalTicks(24, 28);
     }
   }
 
@@ -567,8 +606,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const roll = row.rolling_mean_7 !== undefined ? row.rolling_mean_7 : 7.8;
         const dStr = row.date || `Sample #${i + 1}`;
 
-        // Ridge formula computation
-        const predRidge = (l1 * 0.58) + (roll * 0.38) + 0.35;
+        // Exact trained Ridge model weights
+        const predRidge = (l1 * 0.54524) - ((row.lag_7 || 7.5) * 0.04458) + (roll * 0.48251) - ((row.day_of_week || 2) * 0.00136) - ((row.month || 8) * 0.00646) + 0.14817;
         const err = Math.abs(predRidge - actual);
         totalErr += err;
         const carbon = (predRidge * 0.716).toFixed(2);
@@ -596,6 +635,5 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Initial Boot
   drawRadialTicks(0.72);
-  drawHorizontalTicks(20, 28);
   fetchScenarioData("monsoon");
 });
