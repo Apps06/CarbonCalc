@@ -1,0 +1,45 @@
+schema: '2.0'
+stages:
+  preprocess:
+    cmd: python src/preprocess.py
+    deps:
+    - path: data/raw/SM Cleaned Data BR Aggregated.csv
+      hash: md5
+      md5: 4bbfaa0f0781a752e2fa4eec91bddb5b
+      size: 978437
+    - path: src/preprocess.py
+      hash: md5
+      md5: 56a251d458aa7d681285e69eecba6ccf
+      size: 1508
+    outs:
+    - path: data/processed/bareilly_br28_daily.csv
+      hash: md5
+      md5: 1a79b52494edc0d758f0e072e76be956
+      size: 24779
+  prepare_features:
+    cmd: python src/prepare_features.py
+    deps:
+    - path: data/processed/bareilly_br28_daily.csv
+      hash: md5
+      md5: 1a79b52494edc0d758f0e072e76be956
+      size: 24779
+    - path: src/prepare_features.py
+      hash: md5
+      md5: a1c110e5df1912baa66fc68806c01633
+      size: 2097
+    outs:
+    - path: data/processed/br28_features.csv
+      hash: md5
+      md5: 0386e53171135e13d4495b04cd416004
+      size: 68566
+  train_models:
+    cmd: python src/train_models.py
+    deps:
+    - path: data/processed/br28_features.csv
+      hash: md5
+      md5: 0386e53171135e13d4495b04cd416004
+      size: 68566
+    - path: src/train_models.py
+      hash: md5
+      md5: 4a17b0af9397d0a0f5b01a4ddb9e7ee7
+      size: 5999
