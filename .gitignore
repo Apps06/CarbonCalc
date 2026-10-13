@@ -20,3 +20,6 @@ Thumbs.db
 # Raw source datasets: keep large source files out of Git
 /data/raw/*.csv
 /data/raw/*.txt
+
+#local mlflow tracking db
+mlflow.db
