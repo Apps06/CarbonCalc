@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=10" />
+  <link rel="stylesheet" href="styles.css?v=11" />
 </head>
 <body>
 
@@ -110,6 +110,8 @@
           </div>
 
           <div class="controls-group">
+            <button type="button" class="header-action-pill" id="openBillUnitsBtn" title="Enter monthly or daily units from your electricity bill">Add Bill Units</button>
+            <button type="button" class="header-action-pill scheme-pill" id="openSchemesBtn" title="Explore Indian government subsidies & schemes">Govt Schemes &amp; Subsidies</button>
             <button type="button" class="plus-btn" title="Run What-If Prediction" id="openSandboxBtn">+</button>
             <div class="dropdown-wrapper">
               <select id="seasonSelect" class="styled-dropdown" aria-label="Select Season">
@@ -229,11 +231,15 @@
           </table>
         </div>
 
-        <!-- Actionable Energy Conservation Recommendation -->
+        <!-- Actionable Energy Conservation Recommendation & Govt Schemes -->
         <div class="recommendation-panel" id="recPanel">
+          <div class="rec-tab-selector">
+            <button type="button" class="rec-tab-btn active" id="tabRecAdvice">Conservation Tips</button>
+            <button type="button" class="rec-tab-btn" id="tabRecScheme">Government Subsidies</button>
+          </div>
           <div class="rec-panel-header">
             <div class="rec-header-left">
-              <span class="rec-kicker">ENERGY CONSERVATION ADVICE</span>
+              <span class="rec-kicker" id="recKicker">ENERGY CONSERVATION ADVICE</span>
               <h3 class="rec-headline" id="recTitle">Natural Cross Ventilation and Fans</h3>
             </div>
             <div class="rec-badges-row">
@@ -246,17 +252,20 @@
           </p>
           <div class="rec-metrics-strip">
             <div class="rec-metric-item">
-              <span class="rec-metric-label">Potential Daily Energy</span>
+              <span class="rec-metric-label" id="recLabelKwh">Potential Daily Energy</span>
               <span class="rec-metric-value" id="recSaveKwh">-0.29 kWh / day</span>
             </div>
             <div class="rec-metric-item">
-              <span class="rec-metric-label">Estimated Bill Saving</span>
+              <span class="rec-metric-label" id="recLabelInr">Estimated Bill Saving</span>
               <span class="rec-metric-value" id="recSaveInr">₹1.88 / day</span>
             </div>
             <div class="rec-metric-item">
-              <span class="rec-metric-label">Carbon Abatement</span>
+              <span class="rec-metric-label" id="recLabelCo2">Carbon Abatement</span>
               <span class="rec-metric-value" id="recSaveCo2">0.21 kg CO₂e</span>
             </div>
+          </div>
+          <div id="recSchemeActionWrap" style="display:none; margin-top: 10px;">
+            <a href="#" class="rec-apply-link" id="recApplyLink" target="_blank" rel="noopener noreferrer">Apply on Official Portal (pmsuryaghar.gov.in) &rarr;</a>
           </div>
         </div>
 
@@ -439,6 +448,94 @@
     </div>
   </div>
 
-  <script src="app.js?v=10"></script>
+  <!-- Indian Bill Units Calculator & Tariff Slabs Modal -->
+  <div class="modal-backdrop hidden" id="billUnitsModal">
+    <div class="modal-card modal-large">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title">Indian Electricity Bill Units Calculator</h3>
+          <p class="modal-subtitle">Calculate domestic bill from units, telescopic slab tariff, and discover matching solar subsidies (1 Unit = 1 kWh).</p>
+        </div>
+        <button type="button" class="modal-close-btn" id="closeBillUnitsModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="billUnitsForm" class="bill-calc-grid">
+          <div>
+            <div class="form-row">
+              <label for="inputBillUnits">Monthly Bill Units (kWh):</label>
+              <input type="number" id="inputBillUnits" step="1" min="1" max="5000" value="220" required />
+              <small style="color:#727c75; font-size:11px; margin-top:2px;">1 electricity unit on your DISCOM bill = 1 kWh</small>
+            </div>
+            <div class="form-row">
+              <label for="inputSanctionedLoad">Sanctioned Load (kW):</label>
+              <input type="number" id="inputSanctionedLoad" step="0.5" min="1" max="25" value="1.0" required />
+            </div>
+            <div class="form-row">
+              <label for="selectTariffState">Tariff Schedule:</label>
+              <select id="selectTariffState">
+                <option value="UP" selected>Uttar Pradesh (UPPCL Domestic Urban Telescopic)</option>
+              </select>
+            </div>
+            <button type="submit" class="modal-submit-btn" id="calcBillBtn" style="margin-top:10px;">Calculate Bill &amp; Subsidy</button>
+          </div>
+
+          <!-- Calculation Results Box -->
+          <div class="bill-summary-box">
+            <div class="bill-total-highlight">
+              <span class="bill-total-label">Estimated Monthly Bill</span>
+              <span class="bill-total-inr" id="billTotalInr">₹1,036.88</span>
+            </div>
+            <div class="bill-meta-stats">
+              <span>Daily Rate: <strong id="billDailyUnits">7.33 Units/day</strong></span>
+              <span>CO₂e: <strong id="billMonthlyCo2">157.5 kg/mo</strong></span>
+              <span>Rating: <strong id="billGradeLetter" style="color:#2e6635;">Grade B+</strong></span>
+            </div>
+
+            <table class="bill-slabs-table">
+              <thead>
+                <tr>
+                  <th>Telescopic Slab</th>
+                  <th>Units</th>
+                  <th>Rate</th>
+                  <th style="text-align:right;">Charge</th>
+                </tr>
+              </thead>
+              <tbody id="billSlabsTableBody">
+                <!-- Injected via JS -->
+              </tbody>
+            </table>
+
+            <div class="bill-subsidy-alert" id="billSubsidyAlert">
+              <strong>Eligible Government Scheme:</strong> PM Surya Ghar 2 kW system qualifies for Rs 90,000 total subsidy (Rs 60,000 Central + Rs 30,000 UP State), generating ~240 free units/month.
+            </div>
+
+            <button type="button" class="modal-submit-btn" id="applyUnitsToDashboardBtn" style="margin-top:12px; background:#1e40af;">
+              Apply Units to Live Dashboard Telemetry
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Government Schemes & Subsidies Awareness Modal -->
+  <div class="modal-backdrop hidden" id="schemesModal">
+    <div class="modal-card modal-large">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title">Government Energy Schemes &amp; Subsidies</h3>
+          <p class="modal-subtitle">Official consumer awareness directory of Central (MNRE/EESL) and Uttar Pradesh financial incentives.</p>
+        </div>
+        <button type="button" class="modal-close-btn" id="closeSchemesModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="schemes-catalog-grid" id="schemesCatalogGrid">
+          <!-- Rendered dynamically from backend /api/schemes -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js?v=11"></script>
 </body>
 </html>

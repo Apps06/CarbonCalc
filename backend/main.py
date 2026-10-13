@@ -1,6 +1,6 @@
 import json
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Any, Dict, List, Optional
 
 import joblib
 import numpy as np
@@ -83,6 +83,202 @@ class RecommendationItem(BaseModel):
     potential_saving_inr: float
     co2_reduction_kg: float
     impact_level: str
+    scheme_name: Optional[str] = None
+    subsidy_amount_inr: Optional[float] = None
+    apply_url: Optional[str] = None
+    is_government_scheme: bool = False
+
+
+# Indian Government Energy Schemes & Subsidy Catalog
+INDIAN_GOVERNMENT_SCHEMES = [
+    {
+        "id": "pm-surya-ghar",
+        "name": "PM Surya Ghar: Muft Bijli Yojana",
+        "authority": "Ministry of New and Renewable Energy (MNRE)",
+        "category": "Solar Rooftop Subsidy",
+        "max_subsidy_inr": 78000.0,
+        "state_topup_subsidy_inr": 30000.0,
+        "free_units_monthly": 300,
+        "headline": "Up to Rs 78,000 Central + Rs 30,000 UP State Subsidy for Rooftop Solar",
+        "description": "National flagship initiative providing direct subsidy for residential rooftop solar systems. Eliminates domestic monthly electricity bills by generating up to 300 units of free power each month.",
+        "subsidy_slabs": [
+            {"capacity": "1 kW System", "central_subsidy": 30000, "state_subsidy": 15000, "total_subsidy": 45000, "monthly_generation_units": 120},
+            {"capacity": "2 kW System", "central_subsidy": 60000, "state_subsidy": 30000, "total_subsidy": 90000, "monthly_generation_units": 240},
+            {"capacity": "3 kW or Higher", "central_subsidy": 78000, "state_subsidy": 30000, "total_subsidy": 108000, "monthly_generation_units": 360},
+        ],
+        "eligibility": "Residential households with an active domestic smart meter / connection and adequate shadow-free roof area (~100 sq ft per kW).",
+        "documents_required": [
+            "Recent Electricity Bill with Consumer Account (CA) Number",
+            "Aadhaar Card of Electricity Account Holder",
+            "Bank Account Passbook / Cancelled Cheque (for Direct Benefit Transfer)",
+            "Proof of Roof Ownership or Tenancy No-Objection Certificate",
+        ],
+        "apply_url": "https://pmsuryaghar.gov.in",
+        "application_steps": [
+            "Register on the National Portal (pmsuryaghar.gov.in) with your State, DISCOM name, and Consumer Account Number.",
+            "Apply for Rooftop Solar and receive technical feasibility approval from your local DISCOM.",
+            "Select an empanelled vendor in your district to install the approved capacity system.",
+            "Submit installation details and apply for Net Meter commissioning inspection.",
+            "Receive the subsidy directly in your linked bank account within 30 days of net meter commissioning.",
+        ],
+    },
+    {
+        "id": "ujala-scheme",
+        "name": "UJALA Scheme (Unnat Jyoti by Affordable LEDs for All)",
+        "authority": "Energy Efficiency Services Limited (EESL) / Ministry of Power",
+        "category": "High-Efficiency Appliance Subsidy",
+        "max_subsidy_inr": 1800.0,
+        "state_topup_subsidy_inr": 0.0,
+        "free_units_monthly": None,
+        "headline": "Subsidized 5-Star BLDC Fans & 9W LED Lighting",
+        "description": "Distributes high-efficiency LED bulbs, LED tube lights, and Bureau of Energy Efficiency (BEE) 5-star rated energy-efficient ceiling fans at 40% to 60% below market retail prices through DISCOM billing counters.",
+        "subsidy_slabs": [
+            {"item": "9W LED Bulb", "subsidized_price": 70, "market_price": 160, "saving_per_unit": 90},
+            {"item": "20W LED Tube Light", "subsidized_price": 220, "market_price": 420, "saving_per_unit": 200},
+            {"item": "5-Star 28W BLDC Fan", "subsidized_price": 1200, "market_price": 2800, "saving_per_unit": 1600},
+        ],
+        "eligibility": "All domestic electricity consumers possessing an active electricity connection.",
+        "documents_required": [
+            "Latest Electricity Bill copy",
+            "Photo ID Proof (Aadhaar, Voter ID, or Driving License)",
+        ],
+        "apply_url": "http://ujala.gov.in",
+        "application_steps": [
+            "Visit your local electricity bill collection counter or DISCOM office.",
+            "Present your latest electricity bill and photo ID.",
+            "Purchase up to 10 LED bulbs, 5 tube lights, and 2 energy-efficient 5-star fans at subsidized rates.",
+            "Enjoy free 3-year replacement warranty on all UJALA equipment.",
+        ],
+    },
+    {
+        "id": "pm-kusum",
+        "name": "PM-KUSUM Scheme (Solar Agriculture & Feeder Solarization)",
+        "authority": "Ministry of New and Renewable Energy (MNRE)",
+        "category": "Rural & Agricultural Solar Subsidy",
+        "max_subsidy_inr": 200000.0,
+        "state_topup_subsidy_inr": 100000.0,
+        "free_units_monthly": None,
+        "headline": "Up to 60% Subsidy for Solar Pumps and Rural Grid Feeder Solarization",
+        "description": "Provides 30% Central Financial Assistance + 30% State Subsidy + 30% concessional bank loan for replacing diesel/grid pumps with high-efficiency solar water pumping systems and solarizing rural agricultural feeders.",
+        "subsidy_slabs": [
+            {"item": "3 HP Solar Pump", "central_subsidy_pct": 30, "state_subsidy_pct": 30, "farmer_share_pct": 10, "bank_loan_pct": 30},
+            {"item": "5 HP Solar Pump", "central_subsidy_pct": 30, "state_subsidy_pct": 30, "farmer_share_pct": 10, "bank_loan_pct": 30},
+            {"item": "7.5 HP Solar Pump", "central_subsidy_pct": 30, "state_subsidy_pct": 30, "farmer_share_pct": 10, "bank_loan_pct": 30},
+        ],
+        "eligibility": "Individual farmers, farmer groups, cooperatives, water user associations, and rural peri-urban agricultural setups.",
+        "documents_required": [
+            "Land ownership revenue documents (Khasra / Khatauni)",
+            "Aadhaar Card and Bank Account details",
+            "Existing electricity connection / pump details (if grid-connected)",
+        ],
+        "apply_url": "https://pmkusum.mnre.gov.in",
+        "application_steps": [
+            "Apply online through the State Nodal Agency (UPNEDA in Uttar Pradesh).",
+            "Upload land records and select pump capacity (3 HP, 5 HP, 7.5 HP).",
+            "Pay 10% farmer share after application verification.",
+            "Empanelled vendor installs the solar array and pump; inspection and commissioning follows.",
+        ],
+    },
+    {
+        "id": "bee-star-labeling",
+        "name": "BEE Star-Label Appliance Efficiency Program",
+        "authority": "Bureau of Energy Efficiency (BEE), Ministry of Power",
+        "category": "Appliance Energy Conservation",
+        "max_subsidy_inr": 5000.0,
+        "state_topup_subsidy_inr": 0.0,
+        "free_units_monthly": None,
+        "headline": "Save 30% to 40% Power with 5-Star Inverter Air Conditioners & Appliances",
+        "description": "Standardized energy efficiency rating and manufacturer rebate framework. Upgrading from non-star to 5-star inverter air conditioners and refrigerators cuts seasonal household power consumption by 35% to 40%.",
+        "subsidy_slabs": [
+            {"appliance": "1.5 Ton Inverter AC (5-Star vs 1-Star)", "annual_unit_savings": 450, "annual_rupee_savings": 2925},
+            {"appliance": "Frost-Free Refrigerator (5-Star)", "annual_unit_savings": 260, "annual_rupee_savings": 1690},
+        ],
+        "eligibility": "All domestic consumers purchasing BEE Star labeled appliances.",
+        "documents_required": [
+            "Purchase invoice with GST identification",
+            "BEE Star rating certificate label on appliance",
+        ],
+        "apply_url": "https://beeindia.gov.in",
+        "application_steps": [
+            "Verify the BEE energy star label before purchasing home cooling and refrigeration equipment.",
+            "Register the appliance on the manufacturer portal for warranty and utility demand-side rebates.",
+        ],
+    },
+]
+
+
+def calculate_indian_electricity_bill(monthly_units: float, sanctioned_load_kw: float = 1.0, state: str = "UP") -> Dict[str, Any]:
+    """Calculate domestic electricity bill using standard Indian telescopic slab tariff (UPPCL Domestic Urban baseline)."""
+    slabs = [
+        {"max": 100.0, "rate": 3.35, "label": "0 - 100 Units"},
+        {"max": 150.0, "rate": 3.85, "label": "101 - 150 Units"},
+        {"max": 300.0, "rate": 5.00, "label": "151 - 300 Units"},
+        {"max": float("inf"), "rate": 6.50, "label": "Above 300 Units"},
+    ]
+
+    rem = monthly_units
+    prev_limit = 0.0
+    slab_breakdown = []
+    energy_charges = 0.0
+
+    for s in slabs:
+        capacity = s["max"] - prev_limit
+        units_in_slab = min(rem, capacity)
+        if units_in_slab > 0:
+            charge = round(units_in_slab * s["rate"], 2)
+            energy_charges += charge
+            slab_breakdown.append({
+                "slab_range": s["label"],
+                "units_in_slab": round(units_in_slab, 2),
+                "rate_per_unit_inr": s["rate"],
+                "charge_inr": charge,
+            })
+            rem -= units_in_slab
+            prev_limit = s["max"]
+        if rem <= 0:
+            break
+
+    fixed_charges = round(110.0 * max(1.0, sanctioned_load_kw), 2)
+    duty = round(energy_charges * 0.05, 2)
+    total_bill = round(energy_charges + fixed_charges + duty, 2)
+    daily_units = round(monthly_units / 30.0, 2)
+    effective_rate = round(total_bill / monthly_units, 2) if monthly_units > 0 else 0.0
+
+    monthly_carbon = round(monthly_units * CEA_GRID_EMISSION_FACTOR, 2)
+    daily_carbon = round(daily_units * CEA_GRID_EMISSION_FACTOR, 2)
+
+    if daily_units <= 3.5:
+        grade, score, note = "A+", 95, "Optimal Efficiency"
+    elif daily_units <= 5.5:
+        grade, score, note = "A", 88, "High Efficiency"
+    elif daily_units <= 8.0:
+        grade, score, note = "B+", 82, "Moderate Efficiency"
+    elif daily_units <= 11.0:
+        grade, score, note = "B", 74, "Elevated Seasonal Load"
+    else:
+        grade, score, note = "C", 62, "Peak Seasonal Load"
+
+    return {
+        "monthly_units": round(monthly_units, 2),
+        "daily_units": daily_units,
+        "slab_breakdown": slab_breakdown,
+        "energy_charges_inr": round(energy_charges, 2),
+        "fixed_charges_inr": fixed_charges,
+        "electricity_duty_inr": duty,
+        "total_bill_inr": total_bill,
+        "effective_rate_per_unit": effective_rate,
+        "monthly_carbon_kg": monthly_carbon,
+        "daily_carbon_kg": daily_carbon,
+        "efficiency_grade": grade,
+        "efficiency_score": score,
+        "efficiency_note": note,
+    }
+
+
+class BillUnitsRequest(BaseModel):
+    monthly_units: float = Field(..., gt=0.0, le=10000.0, description="Monthly electricity bill units (1 Unit = 1 kWh)")
+    sanctioned_load_kw: float = Field(1.0, ge=1.0, le=50.0, description="Sanctioned domestic load in kW")
+    state: str = Field("UP", description="Tariff state (UP for Uttar Pradesh UPPCL baseline)")
 
 
 def generate_recommendations(
@@ -170,20 +366,39 @@ def generate_recommendations(
         impact_level="Quick Win",
     ))
 
-    # Weekend load shifting
-    if day_of_week in [5, 6] and len(recs) < 3:
-        save_kwh = 0.75
+    # Government Scheme tailored to household load
+    if forecast_kwh >= 5.0:
+        save_kwh = round(min(8.0, forecast_kwh * 0.75), 2)
         recs.append(RecommendationItem(
-            category="Load Shifting",
-            title="Stagger Weekend Laundry and Pumping",
-            description="Shift heavy motorized tasks like laundry washing and overhead water pumping to midday hours to balance household circuits.",
+            category="Government Subsidy",
+            title="PM Surya Ghar: Muft Bijli Yojana (Rooftop Solar)",
+            description="Your load qualifies for up to Rs 78,000 Central + Rs 30,000 UP State subsidy for a 2-3 kW rooftop solar system. Generates up to 300 free units/month.",
             potential_saving_kwh=save_kwh,
             potential_saving_inr=round(save_kwh * AVERAGE_DOMESTIC_TARIFF_INR, 2),
             co2_reduction_kg=round(save_kwh * CEA_GRID_EMISSION_FACTOR, 2),
-            impact_level="Medium",
+            impact_level="High Subsidy",
+            scheme_name="PM Surya Ghar: Muft Bijli Yojana",
+            subsidy_amount_inr=78000.0,
+            apply_url="https://pmsuryaghar.gov.in",
+            is_government_scheme=True,
+        ))
+    else:
+        save_kwh = 0.8
+        recs.append(RecommendationItem(
+            category="Government Scheme",
+            title="UJALA Subsidized 5-Star BLDC Fans & LEDs",
+            description="Procure subsidized 5-star BLDC ceiling fans (Rs 1,200) and 9W LED lamps (Rs 70) at your local DISCOM billing counter. Cuts baseline lighting and fan load by 40%.",
+            potential_saving_kwh=save_kwh,
+            potential_saving_inr=round(save_kwh * AVERAGE_DOMESTIC_TARIFF_INR, 2),
+            co2_reduction_kg=round(save_kwh * CEA_GRID_EMISSION_FACTOR, 2),
+            impact_level="Immediate Subsidy",
+            scheme_name="UJALA Scheme (EESL)",
+            subsidy_amount_inr=1600.0,
+            apply_url="http://ujala.gov.in",
+            is_government_scheme=True,
         ))
 
-    return recs[:3]
+    return recs[:4]
 
 
 class ForecastResponse(BaseModel):
@@ -538,6 +753,8 @@ def get_dashboard_summary(scenario: str = "monsoon"):
         "dates_30d": dates_30d,
         "primary_recommendation": primary_rec.model_dump() if primary_rec else None,
         "all_recommendations": [r.model_dump() for r in recs],
+        "government_schemes": INDIAN_GOVERNMENT_SCHEMES,
+        "primary_scheme": INDIAN_GOVERNMENT_SCHEMES[0] if prediction >= 5.0 else INDIAN_GOVERNMENT_SCHEMES[1],
         "metadata": {
             "model": model_metadata.get("champion_model", "Ridge Regression"),
             "mae_kwh": model_metadata.get("metrics", {}).get("mae_kwh", 0.707),
@@ -547,6 +764,48 @@ def get_dashboard_summary(scenario: str = "monsoon"):
             "tariff_inr": AVERAGE_DOMESTIC_TARIFF_INR,
         }
     }
+
+
+@app.get("/api/schemes")
+def get_government_schemes():
+    """Retrieve catalog of Indian energy and solar subsidy schemes."""
+    return INDIAN_GOVERNMENT_SCHEMES
+
+
+@app.post("/api/billing/calculate-units")
+def calculate_bill_from_units(req: BillUnitsRequest):
+    """Calculate domestic electricity bill from units using standard telescopic slab tariff."""
+    result = calculate_indian_electricity_bill(
+        monthly_units=req.monthly_units,
+        sanctioned_load_kw=req.sanctioned_load_kw,
+        state=req.state,
+    )
+
+    # Determine tailored subsidy recommendation
+    if req.monthly_units >= 250:
+        matched = INDIAN_GOVERNMENT_SCHEMES[0]  # PM Surya Ghar 3 kW
+        advice = "Your monthly consumption exceeds 250 units. A 2.5 to 3 kW rooftop solar system under PM Surya Ghar qualifies for Rs 78,000 Central CFA + Rs 30,000 UP State subsidy, reducing your electricity bill to zero."
+    elif req.monthly_units >= 150:
+        matched = INDIAN_GOVERNMENT_SCHEMES[0]  # PM Surya Ghar 2 kW
+        advice = "A 2 kW rooftop solar system under PM Surya Ghar qualifies for Rs 60,000 Central CFA + Rs 30,000 UP State subsidy (total Rs 90,000), generating ~240 free units per month."
+    elif req.monthly_units >= 80:
+        matched = INDIAN_GOVERNMENT_SCHEMES[0]  # PM Surya Ghar 1 kW
+        advice = "A 1 kW rooftop solar system qualifies for Rs 45,000 combined subsidy (Rs 30,000 Central + Rs 15,000 UP State), providing 120 free units every month."
+    else:
+        matched = INDIAN_GOVERNMENT_SCHEMES[1]  # UJALA
+        advice = "Eligible for UJALA subsidized 5-star BLDC ceiling fans (Rs 1,200) and 9W LED lamps (Rs 70) available at local DISCOM payment counters."
+
+    result["matched_scheme"] = {
+        "id": matched["id"],
+        "name": matched["name"],
+        "authority": matched["authority"],
+        "headline": matched["headline"],
+        "max_subsidy_inr": matched["max_subsidy_inr"],
+        "advice": advice,
+        "apply_url": matched["apply_url"],
+    }
+    result["all_schemes"] = INDIAN_GOVERNMENT_SCHEMES
+    return result
 
 
 # Mount frontend assets if directory exists

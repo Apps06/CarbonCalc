@@ -1159,4 +1159,287 @@ body {
   color: var(--text-dark);
 }
 
+/* ─── Header Action Buttons & Subsidies Toggle ─────────── */
+.header-action-pill {
+  border: 1px solid var(--border-input);
+  background: #ffffff;
+  color: var(--text-dark);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.header-action-pill:hover {
+  background: #f5f4ef;
+  border-color: #cfcac0;
+}
+
+.header-action-pill.scheme-pill {
+  background: #eef6ee;
+  border-color: #cde4ce;
+  color: #24572b;
+}
+
+.header-action-pill.scheme-pill:hover {
+  background: #e4f0e4;
+  border-color: #b9d8bb;
+}
+
+/* Recommendation Selector Tabs */
+.rec-tab-selector {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid #e8e5dc;
+  padding-bottom: 8px;
+}
+
+.rec-tab-btn {
+  background: none;
+  border: none;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #727c75;
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.rec-tab-btn:hover {
+  color: var(--text-dark);
+  background: #eeebe3;
+}
+
+.rec-tab-btn.active {
+  color: #1e3a24;
+  background: #e2ede3;
+  font-weight: 700;
+}
+
+.rec-apply-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #2e6635;
+  text-decoration: underline;
+  cursor: pointer;
+  margin-top: 6px;
+}
+
+.rec-apply-link:hover {
+  color: #19401f;
+}
+
+/* ─── Indian Bill Units Calculator Modal ──────────────── */
+.bill-calc-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 720px) {
+  .bill-calc-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.bill-summary-box {
+  background: #f7f6f2;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+
+.bill-total-highlight {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #ebe8e0;
+  margin-bottom: 10px;
+}
+
+.bill-total-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.bill-total-inr {
+  font-size: 24px;
+  font-weight: 800;
+  color: #1b3820;
+}
+
+.bill-meta-stats {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.bill-slabs-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+  margin-top: 10px;
+}
+
+.bill-slabs-table th {
+  text-align: left;
+  padding: 6px 4px;
+  border-bottom: 1px solid #e5e2da;
+  color: var(--text-caption);
+  font-weight: 600;
+}
+
+.bill-slabs-table td {
+  padding: 6px 4px;
+  border-bottom: 1px solid #f0ede5;
+  color: var(--text-dark);
+}
+
+.bill-subsidy-alert {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #eef6ee;
+  border: 1px solid #cce4cd;
+  font-size: 12px;
+  color: #1d4d23;
+  line-height: 1.45;
+}
+
+.bill-subsidy-alert strong {
+  color: #143818;
+}
+
+/* ─── Government Schemes Awareness Catalog Modal ──────── */
+.schemes-catalog-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-height: 65vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.scheme-card-item {
+  border: 1px solid var(--border-subtle);
+  background: #fcfbfa;
+  border-radius: 12px;
+  padding: 16px 18px;
+  transition: all 0.2s ease;
+}
+
+.scheme-card-item:hover {
+  border-color: #cfcac0;
+  background: #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+}
+
+.scheme-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.scheme-authority-tag {
+  font-size: 10px;
+  font-weight: 700;
+  color: #4b6b50;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+
+.scheme-card-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-dark);
+  margin: 0;
+}
+
+.scheme-subsidy-badge {
+  background: #e3f2e4;
+  color: #1a5624;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.scheme-desc-text {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  margin: 0 0 10px;
+}
+
+.scheme-meta-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  background: #f7f6f2;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 11.5px;
+  margin-bottom: 12px;
+}
+
+.scheme-meta-col strong {
+  display: block;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-caption);
+  margin-bottom: 2px;
+}
+
+.scheme-footer-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 10px;
+  border-top: 1px solid #ebe8e0;
+}
+
+.scheme-apply-btn {
+  background: #2e6635;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 8px;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.scheme-apply-btn:hover {
+  background: #23522a;
+}
+
+
 

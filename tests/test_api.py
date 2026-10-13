@@ -161,3 +161,38 @@ def test_dataset_summary_endpoint():
     assert data["total_days"] == 776
     assert "stats" in data
     assert data["stats"]["mean_kwh"] > 0
+
+
+def test_get_government_schemes_endpoint():
+    response = client.get("/api/schemes")
+    assert response.status_code == 200
+    data = response.json()
+    assert isinstance(data, list)
+    assert len(data) >= 3
+    ids = [s["id"] for s in data]
+    assert "pm-surya-ghar" in ids
+    assert "ujala-scheme" in ids
+    pm_scheme = next(s for s in data if s["id"] == "pm-surya-ghar")
+    assert pm_scheme["max_subsidy_inr"] == 78000.0
+    assert "pmsuryaghar.gov.in" in pm_scheme["apply_url"]
+
+
+def test_calculate_bill_from_units_endpoint():
+    # Test for 220 units (typical Indian domestic household)
+    payload = {
+        "monthly_units": 220.0,
+        "sanctioned_load_kw": 1.0,
+        "state": "UP",
+    }
+    response = client.post("/api/billing/calculate-units", json=payload)
+    assert response.status_code == 200
+    data = response.json()
+    assert data["monthly_units"] == 220.0
+    assert data["daily_units"] == round(220.0 / 30.0, 2)
+    assert data["total_bill_inr"] > 0
+    assert len(data["slab_breakdown"]) >= 3
+    assert data["monthly_carbon_kg"] > 0
+    assert "efficiency_grade" in data
+    assert "matched_scheme" in data
+    assert "PM Surya Ghar" in data["matched_scheme"]["name"]
+

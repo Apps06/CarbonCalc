@@ -39,6 +39,11 @@ document.addEventListener("DOMContentLoaded", () => {
   const recSaveKwh = document.getElementById("recSaveKwh");
   const recSaveInr = document.getElementById("recSaveInr");
   const recSaveCo2 = document.getElementById("recSaveCo2");
+  const recKicker = document.getElementById("recKicker");
+  const tabRecAdvice = document.getElementById("tabRecAdvice");
+  const tabRecScheme = document.getElementById("tabRecScheme");
+  const recSchemeActionWrap = document.getElementById("recSchemeActionWrap");
+  const recApplyLink = document.getElementById("recApplyLink");
 
   // Period Toggles
   const periodMonth = document.getElementById("periodMonth");
@@ -58,11 +63,35 @@ document.addEventListener("DOMContentLoaded", () => {
   const modalRolling7 = document.getElementById("modalRolling7");
   const modalMonth = document.getElementById("modalMonth");
 
+  // Indian Bill Units Calculator Modal Elements
+  const openBillUnitsBtn = document.getElementById("openBillUnitsBtn");
+  const billUnitsModal = document.getElementById("billUnitsModal");
+  const closeBillUnitsModal = document.getElementById("closeBillUnitsModal");
+  const billUnitsForm = document.getElementById("billUnitsForm");
+  const inputBillUnits = document.getElementById("inputBillUnits");
+  const inputSanctionedLoad = document.getElementById("inputSanctionedLoad");
+  const selectTariffState = document.getElementById("selectTariffState");
+  const billTotalInr = document.getElementById("billTotalInr");
+  const billDailyUnits = document.getElementById("billDailyUnits");
+  const billMonthlyCo2 = document.getElementById("billMonthlyCo2");
+  const billGradeLetter = document.getElementById("billGradeLetter");
+  const billSlabsTableBody = document.getElementById("billSlabsTableBody");
+  const billSubsidyAlert = document.getElementById("billSubsidyAlert");
+  const applyUnitsToDashboardBtn = document.getElementById("applyUnitsToDashboardBtn");
+
+  // Government Schemes Catalog Modal Elements
+  const openSchemesBtn = document.getElementById("openSchemesBtn");
+  const schemesModal = document.getElementById("schemesModal");
+  const closeSchemesModal = document.getElementById("closeSchemesModal");
+  const schemesCatalogGrid = document.getElementById("schemesCatalogGrid");
+
   // Filter Tabs
   const filterTabs = document.querySelectorAll(".filter-tab");
 
   let currentData = null;
   let activePeriod = "daily";
+  let activeRecTab = "advice";
+  let lastBillCalcResult = null;
 
   // 1. Draw Radial Radiating Ticks
   function drawRadialTicks(activeFraction = 0.72) {
@@ -220,15 +249,55 @@ document.addEventListener("DOMContentLoaded", () => {
     updateSavingsDisplay();
   }
 
-  function updateRecommendation(rec) {
+  function updateRecommendation(rec, isScheme = false) {
     if (!rec || !recTitle) return;
-    recTitle.textContent = rec.title || "Optimize Domestic Load";
-    if (recCategory) recCategory.textContent = rec.category || "Efficiency";
-    if (recImpact) recImpact.textContent = rec.impact_level || "High Impact";
-    if (recDescription) recDescription.textContent = rec.description || "";
-    if (recSaveKwh) recSaveKwh.textContent = `-${Number(rec.potential_saving_kwh || 0).toFixed(2)} kWh / day`;
-    if (recSaveInr) recSaveInr.textContent = `₹${Number(rec.potential_saving_inr || 0).toFixed(2)} / day`;
-    if (recSaveCo2) recSaveCo2.textContent = `${Number(rec.co2_reduction_kg || 0).toFixed(2)} kg CO₂e`;
+    recTitle.textContent = rec.title || rec.name || "Optimize Domestic Load";
+    if (recCategory) recCategory.textContent = rec.category || (isScheme ? "Government Subsidy" : "Efficiency");
+    if (recImpact) recImpact.textContent = rec.impact_level || (rec.max_subsidy_inr ? `Up to ₹${rec.max_subsidy_inr.toLocaleString('en-IN')} Subsidy` : "High Impact");
+    if (recDescription) recDescription.textContent = rec.description || rec.headline || "";
+
+    if (isScheme) {
+      if (recKicker) recKicker.textContent = "GOVERNMENT SCHEME & SUBSIDY";
+      if (recSaveKwh) recSaveKwh.textContent = rec.free_units_monthly ? `Up to ${rec.free_units_monthly} Units / mo` : `~${rec.potential_saving_kwh || 8.0} Units / day`;
+      const rupeeSave = rec.potential_saving_inr || (rec.free_units_monthly ? (rec.free_units_monthly * 6.5) : 1950);
+      if (recSaveInr) recSaveInr.textContent = `~₹${Number(rupeeSave).toFixed(0)} / month`;
+      if (recSaveCo2) recSaveCo2.textContent = `~${Number(rec.co2_reduction_kg || 215).toFixed(0)} kg CO₂e / mo`;
+
+      if (recSchemeActionWrap && recApplyLink) {
+        recSchemeActionWrap.style.display = "block";
+        recApplyLink.href = rec.apply_url || "https://pmsuryaghar.gov.in";
+        recApplyLink.textContent = `Apply on Official Portal (${rec.name || rec.title || 'PM Surya Ghar'}) →`;
+      }
+    } else {
+      if (recKicker) recKicker.textContent = "ENERGY CONSERVATION ADVICE";
+      if (recSaveKwh) recSaveKwh.textContent = `-${Number(rec.potential_saving_kwh || 0).toFixed(2)} kWh / day`;
+      if (recSaveInr) recSaveInr.textContent = `₹${Number(rec.potential_saving_inr || 0).toFixed(2)} / day`;
+      if (recSaveCo2) recSaveCo2.textContent = `${Number(rec.co2_reduction_kg || 0).toFixed(2)} kg CO₂e`;
+      if (recSchemeActionWrap) recSchemeActionWrap.style.display = "none";
+    }
+  }
+
+  // Recommendation Tab Listeners
+  if (tabRecAdvice && tabRecScheme) {
+    tabRecAdvice.addEventListener("click", () => {
+      activeRecTab = "advice";
+      tabRecAdvice.classList.add("active");
+      tabRecScheme.classList.remove("active");
+      if (currentData) {
+        const rec = currentData.primary_recommendation || (currentData.all_recommendations && currentData.all_recommendations[0]);
+        updateRecommendation(rec, false);
+      }
+    });
+
+    tabRecScheme.addEventListener("click", () => {
+      activeRecTab = "scheme";
+      tabRecScheme.classList.add("active");
+      tabRecAdvice.classList.remove("active");
+      if (currentData) {
+        const govRec = (currentData.all_recommendations && currentData.all_recommendations.find(r => r.is_government_scheme)) || currentData.primary_scheme || (currentData.government_schemes && currentData.government_schemes[0]);
+        updateRecommendation(govRec, true);
+      }
+    });
   }
 
   function updateSavingsDisplay() {
@@ -419,6 +488,210 @@ document.addEventListener("DOMContentLoaded", () => {
       } catch (err) {
         console.error("Custom forecast error:", err);
       }
+    });
+  }
+
+  // ─── Indian Electricity Bill Units Calculator Logic ───────
+  async function calculateBillUnits(units = 220, load = 1.0, state = "UP") {
+    try {
+      const res = await fetch("/api/billing/calculate-units", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ monthly_units: units, sanctioned_load_kw: load, state: state }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        lastBillCalcResult = data;
+        if (billTotalInr) billTotalInr.textContent = `₹${data.total_bill_inr.toFixed(2)}`;
+        if (billDailyUnits) billDailyUnits.textContent = `${data.daily_units.toFixed(2)} Units/day`;
+        if (billMonthlyCo2) billMonthlyCo2.textContent = `${data.monthly_carbon_kg.toFixed(1)} kg/mo`;
+        if (billGradeLetter) {
+          billGradeLetter.textContent = `Grade ${data.efficiency_grade}`;
+          billGradeLetter.style.color = (data.efficiency_grade.startsWith("A") ? "#2e6635" : (data.efficiency_grade.startsWith("B") ? "#477840" : "#8f5e26"));
+        }
+
+        if (billSlabsTableBody && data.slab_breakdown) {
+          billSlabsTableBody.innerHTML = "";
+          data.slab_breakdown.forEach(s => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+              <td>${s.slab_range}</td>
+              <td>${s.units_in_slab}</td>
+              <td>₹${s.rate_per_unit_inr.toFixed(2)}</td>
+              <td style="text-align:right; font-weight:600;">₹${s.charge_inr.toFixed(2)}</td>
+            `;
+            billSlabsTableBody.appendChild(tr);
+          });
+          // Add fixed charges row
+          const trFixed = document.createElement("tr");
+          trFixed.innerHTML = `
+            <td colspan="3" style="color:#727c75;">Fixed Charges (${load} kW)</td>
+            <td style="text-align:right; font-weight:600;">₹${data.fixed_charges_inr.toFixed(2)}</td>
+          `;
+          billSlabsTableBody.appendChild(trFixed);
+
+          // Add duty row
+          const trDuty = document.createElement("tr");
+          trDuty.innerHTML = `
+            <td colspan="3" style="color:#727c75;">Electricity Duty (5%)</td>
+            <td style="text-align:right; font-weight:600;">₹${data.electricity_duty_inr.toFixed(2)}</td>
+          `;
+          billSlabsTableBody.appendChild(trDuty);
+        }
+
+        if (billSubsidyAlert && data.matched_scheme) {
+          billSubsidyAlert.innerHTML = `<strong>Eligible Government Scheme:</strong> ${data.matched_scheme.advice}`;
+        }
+      }
+    } catch (err) {
+      console.error("Bill units calculation error:", err);
+    }
+  }
+
+  if (openBillUnitsBtn && billUnitsModal) {
+    openBillUnitsBtn.addEventListener("click", () => {
+      billUnitsModal.classList.remove("hidden");
+      const units = parseFloat(inputBillUnits ? inputBillUnits.value : 220) || 220;
+      const load = parseFloat(inputSanctionedLoad ? inputSanctionedLoad.value : 1.0) || 1.0;
+      calculateBillUnits(units, load, "UP");
+    });
+  }
+
+  if (closeBillUnitsModal && billUnitsModal) {
+    closeBillUnitsModal.addEventListener("click", () => billUnitsModal.classList.add("hidden"));
+  }
+
+  if (billUnitsModal) {
+    billUnitsModal.addEventListener("click", (e) => {
+      if (e.target === billUnitsModal) billUnitsModal.classList.add("hidden");
+    });
+  }
+
+  if (billUnitsForm) {
+    billUnitsForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const units = parseFloat(inputBillUnits ? inputBillUnits.value : 220) || 220;
+      const load = parseFloat(inputSanctionedLoad ? inputSanctionedLoad.value : 1.0) || 1.0;
+      calculateBillUnits(units, load, "UP");
+    });
+  }
+
+  if (applyUnitsToDashboardBtn) {
+    applyUnitsToDashboardBtn.addEventListener("click", async () => {
+      if (!lastBillCalcResult) return;
+      const dailyU = lastBillCalcResult.daily_units;
+      const payload = {
+        lag_1: dailyU,
+        lag_7: Math.round(dailyU * 0.98 * 100) / 100,
+        rolling_mean_7: dailyU,
+        day_of_week: 2,
+        month: 8,
+      };
+
+      try {
+        const res = await fetch("/api/forecast", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        if (res.ok) {
+          const fData = await res.json();
+          if (stripDetails) {
+            stripDetails.innerHTML = `Bill Units Mode: <strong>${lastBillCalcResult.monthly_units} Units/month</strong> (${dailyU.toFixed(2)} Units/day) · Est. Bill: <strong>₹${lastBillCalcResult.total_bill_inr.toFixed(2)}</strong> · Carbon: <strong>${lastBillCalcResult.monthly_carbon_kg.toFixed(1)} kg CO₂e</strong>`;
+          }
+          if (valForecastPct) valForecastPct.textContent = `${fData.forecast_kwh.toFixed(2)} Units`;
+          if (valLag1Pct) valLag1Pct.textContent = `${dailyU.toFixed(2)} Units`;
+          if (valLag7Pct) valLag7Pct.textContent = `${(dailyU * 0.98).toFixed(2)} Units`;
+          if (valBaselinePct) valBaselinePct.textContent = `${dailyU.toFixed(2)} Units`;
+          if (valTariffPct) valTariffPct.textContent = `₹${(fData.forecast_kwh * 6.50).toFixed(2)}`;
+          if (valCarbonPct) valCarbonPct.textContent = `${(fData.forecast_kwh * 0.716).toFixed(2)} kg`;
+          if (tableEmittedVal) tableEmittedVal.textContent = `${(fData.forecast_kwh * 0.716).toFixed(2)} kg CO₂e`;
+          if (tableVsVal) tableVsVal.textContent = `₹${(fData.forecast_kwh * 6.50).toFixed(2)} / day`;
+          if (savingsBigNumber) savingsBigNumber.textContent = `${fData.forecast_kwh.toFixed(2)} Units (kWh)`;
+          if (savingsCaption) savingsCaption.textContent = `${(fData.forecast_kwh * 0.716).toFixed(2)} kg CO₂e daily footprint`;
+
+          if (gaugeGradeLetter) {
+            const gr = lastBillCalcResult.efficiency_grade || "B+";
+            gaugeGradeLetter.textContent = gr;
+            gaugeGradeLetter.style.color = (gr.startsWith("A") ? "#2e6635" : (gr.startsWith("B") ? "#477840" : "#8f5e26"));
+            drawRadialTicks((lastBillCalcResult.efficiency_score || 82) / 100);
+          }
+
+          if (fData.recommendations && fData.recommendations.length > 0) {
+            updateRecommendation(fData.recommendations[0], false);
+          }
+
+          billUnitsModal.classList.add("hidden");
+        }
+      } catch (err) {
+        console.error("Apply units error:", err);
+      }
+    });
+  }
+
+  // ─── Government Schemes Awareness Catalog Logic ───────────
+  async function loadAndRenderSchemes() {
+    if (!schemesCatalogGrid) return;
+    try {
+      const res = await fetch("/api/schemes");
+      if (res.ok) {
+        const schemes = await res.json();
+        schemesCatalogGrid.innerHTML = "";
+        schemes.forEach(sc => {
+          const card = document.createElement("div");
+          card.className = "scheme-card-item";
+
+          const docsText = sc.documents_required ? sc.documents_required.join(" · ") : "Electricity Bill, ID Proof";
+          const highlightText = sc.free_units_monthly ? `Generates up to ${sc.free_units_monthly} Free Units every month` : (sc.subsidy_slabs && sc.subsidy_slabs.length > 0 ? "Tiered Subsidies Available" : "Direct Benefit Transfer");
+
+          card.innerHTML = `
+            <div class="scheme-card-header">
+              <div>
+                <div class="scheme-authority-tag">${sc.authority}</div>
+                <h4 class="scheme-card-title">${sc.name}</h4>
+              </div>
+              <span class="scheme-subsidy-badge">Up to ₹${Number(sc.max_subsidy_inr).toLocaleString('en-IN')} Subsidy</span>
+            </div>
+            <p class="scheme-desc-text">${sc.description}</p>
+            <div class="scheme-meta-grid">
+              <div class="scheme-meta-col">
+                <strong>Household Eligibility</strong>
+                <span>${sc.eligibility}</span>
+              </div>
+              <div class="scheme-meta-col">
+                <strong>Required Documents</strong>
+                <span>${docsText}</span>
+              </div>
+            </div>
+            <div class="scheme-footer-row">
+              <span style="font-size:11.5px; color:#477840; font-weight:700;">${highlightText}</span>
+              <a href="${sc.apply_url}" target="_blank" rel="noopener noreferrer" class="scheme-apply-btn">
+                Apply on Official Portal &rarr;
+              </a>
+            </div>
+          `;
+          schemesCatalogGrid.appendChild(card);
+        });
+      }
+    } catch (err) {
+      console.error("Schemes catalog load error:", err);
+    }
+  }
+
+  if (openSchemesBtn && schemesModal) {
+    openSchemesBtn.addEventListener("click", () => {
+      schemesModal.classList.remove("hidden");
+      loadAndRenderSchemes();
+    });
+  }
+
+  if (closeSchemesModal && schemesModal) {
+    closeSchemesModal.addEventListener("click", () => schemesModal.classList.add("hidden"));
+  }
+
+  if (schemesModal) {
+    schemesModal.addEventListener("click", (e) => {
+      if (e.target === schemesModal) schemesModal.classList.add("hidden");
     });
   }
 
