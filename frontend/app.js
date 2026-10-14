@@ -505,7 +505,124 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // ─── Indian Electricity Bill Units Calculator Logic ───────
+  function localCalculateIndianBill(monthlyUnits = 220, loadKw = 1.0) {
+    const slabs = [
+      { max: 100.0, rate: 3.35, label: "0 - 100 Units" },
+      { max: 150.0, rate: 3.85, label: "101 - 150 Units" },
+      { max: 300.0, rate: 5.00, label: "151 - 300 Units" },
+      { max: Infinity, rate: 6.50, label: "Above 300 Units" },
+    ];
+    let rem = Math.max(1, monthlyUnits);
+    let prevLimit = 0.0;
+    const slabBreakdown = [];
+    let energyCharges = 0.0;
+
+    for (const s of slabs) {
+      const capacity = s.max - prevLimit;
+      const unitsInSlab = Math.min(rem, capacity);
+      if (unitsInSlab > 0) {
+        const charge = Math.round(unitsInSlab * s.rate * 100) / 100;
+        energyCharges += charge;
+        slabBreakdown.push({
+          slab_range: s.label,
+          units_in_slab: Math.round(unitsInSlab * 100) / 100,
+          rate_per_unit_inr: s.rate,
+          charge_inr: charge,
+        });
+        rem -= unitsInSlab;
+        prevLimit = s.max;
+      }
+      if (rem <= 0) break;
+    }
+
+    const fixedCharges = Math.round(110.0 * Math.max(1.0, loadKw) * 100) / 100;
+    const duty = Math.round(energyCharges * 0.05 * 100) / 100;
+    const totalBill = Math.round((energyCharges + fixedCharges + duty) * 100) / 100;
+    const dailyUnits = Math.round((monthlyUnits / 30.0) * 100) / 100;
+    const monthlyCarbon = Math.round(monthlyUnits * 0.716 * 100) / 100;
+    const dailyCarbon = Math.round(dailyUnits * 0.716 * 100) / 100;
+
+    let grade = "B+";
+    let score = 82;
+    if (dailyUnits <= 3.5) { grade = "A+"; score = 95; }
+    else if (dailyUnits <= 5.5) { grade = "A"; score = 88; }
+    else if (dailyUnits <= 8.0) { grade = "B+"; score = 82; }
+    else if (dailyUnits <= 11.0) { grade = "B"; score = 74; }
+    else { grade = "C"; score = 62; }
+
+    let schemeAdvice = "PM Surya Ghar 2 kW system qualifies for Rs 90,000 total subsidy (Rs 60,000 Central + Rs 30,000 UP State), generating ~240 free units/month.";
+    if (monthlyUnits <= 150) {
+      schemeAdvice = "1 kW Rooftop Solar system under PM Surya Ghar qualifies for Rs 45,000 subsidy (Rs 30,000 Central + Rs 15,000 UP State), generating ~120 free units/month.";
+    } else if (monthlyUnits > 250) {
+      schemeAdvice = "3 kW Rooftop Solar system under PM Surya Ghar qualifies for Rs 108,000 maximum subsidy (Rs 78,000 Central + Rs 30,000 UP State), generating ~360 free units/month.";
+    }
+
+    return {
+      monthly_units: monthlyUnits,
+      daily_units: dailyUnits,
+      slab_breakdown: slabBreakdown,
+      energy_charges_inr: energyCharges,
+      fixed_charges_inr: fixedCharges,
+      electricity_duty_inr: duty,
+      total_bill_inr: totalBill,
+      monthly_carbon_kg: monthlyCarbon,
+      daily_carbon_kg: dailyCarbon,
+      efficiency_grade: grade,
+      efficiency_score: score,
+      matched_scheme: { advice: schemeAdvice }
+    };
+  }
+
+  function renderBillResults(data, load = 1.0) {
+    lastBillCalcResult = data;
+    if (billTotalInr) billTotalInr.textContent = `₹${data.total_bill_inr.toFixed(2)}`;
+    if (billDailyUnits) billDailyUnits.textContent = `${data.daily_units.toFixed(2)} Units/day`;
+    if (billMonthlyCo2) billMonthlyCo2.textContent = `${data.monthly_carbon_kg.toFixed(1)} kg/mo`;
+    if (billGradeLetter) {
+      billGradeLetter.textContent = `Grade ${data.efficiency_grade}`;
+      billGradeLetter.style.color = (data.efficiency_grade.startsWith("A") ? "#2e6635" : (data.efficiency_grade.startsWith("B") ? "#477840" : "#8f5e26"));
+    }
+
+    if (billSlabsTableBody && data.slab_breakdown) {
+      billSlabsTableBody.innerHTML = "";
+      data.slab_breakdown.forEach(s => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${s.slab_range}</td>
+          <td>${s.units_in_slab}</td>
+          <td>₹${s.rate_per_unit_inr.toFixed(2)}</td>
+          <td style="text-align:right; font-weight:600;">₹${s.charge_inr.toFixed(2)}</td>
+        `;
+        billSlabsTableBody.appendChild(tr);
+      });
+      // Add fixed charges row
+      const trFixed = document.createElement("tr");
+      trFixed.innerHTML = `
+        <td colspan="3" style="color:#727c75;">Fixed Charges (${load} kW)</td>
+        <td style="text-align:right; font-weight:600;">₹${data.fixed_charges_inr.toFixed(2)}</td>
+      `;
+      billSlabsTableBody.appendChild(trFixed);
+
+      // Add duty row
+      const trDuty = document.createElement("tr");
+      trDuty.innerHTML = `
+        <td colspan="3" style="color:#727c75;">Electricity Duty (5%)</td>
+        <td style="text-align:right; font-weight:600;">₹${data.electricity_duty_inr.toFixed(2)}</td>
+      `;
+      billSlabsTableBody.appendChild(trDuty);
+    }
+
+    if (billSubsidyAlert && data.matched_scheme) {
+      billSubsidyAlert.innerHTML = `<strong>Eligible Government Scheme:</strong> ${data.matched_scheme.advice}`;
+    }
+  }
+
   async function calculateBillUnits(units = 220, load = 1.0, state = "UP") {
+    // 1. Immediately render local calculation for zero latency
+    const localData = localCalculateIndianBill(units, load);
+    renderBillResults(localData, load);
+
+    // 2. Fetch server calculation to sync if backend is active
     try {
       const res = await fetch("/api/billing/calculate-units", {
         method: "POST",
@@ -513,52 +630,28 @@ document.addEventListener("DOMContentLoaded", () => {
         body: JSON.stringify({ monthly_units: units, sanctioned_load_kw: load, state: state }),
       });
       if (res.ok) {
-        const data = await res.json();
-        lastBillCalcResult = data;
-        if (billTotalInr) billTotalInr.textContent = `₹${data.total_bill_inr.toFixed(2)}`;
-        if (billDailyUnits) billDailyUnits.textContent = `${data.daily_units.toFixed(2)} Units/day`;
-        if (billMonthlyCo2) billMonthlyCo2.textContent = `${data.monthly_carbon_kg.toFixed(1)} kg/mo`;
-        if (billGradeLetter) {
-          billGradeLetter.textContent = `Grade ${data.efficiency_grade}`;
-          billGradeLetter.style.color = (data.efficiency_grade.startsWith("A") ? "#2e6635" : (data.efficiency_grade.startsWith("B") ? "#477840" : "#8f5e26"));
-        }
-
-        if (billSlabsTableBody && data.slab_breakdown) {
-          billSlabsTableBody.innerHTML = "";
-          data.slab_breakdown.forEach(s => {
-            const tr = document.createElement("tr");
-            tr.innerHTML = `
-              <td>${s.slab_range}</td>
-              <td>${s.units_in_slab}</td>
-              <td>₹${s.rate_per_unit_inr.toFixed(2)}</td>
-              <td style="text-align:right; font-weight:600;">₹${s.charge_inr.toFixed(2)}</td>
-            `;
-            billSlabsTableBody.appendChild(tr);
-          });
-          // Add fixed charges row
-          const trFixed = document.createElement("tr");
-          trFixed.innerHTML = `
-            <td colspan="3" style="color:#727c75;">Fixed Charges (${load} kW)</td>
-            <td style="text-align:right; font-weight:600;">₹${data.fixed_charges_inr.toFixed(2)}</td>
-          `;
-          billSlabsTableBody.appendChild(trFixed);
-
-          // Add duty row
-          const trDuty = document.createElement("tr");
-          trDuty.innerHTML = `
-            <td colspan="3" style="color:#727c75;">Electricity Duty (5%)</td>
-            <td style="text-align:right; font-weight:600;">₹${data.electricity_duty_inr.toFixed(2)}</td>
-          `;
-          billSlabsTableBody.appendChild(trDuty);
-        }
-
-        if (billSubsidyAlert && data.matched_scheme) {
-          billSubsidyAlert.innerHTML = `<strong>Eligible Government Scheme:</strong> ${data.matched_scheme.advice}`;
-        }
+        const serverData = await res.json();
+        renderBillResults(serverData, load);
       }
     } catch (err) {
-      console.error("Bill units calculation error:", err);
+      // Local calculation already rendered cleanly
     }
+  }
+
+  // Live recalculation on typing
+  if (inputBillUnits) {
+    inputBillUnits.addEventListener("input", () => {
+      const units = parseFloat(inputBillUnits.value) || 0;
+      const load = parseFloat(inputSanctionedLoad ? inputSanctionedLoad.value : 1.0) || 1.0;
+      if (units > 0) calculateBillUnits(units, load, "UP");
+    });
+  }
+  if (inputSanctionedLoad) {
+    inputSanctionedLoad.addEventListener("input", () => {
+      const units = parseFloat(inputBillUnits ? inputBillUnits.value : 220) || 220;
+      const load = parseFloat(inputSanctionedLoad.value) || 1.0;
+      calculateBillUnits(units, load, "UP");
+    });
   }
 
   if (openBillUnitsBtn && billUnitsModal) {
@@ -589,10 +682,73 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  function applyBillUnitsToLiveDashboard(units, load) {
+    const billData = localCalculateIndianBill(units, load);
+    lastBillCalcResult = billData;
+    const dailyU = billData.daily_units;
+    const dailyCost = Math.round(dailyU * 6.50 * 100) / 100;
+    const dailyCarbon = Math.round(dailyU * 0.716 * 100) / 100;
+
+    // 1. Update strip details
+    if (stripDetails) {
+      stripDetails.innerHTML = `Bill Units Mode: <strong>${billData.monthly_units} Units/month</strong> (${dailyU.toFixed(2)} Units/day) · Est. Bill: <strong>₹${billData.total_bill_inr.toFixed(2)}</strong> · Carbon: <strong>${billData.monthly_carbon_kg.toFixed(1)} kg CO₂e</strong>`;
+    }
+
+    // 2. Update all 8 telemetry tiles
+    if (valForecastPct) valForecastPct.textContent = `${dailyU.toFixed(2)} Units`;
+    if (valLag1Pct) valLag1Pct.textContent = `${dailyU.toFixed(2)} Units`;
+    if (valLag7Pct) valLag7Pct.textContent = `${(dailyU * 0.98).toFixed(2)} Units`;
+    if (valBaselinePct) valBaselinePct.textContent = `${dailyU.toFixed(2)} Units`;
+    if (valTariffPct) valTariffPct.textContent = `₹${dailyCost.toFixed(2)}`;
+    if (valCarbonPct) valCarbonPct.textContent = `${dailyCarbon.toFixed(2)} kg`;
+
+    // 3. Update table row
+    if (tableEmittedVal) tableEmittedVal.textContent = `${dailyCarbon.toFixed(2)} kg CO₂e`;
+    if (tableVsVal) tableVsVal.textContent = `₹${dailyCost.toFixed(2)} / day`;
+
+    // 4. Update right sidebar callout & efficiency gauge
+    if (savingsBigNumber) savingsBigNumber.textContent = `${dailyU.toFixed(2)} Units (kWh)`;
+    if (savingsCaption) savingsCaption.textContent = `${dailyCarbon.toFixed(2)} kg CO₂e daily carbon footprint`;
+
+    if (gaugeGradeLetter) {
+      const gr = billData.efficiency_grade || "B+";
+      gaugeGradeLetter.textContent = gr;
+      gaugeGradeLetter.style.color = (gr.startsWith("A") ? "#2e6635" : (gr.startsWith("B") ? "#477840" : "#8f5e26"));
+      drawRadialTicks((billData.efficiency_score || 82) / 100);
+    }
+
+    // 5. Update 7-day mini-bars and sparkline
+    const simHistory = [
+      Math.round(dailyU * 0.94 * 10) / 10,
+      Math.round(dailyU * 1.04 * 10) / 10,
+      Math.round(dailyU * 0.98 * 10) / 10,
+      dailyU,
+      Math.round(dailyU * 1.02 * 10) / 10,
+      Math.round(dailyU * 0.96 * 10) / 10,
+      dailyU,
+    ];
+    render7dRecentBars(simHistory);
+    renderSparkline(simHistory);
+
+    // 6. Update insight tip
+    if (insightTipText) {
+      insightTipText.textContent = `Grade ${billData.efficiency_grade} computed for ${billData.monthly_units} monthly units (${dailyU.toFixed(2)} units/day). Solar adoption under PM Surya Ghar can offset up to 300 units/month.`;
+    }
+
+    // 7. Close modal
+    if (billUnitsModal) billUnitsModal.classList.add("hidden");
+  }
+
   if (applyUnitsToDashboardBtn) {
     applyUnitsToDashboardBtn.addEventListener("click", async () => {
-      if (!lastBillCalcResult) return;
-      const dailyU = lastBillCalcResult.daily_units;
+      const units = parseFloat(inputBillUnits ? inputBillUnits.value : 220) || 220;
+      const load = parseFloat(inputSanctionedLoad ? inputSanctionedLoad.value : 1.0) || 1.0;
+
+      // 1. Immediately apply to dashboard and close modal without waiting
+      applyBillUnitsToLiveDashboard(units, load);
+
+      // 2. In background, attempt model inference if backend is reachable
+      const dailyU = Math.round((units / 30.0) * 100) / 100;
       const payload = {
         lag_1: dailyU,
         lag_7: Math.round(dailyU * 0.98 * 100) / 100,
@@ -609,35 +765,15 @@ document.addEventListener("DOMContentLoaded", () => {
         });
         if (res.ok) {
           const fData = await res.json();
-          if (stripDetails) {
-            stripDetails.innerHTML = `Bill Units Mode: <strong>${lastBillCalcResult.monthly_units} Units/month</strong> (${dailyU.toFixed(2)} Units/day) · Est. Bill: <strong>₹${lastBillCalcResult.total_bill_inr.toFixed(2)}</strong> · Carbon: <strong>${lastBillCalcResult.monthly_carbon_kg.toFixed(1)} kg CO₂e</strong>`;
-          }
           if (valForecastPct) valForecastPct.textContent = `${fData.forecast_kwh.toFixed(2)} Units`;
-          if (valLag1Pct) valLag1Pct.textContent = `${dailyU.toFixed(2)} Units`;
-          if (valLag7Pct) valLag7Pct.textContent = `${(dailyU * 0.98).toFixed(2)} Units`;
-          if (valBaselinePct) valBaselinePct.textContent = `${dailyU.toFixed(2)} Units`;
           if (valTariffPct) valTariffPct.textContent = `₹${(fData.forecast_kwh * 6.50).toFixed(2)}`;
           if (valCarbonPct) valCarbonPct.textContent = `${(fData.forecast_kwh * 0.716).toFixed(2)} kg`;
-          if (tableEmittedVal) tableEmittedVal.textContent = `${(fData.forecast_kwh * 0.716).toFixed(2)} kg CO₂e`;
-          if (tableVsVal) tableVsVal.textContent = `₹${(fData.forecast_kwh * 6.50).toFixed(2)} / day`;
-          if (savingsBigNumber) savingsBigNumber.textContent = `${fData.forecast_kwh.toFixed(2)} Units (kWh)`;
-          if (savingsCaption) savingsCaption.textContent = `${(fData.forecast_kwh * 0.716).toFixed(2)} kg CO₂e daily footprint`;
-
-          if (gaugeGradeLetter) {
-            const gr = lastBillCalcResult.efficiency_grade || "B+";
-            gaugeGradeLetter.textContent = gr;
-            gaugeGradeLetter.style.color = (gr.startsWith("A") ? "#2e6635" : (gr.startsWith("B") ? "#477840" : "#8f5e26"));
-            drawRadialTicks((lastBillCalcResult.efficiency_score || 82) / 100);
-          }
-
           if (fData.recommendations && fData.recommendations.length > 0) {
             updateRecommendation(fData.recommendations[0], false);
           }
-
-          billUnitsModal.classList.add("hidden");
         }
       } catch (err) {
-        console.error("Apply units error:", err);
+        // Local dashboard update already complete
       }
     });
   }
