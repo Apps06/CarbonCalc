@@ -861,7 +861,90 @@
       <span class="code-span">python3 run.py</span> automatically verifies serialized models, trains candidate architectures if missing, launches the FastAPI server at <span class="code-span">http://localhost:8000</span>, and opens the interactive dashboard.
     </div>
 
-    <div class="footer-note">CarbonCalc MLOps Architecture Report • Page 4 of 4 • Confidential Academic Submission</div>
+    <div class="footer-note">CarbonCalc MLOps Architecture Report • Page 4 of 5 • Confidential Academic Submission</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- PAGE 5: COMPLETE PYTHON SOURCE CODE FOR ALL 4 MODELS         -->
+  <!-- ============================================================ -->
+  <div class="page">
+    <div class="section-title">
+      <span class="section-num">09</span> Standalone Python Implementation of All 4 Models
+    </div>
+    <p>
+      All models in CarbonCalc are written natively in <strong>Python 3.12</strong> using <strong>scikit-learn</strong>, <strong>pandas</strong>, and <strong>joblib</strong> (<span class="code-span">src/train_models.py</span> and <span class="code-span">src/models_showcase.py</span>). Below is the exact, self-contained Python implementation:
+    </p>
+
+    <div style="background:#1e2621; color:#e0ede3; border-radius:8px; padding:12px 14px; font-family:'JetBrains Mono', monospace; font-size:7.5pt; line-height:1.4; overflow-x:auto; margin-bottom:12px;">
+<span style="color:#7ca982;"># ==============================================================================</span>
+<span style="color:#7ca982;"># CarbonCalc - Python Model Training, Chronological Split &amp; Evaluation</span>
+<span style="color:#7ca982;"># ==============================================================================</span>
+<span style="color:#d8a657;">import</span> pandas <span style="color:#d8a657;">as</span> pd
+<span style="color:#d8a657;">import</span> numpy <span style="color:#d8a657;">as</span> np
+<span style="color:#d8a657;">from</span> sklearn.dummy <span style="color:#d8a657;">import</span> DummyRegressor
+<span style="color:#d8a657;">from</span> sklearn.linear_model <span style="color:#d8a657;">import</span> Ridge
+<span style="color:#d8a657;">from</span> sklearn.ensemble <span style="color:#d8a657;">import</span> RandomForestRegressor, GradientBoostingRegressor
+<span style="color:#d8a657;">from</span> sklearn.metrics <span style="color:#d8a657;">import</span> mean_absolute_error, mean_squared_error, r2_score
+<span style="color:#d8a657;">import</span> joblib
+
+<span style="color:#7ca982;"># 1. Feature Definition &amp; Chronological Split (No Temporal Leakage)</span>
+df = pd.read_csv(<span style="color:#89b482;">"data/processed/br28_features.csv"</span>, parse_dates=[<span style="color:#89b482;">"date"</span>]).sort_values(<span style="color:#89b482;">"date"</span>)
+FEATURE_COLS = [<span style="color:#89b482;">"lag_1"</span>, <span style="color:#89b482;">"lag_7"</span>, <span style="color:#89b482;">"rolling_mean_7"</span>, <span style="color:#89b482;">"day_of_week"</span>, <span style="color:#89b482;">"month"</span>]
+X, y = df[FEATURE_COLS], df[<span style="color:#89b482;">"target_kwh"</span>]
+
+split = int(len(df) * <span style="color:#d3869b;">0.8</span>)  <span style="color:#7ca982;"># 620 train days (80%), 156 held-out test days (20%)</span>
+X_train, X_test = X.iloc[:split], X.iloc[split:]
+y_train, y_test = y.iloc[:split], y.iloc[split:]
+
+<span style="color:#7ca982;"># 2. Candidate Model Initialization</span>
+models = {
+    <span style="color:#89b482;">"Mean Baseline"</span>: DummyRegressor(strategy=<span style="color:#89b482;">"mean"</span>),
+    <span style="color:#89b482;">"Ridge Regression"</span>: Ridge(alpha=<span style="color:#d3869b;">1.0</span>, random_state=<span style="color:#d3869b;">42</span>),
+    <span style="color:#89b482;">"Random Forest"</span>: RandomForestRegressor(n_estimators=<span style="color:#d3869b;">200</span>, max_depth=<span style="color:#d3869b;">8</span>, min_samples_leaf=<span style="color:#d3869b;">3</span>, random_state=<span style="color:#d3869b;">42</span>),
+    <span style="color:#89b482;">"Gradient Boosting"</span>: GradientBoostingRegressor(n_estimators=<span style="color:#d3869b;">100</span>, learning_rate=<span style="color:#d3869b;">0.05</span>, max_depth=<span style="color:#d3869b;">2</span>, random_state=<span style="color:#d3869b;">42</span>),
+}
+
+<span style="color:#7ca982;"># 3. Model Training &amp; Held-Out Test Evaluation</span>
+results = []
+<span style="color:#d8a657;">for</span> name, model <span style="color:#d8a657;">in</span> models.items():
+    model.fit(X_train, y_train)
+    preds = model.predict(X_test)
+    results.append({
+        <span style="color:#89b482;">"model"</span>: name,
+        <span style="color:#89b482;">"mae_kwh"</span>: mean_absolute_error(y_test, preds),
+        <span style="color:#89b482;">"rmse_kwh"</span>: np.sqrt(mean_squared_error(y_test, preds)),
+        <span style="color:#89b482;">"r2_score"</span>: r2_score(y_test, preds),
+    })
+
+<span style="color:#7ca982;"># 4. Serialize Champion Model (Ridge Regression: MAE = 0.707 kWh)</span>
+joblib.dump(models[<span style="color:#89b482;">"Ridge Regression"</span>], <span style="color:#89b482;">"models/champion_model.joblib"</span>)
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Why Python is the Optimal Choice</div>
+        <ul style="font-size:8.5pt; margin-left:16px; color:#2c3a2f; line-height:1.45;">
+          <li><strong>Ecosystem Integration</strong>: Seamless interoperability between pandas (dataframes), scikit-learn (algorithms), and joblib (serialization).</li>
+          <li><strong>MLOps Compatibility</strong>: MLflow tracking and DVC pipelines execute native Python entrypoints with parameter logging.</li>
+          <li><strong>Production Serving</strong>: FastAPI is a native asynchronous Python web framework providing sub-millisecond model inference.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Running the Standalone Python Showcase</div>
+        <p style="font-size:8.5pt; color:#2c3a2f; line-height:1.45;">
+          Execute directly from your terminal:
+        </p>
+        <div style="background:#f4f7f4; padding:6px 8px; border-radius:6px; font-family:'JetBrains Mono', monospace; font-size:8pt; color:#1a4d25; margin:6px 0;">
+          python3 src/models_showcase.py
+        </div>
+        <p style="font-size:8pt; color:#617065;">
+          Prints the full benchmark comparison, logs test set MAE/RMSE/R² metrics, and performs a sample live forecast with carbon and tariff translation.
+        </p>
+      </div>
+    </div>
+
+    <div class="footer-note">CarbonCalc MLOps Architecture Report • Page 5 of 5 • Confidential Academic Submission</div>
   </div>
 
 </body>
