@@ -9,24 +9,24 @@
 [![Tests Passed](https://img.shields.io/badge/Tests-29%20Passed-brightgreen)](tests/)
 [![License MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-An enterprise-grade, end-to-end MLOps platform for forecasting daily electricity consumption of Indian households using real smart-meter telemetry, and converting predictions into official Central Electricity Authority (CEA) carbon emissions ($kg\text{ CO}_2\text{e}$), telescopic domestic billing tiers, and solar subsidy matchmaking.
+An enterprise-grade, end-to-end MLOps platform for forecasting daily electricity consumption of Indian households using real smart-meter telemetry, and converting predictions into official Central Electricity Authority (CEA) carbon emissions (kg CO2e), telescopic domestic billing tiers, and solar subsidy matchmaking.
 
 ---
 
-## 👥 Team 6 (RV College of Engineering)
+## Team 6 (RV College of Engineering)
 
 | USN | Member Name | Dedicated Track & Responsibilities |
 | :--- | :--- | :--- |
 | **1RV24CI023** | **Arya Wadhwa (Lead)** | **Core Architecture & Serving:** End-to-end pipeline, FastAPI microservice, Docker, 29-test CI/CD suite, KS drift engine. |
 | **1RV24CI021** | **Aprameya Muralidhara Yelanduru** | **Remote Cloud Storage & CI:** DagsHub S3 remote storage integration, cloud MLflow tracking sync, CML PR reporting. |
-| **1RV24CI022** | **Arnav** | **Observability & Telemetry:** Evidently AI interactive visual drift dashboard (`reports/drift_dashboard.html`), Prometheus `/metrics`. |
-| **1RV24CI024** | **Aryan Hegde** | **Governance & Model Benchmarking:** Google Model Card standard, Failure Mode Risk Matrix, candidate model tuning benchmark. |
+| **1RV24CI024** | **Aryan Hegde** | **Governance, Tuning & Visual Drift:** Google Model Card, Risk Assessment Matrix, candidate model tuning benchmark, Evidently AI dashboard. |
+| **1RV24CI022** | **Arnav** | **Documentation & Quality Assurance:** Technical presentation slide deck, viva coordination, citation audit, browser user acceptance testing. |
 
 *Detailed task sheets, verification commands, and individual viva defense scripts are in [docs/TEAM_WORK_ALLOCATION.md](docs/TEAM_WORK_ALLOCATION.md).*
 
 ---
 
-## 🏗️ End-to-End MLOps System Architecture
+## End-to-End MLOps System Architecture
 
 ```mermaid
 flowchart TD
@@ -55,24 +55,24 @@ flowchart TD
 
 ---
 
-## 🛠️ Curated Open-Source MLOps Technology Stack
+## Curated Open-Source MLOps Technology Stack
 
-We deliberately selected **100% free, production-tested, lightweight open-source tools** rather than heavy, costly proprietary platforms:
+We deliberately selected 100% free, production-tested, lightweight open-source tools rather than heavy, costly proprietary platforms:
 
 | MLOps Lifecycle Phase | Selected Tool | Why It Was Chosen Over Alternatives |
 | :--- | :--- | :--- |
-| **Data Versioning** | **DVC + DagsHub** | Free 10GB S3-compatible remote storage; tracks data stages (`dvc.yaml`) without paying AWS S3 egress or Git LFS bandwidth charges. |
-| **Experiment Tracking** | **MLflow** | 100% open-source Linux Foundation standard. Native Model Registry with versioning and `@champion` aliases without proprietary vendor lock-in. |
-| **Serving & API** | **FastAPI + Uvicorn** | Sub-millisecond response latency, automatic interactive OpenAPI (`/docs`), and asynchronous throughput outperforming legacy Flask/Django. |
+| **Data Versioning** | **DVC + DagsHub** | Free 10GB S3-compatible remote storage; tracks data stages (dvc.yaml) without paying AWS S3 egress or Git LFS bandwidth charges. |
+| **Experiment Tracking** | **MLflow** | 100% open-source Linux Foundation standard. Native Model Registry with versioning and @champion aliases without proprietary vendor lock-in. |
+| **Serving & API** | **FastAPI + Uvicorn** | Sub-millisecond response latency, automatic interactive OpenAPI (/docs), and asynchronous throughput outperforming legacy Flask/Django. |
 | **Containerization** | **Docker + Compose** | Multi-stage, non-root isolated containerization ensuring 100% identical execution across MacOS (ARM64) and Linux/Windows (x86_64). |
 | **Statistical Drift** | **SciPy (KS-Test)** | Sub-2ms execution time per request directly inside the API gateway for real-time drift rejection. |
 | **Visual Monitoring** | **Evidently AI** | Rich, interactive HTML dashboard generation for stakeholder audits and distribution shift visualization. |
-| **Production Telemetry**| **Prometheus** | Standardized `/metrics` scraping for HTTP throughput and p95/p99 latency histograms. |
+| **Production Telemetry**| **Prometheus** | Standardized /metrics scraping for HTTP throughput and p95/p99 latency histograms. |
 | **Automation & CI/CD** | **GitHub Actions + CML**| Free cloud runners with automated test execution on every push, plus automated markdown metrics posted to PR comments. |
 
 ---
 
-## 📊 Dataset & Model Benchmarking
+## Dataset and Model Benchmarking
 
 We utilize the CEEW (Council on Energy, Environment and Water) smart-meter dataset from Uttar Pradesh, India, hosted on Harvard Dataverse:  
 **DOI:** [10.7910/DVN/GOCHJH](https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/GOCHJH)
@@ -82,9 +82,9 @@ After auditing all 84 meters for missing timestamps and corrupted readings, **BR
 
 ### Chronological Model Tournament (80/20 No-Lookahead Split):
 
-| Model | Test MAE (kWh) | Test RMSE (kWh) | Test $R^2$ | Inference Latency | Decision |
+| Model | Test MAE (kWh) | Test RMSE (kWh) | Test R² | Inference Latency | Decision |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Ridge Regression (Champion)** | **0.707** | **1.371** | **0.304** | **< 1 ms** | **Promoted to `@champion`** |
+| **Ridge Regression (Champion)** | **0.707** | **1.371** | **0.304** | **< 1 ms** | **Promoted to @champion** |
 | Random Forest Regressor | 0.815 | 1.399 | 0.275 | 18 ms | Overfits training window |
 | Gradient Boosting Regressor | 0.820 | 1.417 | 0.256 | 4 ms | Sub-optimal generalization |
 | Mean Baseline | 3.153 | 3.415 | -3.323 | < 1 ms | Fails quality gate |
@@ -93,7 +93,7 @@ After auditing all 84 meters for missing timestamps and corrupted readings, **BR
 
 ---
 
-## 🚀 Quickstart for Evaluators
+## Quickstart for Evaluators
 
 ### 1. Run the Full Application (Local)
 ```bash
@@ -137,7 +137,7 @@ make demo
 
 ---
 
-## 📑 Deep-Dive Documentation Index
+## Technical Documentation Index
 
 - [**docs/FORMULAS_AND_REFERENCES.md**](docs/FORMULAS_AND_REFERENCES.md): Complete mathematical derivations (Ridge, KS test, MAE/RMSE, CEA emission factors, UPPCL tariff slabs, and academic citations).
 - [**docs/EVALUATION_PRESENTATION_GUIDE.md**](docs/EVALUATION_PRESENTATION_GUIDE.md): Master script for faculty evaluations, live demo walkthroughs, and viva question-and-answer preparation.
@@ -146,6 +146,6 @@ make demo
 
 ---
 
-## 📜 License
+## License
 
 MIT License. Dataset distributed under Harvard Dataverse open-data terms (CEEW).
