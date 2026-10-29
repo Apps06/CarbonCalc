@@ -1,7 +1,14 @@
 #!/usr/bin/env python3
-import sys
+import os
 import subprocess
+import sys
 from pathlib import Path
+
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
 
 BASE_DIR = Path(__file__).resolve().parent
 MODEL_PATH = BASE_DIR / "models" / "champion_model.joblib"
@@ -15,12 +22,16 @@ def ensure_model_exists():
 
 def main():
     ensure_model_exists()
-    print("Starting CarbonCalc at http://localhost:8000")
-    print("API docs at http://localhost:8000/docs")
+    host = os.getenv("HOST", "0.0.0.0")
+    port = int(os.getenv("PORT", "8000"))
+
+    print(f"Starting CarbonCalc at http://{host}:{port}")
+    print(f"API docs at http://{host}:{port}/docs")
     print("Press Ctrl+C to stop.")
 
     import uvicorn
-    uvicorn.run("backend.main:app", host="0.0.0.0", port=8000, reload=False)
+    uvicorn.run("backend.main:app", host=host, port=port, reload=False)
+
 
 
 if __name__ == "__main__":

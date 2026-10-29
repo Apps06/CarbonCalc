@@ -1,5 +1,22 @@
+"""
+CarbonCalc - Multi-Model Training, Benchmarking & Model Registry Pipeline
+========================================================================
+Dataset Source: CEEW Indian Smart-Meter Telemetry (Harvard Dataverse DOI: 10.7910/DVN/GOCHJH)
+https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/GOCHJH
+
+Experiment Tracking & Registry: MLflow Model Registry
+https://mlflow.org/docs/latest/model-registry.html
+"""
+
 import json
+import os
 from pathlib import Path
+
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
 
 import joblib
 import mlflow
@@ -80,11 +97,15 @@ def main():
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
     MODEL_DIR.mkdir(parents=True, exist_ok=True)
 
-    mlflow.set_tracking_uri("sqlite:///mlflow.db")
-    mlflow.set_experiment("CarbonCalc-BR28-Forecasting")
+    tracking_uri = os.getenv("MLFLOW_TRACKING_URI", "sqlite:///mlflow.db")
+    experiment_name = os.getenv("MLFLOW_EXPERIMENT_NAME", "CarbonCalc-BR28-Forecasting")
+
+    mlflow.set_tracking_uri(tracking_uri)
+    mlflow.set_experiment(experiment_name)
 
     results = []
     trained_models = {}
+    model_run_ids = {}
 
     print(f"Training rows: {len(X_train)}")
     print(f"Testing rows:  {len(X_test)}")
@@ -94,7 +115,10 @@ def main():
     )
 
     for name, (model, params) in models.items():
-        with mlflow.start_run(run_name=name):
+        with mlflow.start_run(run_name=name) as active_run:
+            run_id = active_run.info.run_id
+            model_run_ids[name] = run_id
+
             mlflow.log_params(params)
             mlflow.log_param("feature_columns", ",".join(FEATURE_COLUMNS))
             mlflow.log_param("target", TARGET_COLUMN)
@@ -133,6 +157,7 @@ def main():
                 "mae_kwh": mae,
                 "rmse_kwh": rmse,
                 "r2_score": r2,
+                "run_id": run_id,
             })
             trained_models[name] = model
 
@@ -140,13 +165,14 @@ def main():
             print(f"  MAE:  {mae:.3f} kWh")
             print(f"  RMSE: {rmse:.3f} kWh")
             print(f"  R²:   {r2:.3f}")
-            print(f"  MLflow run ID: {mlflow.active_run().info.run_id}")
+            print(f"  MLflow run ID: {run_id}")
 
     results_df = pd.DataFrame(results).sort_values("mae_kwh")
     results_df.to_csv(RESULTS_FILE, index=False)
 
     champion_name = results_df.iloc[0]["model"]
     champion_model = trained_models[champion_name]
+    champion_run_id = model_run_ids[champion_name]
     champion_path = MODEL_DIR / "champion_model.joblib"
     joblib.dump(champion_model, champion_path)
 
@@ -155,13 +181,77 @@ def main():
         clean_file_name = m_name.lower().replace(" ", "_") + ".joblib"
         joblib.dump(m_obj, MODEL_DIR / clean_file_name)
 
+    # Automated Model-Risk & Quality Gate Evaluation
+    baseline_row = results_df[results_df["model"] == "Mean baseline"]
+    baseline_mae = float(baseline_row["mae_kwh"].iloc[0]) if not baseline_row.empty else 3.153
+    champ_mae = float(results_df.iloc[0]["mae_kwh"])
+    champ_rmse = float(results_df.iloc[0]["rmse_kwh"])
+    champ_r2 = float(results_df.iloc[0]["r2_score"])
+
+    quality_gate = {
+        "status": "PASSED" if (champ_mae < 1.0 and champ_r2 > 0.25 and champ_rmse < 1.5) else "FAILED",
+        "evaluated_at": pd.Timestamp.now().isoformat(),
+        "checks": {
+            "mae_threshold_1_0_kwh": {
+                "threshold": 1.0,
+                "actual": champ_mae,
+                "passed": bool(champ_mae < 1.0),
+            },
+            "rmse_threshold_1_5_kwh": {
+                "threshold": 1.5,
+                "actual": champ_rmse,
+                "passed": bool(champ_rmse < 1.5),
+            },
+            "r2_threshold_0_25": {
+                "threshold": 0.25,
+                "actual": champ_r2,
+                "passed": bool(champ_r2 > 0.25),
+            },
+            "beats_baseline_50pct": {
+                "baseline_mae": baseline_mae,
+                "actual_mae": champ_mae,
+                "reduction_pct": round((1 - (champ_mae / baseline_mae)) * 100, 2),
+                "passed": bool(champ_mae < (baseline_mae * 0.5)),
+            },
+        },
+    }
+
+    # Register Champion in MLflow Model Registry
+    registry_info = {
+        "registered": False,
+        "model_name": "CarbonCalc-Electricity-Forecast",
+        "version": None,
+        "alias": "champion",
+    }
+
+    try:
+        from mlflow.tracking import MlflowClient
+        client = MlflowClient()
+        reg_model = mlflow.register_model(
+            model_uri=f"runs:/{champion_run_id}/model",
+            name="CarbonCalc-Electricity-Forecast",
+        )
+        version_num = str(reg_model.version)
+        client.set_model_version_tag("CarbonCalc-Electricity-Forecast", version_num, "stage", "Champion")
+        client.set_model_version_tag("CarbonCalc-Electricity-Forecast", version_num, "quality_gate", quality_gate["status"])
+        client.set_model_version_tag("CarbonCalc-Electricity-Forecast", version_num, "champion_model", champion_name)
+        client.set_registered_model_alias("CarbonCalc-Electricity-Forecast", "champion", version_num)
+
+        registry_info["registered"] = True
+        registry_info["version"] = version_num
+        print(f"\n[Model Registry] Registered '{champion_name}' as 'CarbonCalc-Electricity-Forecast' v{version_num} (alias: @champion)")
+    except Exception as reg_err:
+        print(f"\n[Model Registry Note] Model registration: {reg_err}")
+
     metadata = {
         "champion_model": champion_name,
         "metrics": {
-            "mae_kwh": float(results_df.iloc[0]["mae_kwh"]),
-            "rmse_kwh": float(results_df.iloc[0]["rmse_kwh"]),
-            "r2_score": float(results_df.iloc[0]["r2_score"]),
+            "mae_kwh": champ_mae,
+            "rmse_kwh": champ_rmse,
+            "r2_score": champ_r2,
         },
+        "quality_gate": quality_gate,
+        "model_registry": registry_info,
         "feature_columns": FEATURE_COLUMNS,
         "target_column": TARGET_COLUMN,
         "train_rows": len(X_train),
@@ -169,6 +259,7 @@ def main():
         "test_start": str(df["date"].iloc[split_index].date()),
         "test_end": str(df["date"].iloc[-1].date()),
         "champion_file": str(champion_path.name),
+        "champion_run_id": champion_run_id,
     }
 
     metadata_path = MODEL_DIR / "model_metadata.json"
@@ -180,6 +271,7 @@ def main():
     print(f"\nResults saved to: {RESULTS_FILE}")
     print(f"Champion model saved to: {champion_path}")
     print(f"Model metadata saved to: {metadata_path}")
+    print(f"Quality gate status: {quality_gate['status']}")
     print("MLflow experiment: CarbonCalc-BR28-Forecasting")
 
 

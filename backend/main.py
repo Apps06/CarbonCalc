@@ -1,6 +1,13 @@
 import json
+import os
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
 
 import joblib
 import numpy as np
@@ -10,10 +17,15 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-# Constants for Carbon & Energy conversions (India CEA grid baseline)
-CEA_GRID_EMISSION_FACTOR = 0.716  # kg CO2e per kWh
-TREE_DAILY_ABSORPTION_KG = 0.0596  # kg CO2 absorbed per mature tree per day
-AVERAGE_DOMESTIC_TARIFF_INR = 6.50  # Average domestic power tariff in UP (INR/kWh)
+# Constants for Carbon & Energy conversions (configurable via environment variables)
+# Ref: Central Electricity Authority (CEA) CO2 Baseline Database v19 (https://cea.nic.in/cdm-co2-baseline-database/?lang=en)
+CEA_GRID_EMISSION_FACTOR = float(os.getenv("CEA_GRID_EMISSION_FACTOR", "0.716"))
+
+# Ref: US EPA Greenhouse Gas Equivalencies Calculator (https://www.epa.gov/energy/greenhouse-gases-equivalencies-calculator-calculations-and-references)
+TREE_DAILY_ABSORPTION_KG = float(os.getenv("TREE_DAILY_ABSORPTION_KG", "0.0596"))
+
+# Ref: Uttar Pradesh Electricity Regulatory Commission (UPERC) Tariff Schedule LMV-1 (https://www.uperc.org/)
+AVERAGE_DOMESTIC_TARIFF_INR = float(os.getenv("AVERAGE_DOMESTIC_TARIFF_INR", "6.50"))
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 MODEL_PATH = BASE_DIR / "models" / "champion_model.joblib"
@@ -28,9 +40,12 @@ app = FastAPI(
     version="1.0.0",
 )
 
+cors_origins_env = os.getenv("CORS_ORIGINS", "*")
+allowed_origins = [o.strip() for o in cors_origins_env.split(",")] if cors_origins_env != "*" else ["*"]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -424,6 +439,21 @@ def health_check():
     }
 
 
+@app.get("/ready")
+def readiness_check():
+    if champion_model is None:
+        load_artifacts()
+    if champion_model is None:
+        raise HTTPException(status_code=503, detail="Champion model artifact not loaded")
+    return {
+        "status": "ready",
+        "service": "CarbonCalc Forecasting API",
+        "champion_model": model_metadata.get("champion_model", "Unknown"),
+        "quality_gate": model_metadata.get("quality_gate", {}).get("status", "UNKNOWN"),
+        "registry_version": model_metadata.get("model_registry", {}).get("version", "N/A"),
+    }
+
+
 @app.get("/api/model/metadata")
 def get_model_metadata():
     if not model_metadata:
@@ -431,6 +461,40 @@ def get_model_metadata():
     if not model_metadata:
         raise HTTPException(status_code=404, detail="Model metadata not found. Run training script first.")
     return model_metadata
+
+
+@app.get("/api/model/quality-gates")
+def get_model_quality_gates():
+    if not model_metadata:
+        load_artifacts()
+    qg = model_metadata.get("quality_gate")
+    if not qg:
+        raise HTTPException(status_code=404, detail="Quality gate records not found.")
+    return qg
+
+
+@app.get("/api/model/registry")
+def get_model_registry_info():
+    if not model_metadata:
+        load_artifacts()
+    reg = model_metadata.get("model_registry")
+    if not reg:
+        raise HTTPException(status_code=404, detail="Model registry information not found.")
+    return reg
+
+
+@app.get("/api/model/drift")
+def get_model_drift_analysis():
+    """Retrieve two-sample Kolmogorov-Smirnov statistical data drift report."""
+    drift_file = BASE_DIR / "reports" / "drift" / "drift_analysis.json"
+    if not drift_file.exists():
+        try:
+            from src.monitor_drift import compute_telemetry_drift
+            return compute_telemetry_drift()
+        except Exception as e:
+            raise HTTPException(status_code=500, detail=f"Failed to generate drift report: {e}")
+    with open(drift_file, "r") as f:
+        return json.load(f)
 
 
 @app.get("/api/model/comparison")

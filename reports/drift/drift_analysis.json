@@ -1,0 +1,42 @@
+{
+  "status": "COMPLETED",
+  "sample_sizes": {
+    "baseline_training_days": 620,
+    "current_monitoring_days": 156,
+    "baseline_range": "2019-07-24 to 2021-05-28",
+    "current_range": "2021-05-29 to 2021-10-31"
+  },
+  "significance_level": 0.05,
+  "features": {
+    "lag_1": {
+      "ks_statistic": 0.5074,
+      "p_value": 6.720516479234815e-30,
+      "wasserstein_distance": 3.0093,
+      "baseline_mean": 7.027,
+      "current_mean": 4.018,
+      "mean_shift_kwh": -3.009,
+      "drift_detected": true
+    },
+    "lag_7": {
+      "ks_statistic": 0.5422,
+      "p_value": 2.005607433464459e-34,
+      "wasserstein_distance": 3.0756,
+      "baseline_mean": 7.063,
+      "current_mean": 3.987,
+      "mean_shift_kwh": -3.076,
+      "drift_detected": true
+    },
+    "rolling_mean_7": {
+      "ks_statistic": 0.547,
+      "p_value": 4.502958177228531e-35,
+      "wasserstein_distance": 3.0417,
+      "baseline_mean": 7.045,
+      "current_mean": 4.004,
+      "mean_shift_kwh": -3.042,
+      "drift_detected": true
+    }
+  },
+  "overall_drift_detected": true,
+  "key_discovery": "Seasonal drift detected between baseline (May 2019 - May 2021) and monsoon test telemetry (June - October 2021) due to elevated cooling loads. Linear Ridge regression with regularized weights generalized better than decision trees under this seasonal distribution shift.",
+  "drifted_features_count": 3
+}

@@ -196,3 +196,44 @@ def test_calculate_bill_from_units_endpoint():
     assert "matched_scheme" in data
     assert "PM Surya Ghar" in data["matched_scheme"]["name"]
 
+
+def test_readiness_probe_endpoint():
+    response = client.get("/ready")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["status"] == "ready"
+    assert data["champion_model"] == "Ridge Regression"
+    assert data["quality_gate"] == "PASSED"
+
+
+def test_quality_gates_endpoint():
+    response = client.get("/api/model/quality-gates")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["status"] == "PASSED"
+    assert "checks" in data
+    assert "mae_threshold_1_0_kwh" in data["checks"]
+    assert data["checks"]["mae_threshold_1_0_kwh"]["passed"] is True
+
+
+def test_model_registry_endpoint():
+    response = client.get("/api/model/registry")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["registered"] is True
+    assert data["model_name"] == "CarbonCalc-Electricity-Forecast"
+    assert data["alias"] == "champion"
+
+
+def test_model_drift_endpoint():
+    response = client.get("/api/model/drift")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["status"] == "COMPLETED"
+    assert "features" in data
+    assert "rolling_mean_7" in data["features"]
+    assert "ks_statistic" in data["features"]["rolling_mean_7"]
+    assert "p_value" in data["features"]["rolling_mean_7"]
+
+
+

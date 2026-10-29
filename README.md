@@ -42,12 +42,13 @@ Experiments are logged to MLflow (`sqlite:///mlflow.db`, experiment: `CarbonCalc
 
 ## Carbon Translation and Awareness
 
-Predicted kWh is converted to kg CO₂e using the official CEA India grid emission factor: **0.716 kg CO₂/kWh**.
+Predicted kWh is converted to kg CO₂e using the official Central Electricity Authority (CEA) grid emission factor: [**0.716 kg CO₂/kWh**](https://cea.nic.in/cdm-co2-baseline-database/?lang=en).
 
 The platform also provides:
-* Tree offset equivalents (a mature tree absorbs approximately 21.77 kg CO₂/year)
-* Estimated domestic electricity billing at UP rates (Rs 6.50/kWh)
-* Context aware recommendation engine delivering actionable advice (AC thermostat optimization, geyser timer controls, phantom load elimination) with quantified energy, cost, and carbon reduction figures.
+* Tree offset equivalents: ~21.77 kg CO₂/year or 0.0596 kg/day per tree ([US EPA Greenhouse Gas Equivalencies Reference](https://www.epa.gov/energy/greenhouse-gases-equivalencies-calculator-calculations-and-references))
+* Estimated domestic electricity billing calculated via telescopic slab rates under [UPERC Rate Schedule LMV-1](https://www.uperc.org/) (average domestic baseline ₹6.50/kWh)
+* Tailored government subsidy matchmaking for [PM Surya Ghar: Muft Bijli Yojana](https://pmsuryaghar.gov.in/) and [UJALA Scheme](http://ujala.gov.in/)
+* Comprehensive academic citations, mathematical derivations, and software stack rationales are documented in [docs/FORMULAS_AND_REFERENCES.md](docs/FORMULAS_AND_REFERENCES.md).
 
 ## Project Layout
 
@@ -58,7 +59,8 @@ data/
     raw/                # Source files (DVC-tracked)
     processed/          # Cleaned daily totals and feature matrix
 docs/
-    dataset_card.md     # Dataset notes and preprocessing decisions
+    dataset_card.md             # Dataset notes and preprocessing decisions
+    FORMULAS_AND_REFERENCES.md  # Academic citations, formulas, and software justifications
 frontend/
     index.html
     styles.css
@@ -73,6 +75,7 @@ src/
     audit_dataset.py
     check_meter_coverage.py
     eda.py
+    models_showcase.py
     prepare_features.py
     preprocess.py
     train_models.py
@@ -80,12 +83,16 @@ src/
 tests/
     test_api.py
     test_model.py
+    test_model_risk_and_quality.py
+Dockerfile
+docker-compose.yml
 run.py
 requirements.txt
 ```
 
 ## Running It
 
+### Local Environment
 ```bash
 git clone https://github.com/aryawadhwa/MLops-tutorial.git
 cd MLops-tutorial
@@ -96,23 +103,37 @@ pip install -r requirements.txt
 Start the app:
 ```bash
 python3 run.py
+# or: make run
 ```
 Opens at `http://localhost:8000`. If no trained model exists yet, it runs training first.
 
-Run tests:
+### Docker Containerization
 ```bash
-python3 -m pytest tests/ -v
+# Build and run with Docker
+make docker-build
+make docker-run
+# or with docker-compose (App + MLflow UI):
+docker compose up -d
 ```
 
-View MLflow experiments:
+### Model Quality Gates & Testing
+```bash
+# Run all 28 unit, integration, and model-risk tests:
+make test
+
+# Verify Model Quality Gates:
+make quality-check
+```
+
+### MLflow Model Registry & Tracking
 ```bash
 mlflow ui --backend-store-uri sqlite:///mlflow.db
 ```
-Then go to `http://localhost:5000`.
+Then go to `http://localhost:5000` to inspect experiment runs, metrics, and registered models (`CarbonCalc-Electricity-Forecast` with alias `@champion`).
 
-Re-train from scratch:
+### Re-train from scratch:
 ```bash
-python3 src/train_models.py
+make train
 ```
 
 ## License

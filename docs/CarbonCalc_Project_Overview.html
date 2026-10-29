@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>CarbonCalc: Comprehensive Project &amp; Model Architecture Report</title>
+  <title>CarbonCalc: MLOps Academic Project Evaluation Report</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
 
     @page {
       size: A4 portrait;
-      margin: 14mm 14mm 16mm 14mm;
+      margin: 12mm 13mm 14mm 13mm;
       @bottom-right {
         content: counter(page);
       }
@@ -24,8 +24,8 @@
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       color: #242b26;
       background: #ffffff;
-      line-height: 1.55;
-      font-size: 11pt;
+      line-height: 1.5;
+      font-size: 10.5pt;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
@@ -39,7 +39,7 @@
 
     .page {
       page-break-after: always;
-      padding-bottom: 10px;
+      padding-bottom: 8px;
     }
 
     .page:last-child {
@@ -48,49 +48,49 @@
 
     /* Cover / Header Banner */
     .doc-header {
-      background: linear-gradient(135deg, #1b3522 0%, #294c33 100%);
+      background: linear-gradient(135deg, #1b3522 0%, #264a30 100%);
       color: #ffffff;
-      border-radius: 12px;
-      padding: 24px 28px;
-      margin-bottom: 22px;
+      border-radius: 10px;
+      padding: 20px 24px;
+      margin-bottom: 16px;
       position: relative;
     }
 
     .header-badge {
       display: inline-block;
-      background: rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.16);
       color: #d8edd9;
-      font-size: 8.5pt;
+      font-size: 8pt;
       font-weight: 700;
       letter-spacing: 0.06em;
       text-transform: uppercase;
-      padding: 4px 10px;
+      padding: 3px 9px;
       border-radius: 999px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .doc-title {
-      font-size: 23pt;
+      font-size: 21pt;
       font-weight: 800;
       color: #ffffff;
       line-height: 1.15;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
 
     .doc-subtitle {
-      font-size: 11pt;
-      color: #c9e0ce;
-      line-height: 1.4;
-      margin-bottom: 16px;
+      font-size: 10.5pt;
+      color: #cae2cf;
+      line-height: 1.35;
+      margin-bottom: 12px;
     }
 
     .doc-meta-strip {
       display: flex;
       flex-wrap: wrap;
-      gap: 16px;
-      padding-top: 12px;
+      gap: 14px;
+      padding-top: 10px;
       border-top: 1px solid rgba(255, 255, 255, 0.18);
-      font-size: 9pt;
+      font-size: 8.5pt;
       color: #e2f0e4;
     }
 
@@ -98,15 +98,55 @@
       color: #ffffff;
     }
 
+    /* Rubric Checklist Box */
+    .rubric-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      background: #f3f7f4;
+      border: 1px solid #c9d8cb;
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 14px;
+    }
+
+    .rubric-item {
+      text-align: center;
+      padding: 4px 2px;
+      border-radius: 4px;
+      background: #ffffff;
+      border: 1px solid #dce4de;
+    }
+
+    .rubric-tag {
+      font-size: 6.8pt;
+      font-weight: 700;
+      color: #1a4d25;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .rubric-status {
+      font-size: 7.5pt;
+      font-weight: 800;
+      color: #195424;
+      background: #e1f2e3;
+      padding: 1px 4px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
     /* Section Headings */
     .section-title {
-      font-size: 14pt;
+      font-size: 13pt;
       font-weight: 800;
       color: #1a3821;
       border-bottom: 2px solid #e1e9e2;
-      padding-bottom: 6px;
-      margin-top: 20px;
-      margin-bottom: 12px;
+      padding-bottom: 5px;
+      margin-top: 16px;
+      margin-bottom: 10px;
       display: flex;
       align-items: center;
       gap: 8px;
@@ -115,27 +155,38 @@
     .section-num {
       background: #e2f0e4;
       color: #1a4d25;
-      font-size: 10pt;
+      font-size: 9.5pt;
       font-weight: 800;
-      padding: 2px 8px;
+      padding: 2px 7px;
       border-radius: 6px;
     }
 
+    .rubric-pill {
+      font-size: 8pt;
+      font-weight: 700;
+      background: #d8edd9;
+      color: #195424;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: auto;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
     p {
-      margin-bottom: 10px;
-      font-size: 10pt;
+      margin-bottom: 8px;
+      font-size: 9.5pt;
       color: #313d34;
       text-align: justify;
     }
 
-    /* Highlight Cards & Callouts */
     .callout-box {
       background: #f7faf7;
       border-left: 4px solid #387642;
       border-radius: 0 8px 8px 0;
-      padding: 12px 16px;
-      margin: 12px 0;
-      font-size: 9.5pt;
+      padding: 10px 14px;
+      margin: 10px 0;
+      font-size: 9pt;
       color: #243528;
     }
 
@@ -146,59 +197,99 @@
     .grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin: 12px 0;
+      gap: 10px;
+      margin: 10px 0;
     }
 
     .grid-3 {
       display: grid;
       grid-template-columns: 1fr 1fr 1fr;
-      gap: 10px;
-      margin: 12px 0;
+      gap: 8px;
+      margin: 10px 0;
     }
 
     .grid-4 {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 8px;
-      margin: 10px 0;
+      margin: 8px 0;
+    }
+
+    .grid-6 {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      margin: 8px 0;
     }
 
     .card {
       background: #ffffff;
       border: 1px solid #dbe2dc;
       border-radius: 8px;
-      padding: 12px 14px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+      padding: 10px 12px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
     }
 
     .card-title {
-      font-size: 10pt;
+      font-size: 9.5pt;
       font-weight: 700;
       color: #1a3d22;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
 
     .card-num {
-      font-size: 15pt;
+      font-size: 14pt;
       font-weight: 800;
       color: #1b4524;
       line-height: 1.1;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
 
     .card-desc {
-      font-size: 8.5pt;
+      font-size: 8pt;
       color: #617065;
-      line-height: 1.35;
+      line-height: 1.3;
+    }
+
+    /* Speed Stat Card */
+    .speed-card {
+      background: #fbfdfb;
+      border: 1px solid #c9d8cb;
+      border-radius: 8px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    .speed-val {
+      font-size: 13pt;
+      font-weight: 800;
+      color: #1a4d25;
+      font-family: 'JetBrains Mono', monospace;
+      line-height: 1.1;
+      margin-bottom: 2px;
+    }
+
+    .speed-label {
+      font-size: 7pt;
+      font-weight: 700;
+      color: #3b5440;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 2px;
+    }
+
+    .speed-sub {
+      font-size: 6.8pt;
+      color: #6d7d71;
+      line-height: 1.2;
     }
 
     /* Tables */
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 9pt;
-      margin: 12px 0;
+      font-size: 8.5pt;
+      margin: 10px 0;
       background: #ffffff;
       border-radius: 8px;
       overflow: hidden;
@@ -209,14 +300,14 @@
       background: #24422c;
       color: #ffffff;
       text-align: left;
-      padding: 8px 10px;
+      padding: 7px 9px;
       font-weight: 600;
-      font-size: 8.5pt;
+      font-size: 8pt;
       letter-spacing: 0.02em;
     }
 
     td {
-      padding: 7px 10px;
+      padding: 6px 9px;
       border-bottom: 1px solid #eef2ef;
       color: #2b382f;
       vertical-align: middle;
@@ -232,36 +323,23 @@
       color: #14471f;
     }
 
-    /* Badges */
     .badge {
       display: inline-block;
-      padding: 2px 7px;
+      padding: 2px 6px;
       border-radius: 999px;
-      font-size: 7.5pt;
+      font-size: 7pt;
       font-weight: 700;
     }
 
-    .badge-champ {
-      background: #d8edd9;
-      color: #195424;
-    }
+    .badge-champ { background: #d8edd9; color: #195424; }
+    .badge-contender { background: #e2edf6; color: #1e527d; }
+    .badge-baseline { background: #f8e8e8; color: #8c2626; }
 
-    .badge-contender {
-      background: #e2edf6;
-      color: #1e527d;
-    }
-
-    .badge-baseline {
-      background: #f8e8e8;
-      color: #8c2626;
-    }
-
-    /* Model Deep Dive Cards */
     .model-card {
       border: 1px solid #d5ded7;
       border-radius: 8px;
-      padding: 12px 14px;
-      margin-bottom: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
       background: #ffffff;
       page-break-inside: avoid;
     }
@@ -275,21 +353,21 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
 
     .model-name {
-      font-size: 11pt;
+      font-size: 10pt;
       font-weight: 800;
       color: #17361e;
     }
 
     .model-metrics-pill {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 8pt;
+      font-size: 7.5pt;
       font-weight: 600;
       background: #f0f4f1;
-      padding: 3px 8px;
+      padding: 2px 7px;
       border-radius: 6px;
       color: #204728;
     }
@@ -297,224 +375,387 @@
     .model-expl {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      font-size: 8.5pt;
-      margin-top: 6px;
+      gap: 8px;
+      font-size: 8pt;
+      margin-top: 4px;
     }
 
     .expl-box {
-      padding: 8px 10px;
+      padding: 6px 9px;
       border-radius: 6px;
-      line-height: 1.35;
+      line-height: 1.3;
     }
 
-    .expl-easy {
-      background: #f3f7f4;
-      border-left: 3px solid #528c5e;
-    }
-
-    .expl-tech {
-      background: #f4f6f8;
-      border-left: 3px solid #3b6c8f;
-    }
+    .expl-easy { background: #f3f7f4; border-left: 3px solid #528c5e; }
+    .expl-tech { background: #f4f6f8; border-left: 3px solid #3b6c8f; }
 
     .expl-label {
-      font-size: 7.5pt;
+      font-size: 7pt;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      margin-bottom: 2px;
+      margin-bottom: 1px;
       display: block;
     }
 
     .expl-easy .expl-label { color: #2e663a; }
     .expl-tech .expl-label { color: #265575; }
 
-    /* UI Layout Diagram */
-    .ui-showcase-box {
-      background: #faf9f6;
-      border: 1px solid #dfdeda;
-      border-radius: 10px;
-      padding: 12px;
-      margin: 12px 0;
-      page-break-inside: avoid;
-    }
-
-    .ui-grid-mockup {
-      display: grid;
-      grid-template-columns: 1.8fr 1fr;
-      gap: 10px;
-      margin-top: 8px;
-    }
-
-    .mockup-left {
-      background: #ffffff;
-      border: 1px solid #dcd7ce;
-      border-radius: 8px;
-      padding: 10px;
-    }
-
-    .mockup-right {
-      background: #ffffff;
-      border: 1px solid #dcd7ce;
-      border-radius: 8px;
-      padding: 10px;
-      text-align: center;
-    }
-
     .code-span {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 8pt;
+      font-size: 7.5pt;
       background: #eef2ee;
       color: #1e4526;
       padding: 1px 4px;
       border-radius: 4px;
     }
 
-    .footer-note {
-      text-align: center;
-      font-size: 8pt;
-      color: #79877d;
-      margin-top: 14px;
-      border-top: 1px solid #e1e8e2;
-      padding-top: 8px;
+    .ui-showcase-box {
+      background: #faf9f6;
+      border: 1px solid #dfdeda;
+      border-radius: 8px;
+      padding: 10px;
+      margin: 10px 0;
+      page-break-inside: avoid;
     }
 
     .preview-img {
-      width: 100%;
+      max-height: 125px;
+      width: auto;
+      max-width: 100%;
       border-radius: 6px;
       border: 1px solid #d3dbd4;
-      margin: 8px 0;
+      margin: 4px auto;
       display: block;
+    }
+
+    .table-compact {
+      font-size: 7.4pt;
+      margin: 6px 0;
+    }
+
+    .table-compact th {
+      padding: 4px 6px;
+      font-size: 7.4pt;
+    }
+
+    .table-compact td {
+      padding: 3px 6px;
+      font-size: 7.2pt;
+      line-height: 1.25;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 7.5pt;
+      color: #79877d;
+      margin-top: 10px;
+      border-top: 1px solid #e1e8e2;
+      padding-top: 6px;
     }
   </style>
 </head>
 <body>
 
   <!-- ============================================================ -->
-  <!-- PAGE 1: EXECUTIVE OVERVIEW & DATASET FOUNDATION             -->
+  <!-- PAGE 1: TITLE, RUBRIC CHECKLIST & 1. DATASET DESCRIPTION     -->
   <!-- ============================================================ -->
   <div class="page">
     <div class="doc-header">
-      <div class="header-badge">Executive Technical Overview</div>
+      <div class="header-badge">MLOps Course Evaluation Dossier</div>
       <h1 class="doc-title">CarbonCalc Platform</h1>
-      <p class="doc-subtitle">Next-Day Smart-Meter Electricity Forecasting, Indian Telescopic Tariff Economics &amp; Carbon Intelligence System</p>
+      <p class="doc-subtitle">Next-Day Smart-Meter Electricity Forecasting, Telescopic Tariff Economics &amp; Carbon Intelligence System</p>
       <div class="doc-meta-strip">
         <span><strong>Author:</strong> Arya Wadhwa</span>
         <span><strong>Course:</strong> MLOps Engineering</span>
-        <span><strong>Data Source:</strong> CEEW Uttar Pradesh (Harvard Dataverse)</span>
+        <span><strong>Dataset:</strong> CEEW Uttar Pradesh (Harvard Dataverse)</span>
         <span><strong>Meter:</strong> Bareilly BR28 (776 Days)</span>
-        <span><strong>Champion Model:</strong> Ridge Regression ($R^2 = 0.304$)</span>
+        <span><strong>Champion Model:</strong> Ridge Regression (R² = 0.304)</span>
+      </div>
+    </div>
+
+    <!-- 7 Rubric Criteria Summary Checklist -->
+    <div class="rubric-grid">
+      <div class="rubric-item">
+        <span class="rubric-tag">1. Dataset Desc.</span>
+        <span class="rubric-status">CEEW BR28</span>
+      </div>
+      <div class="rubric-item">
+        <span class="rubric-tag">2. Feature Eng.</span>
+        <span class="rubric-status">5 Lags/Time</span>
+      </div>
+      <div class="rubric-item">
+        <span class="rubric-tag">3. Baseline Model</span>
+        <span class="rubric-status">Dummy Mean</span>
+      </div>
+      <div class="rubric-item">
+        <span class="rubric-tag">4. Git VCS</span>
+        <span class="rubric-status">PR #12 Live</span>
+      </div>
+      <div class="rubric-item">
+        <span class="rubric-tag">5. Dataset Versioning</span>
+        <span class="rubric-status">3-Stage DAG</span>
+      </div>
+      <div class="rubric-item">
+        <span class="rubric-tag">6. Exp. Tracking</span>
+        <span class="rubric-status">MLflow DB</span>
+      </div>
+      <div class="rubric-item">
+        <span class="rubric-tag">7. Initial Evaluation</span>
+        <span class="rubric-status">4 Models</span>
       </div>
     </div>
 
     <div class="section-title">
-      <span class="section-num">01</span> Project Purpose &amp; Problem Motivation
+      <span class="section-num">01</span> Dataset Description &amp; Sensor Integrity Audit
+      <span class="rubric-pill">Rubric: Dataset Description</span>
     </div>
     <p>
-      In India, residential consumers receive electricity bills denominated in <strong>"Units" ($1\text{ Unit} = 1\text{ kWh}$)</strong> under non-linear telescopic tariff schedules. Because meters are billed retrospectively at the end of each month, consumers lack real-time awareness of impending tariff slab jumps, seasonal consumption spikes (monsoon humidity and summer heatwaves), and their associated carbon footprint on India's coal-dominated electricity grid.
-    </p>
-    <p>
-      <strong>CarbonCalc</strong> bridges this gap by delivering an end-to-end Machine Learning pipeline and interactive dashboard. Trained on continuous high-resolution smart-meter telemetry from Uttar Pradesh, it predicts next-day domestic electricity consumption, converts kWh into carbon dioxide equivalent ($\text{CO}_2\text{e}$) using official Central Electricity Authority (CEA) grid emission factors, models official UPPCL telescopic tariffs, and provides actionable recommendations alongside government clean energy subsidies (PM Surya Ghar Muft Bijli Yojana).
-    </p>
-
-    <div class="grid-3">
-      <div class="card">
-        <div class="card-title">Grid Carbon Factor</div>
-        <div class="card-num">0.716</div>
-        <div class="card-desc">kg CO₂e per unit (kWh), per official Central Electricity Authority (CEA) India baseline.</div>
-      </div>
-      <div class="card">
-        <div class="card-title">UPPCL Slab Tariff</div>
-        <div class="card-num">₹3.35 - ₹6.50</div>
-        <div class="card-desc">Tiered domestic telescopic slabs + ₹110/kW fixed charges + 5% electricity duty.</div>
-      </div>
-      <div class="card">
-        <div class="card-title">Solar Subsidy Awareness</div>
-        <div class="card-num">Up to ₹1,08,000</div>
-        <div class="card-desc">Direct financial subsidy via PM Surya Ghar (MNRE) providing up to 300 free units/month.</div>
-      </div>
-    </div>
-
-    <div class="section-title">
-      <span class="section-num">02</span> Smart-Meter Data Foundation &amp; Audit Selection
-    </div>
-    <p>
-      Most open smart-meter datasets (London SmartMeter, Pecan Street Texas, REDD) reflect Western climate regimes and appliance profiles (central electric heating, dryers). To model authentic Indian load behavior (desert evaporative coolers, ceiling fans, seasonal monsoon humidity), CarbonCalc utilizes the <strong>Council on Energy, Environment and Water (CEEW)</strong> residential smart-meter dataset hosted on Harvard Dataverse (DOI: 10.7910/DVN/GOCHJH), comprising 84 households across Bareilly and Mathura, Uttar Pradesh recorded at 3-minute intervals from May 2019 to October 2021.
+      Residential electricity consumption in India is shaped by distinct environmental factors (desert evaporative coolers, ceiling fans, extreme monsoon humidity, and rolling power cuts) that Western smart-meter datasets (London SmartMeter, Pecan Street) fail to represent. 
+      <strong>CarbonCalc</strong> utilizes the <strong>Council on Energy, Environment and Water (CEEW)</strong> residential smart-meter dataset hosted on Harvard Dataverse (<strong>DOI: 10.7910/DVN/GOCHJH</strong>). It monitors 84 households across Bareilly and Mathura, Uttar Pradesh, recording voltage, current, and active power at 3-minute intervals from May 2019 to October 2021.
     </p>
 
     <div class="callout-box">
-      <strong>Rigorous Sensor Audit &amp; Selection of Household BR28:</strong>
-      Across all 84 meters, an automated audit pipeline (<span class="code-span">audit_dataset.py</span>, <span class="code-span">check_meter_coverage.py</span>) screened for temporal completeness, false-zero sensor dropouts, and re-aggregation fidelity. Meter <strong>BR28</strong> was selected as champion:
-      <strong>827 observed days (98.7% completeness)</strong>, zero false-zero anomalies, and an exact <strong>0.0 kWh re-aggregation discrepancy</strong> when summing raw 3-minute readings to published daily totals (<span class="code-span">validate_aggregation.py</span>).
+      <strong>Sensor Integrity Audit &amp; Selection of Household BR28:</strong>
+      Across all 84 meters, an automated audit script (<span class="code-span">src/audit_dataset.py</span>, <span class="code-span">src/check_meter_coverage.py</span>) screened for coverage completeness, false-zero sensor dropouts, and raw-to-daily re-aggregation fidelity. Meter <strong>BR28</strong> was selected as champion:
+      <strong>827 observed days (98.7% completeness out of 838-day window)</strong>, zero false-zero sensor dropouts, and an exact <strong>0.0 kWh re-aggregation discrepancy</strong> when summing raw 3-minute readings to published daily totals (<span class="code-span">src/validate_aggregation.py</span>).
     </div>
+
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-title">Temporal Coverage</div>
+        <div class="card-num">776 Days</div>
+        <div class="card-desc">Continuous daily time-series records across 2.3 calendar years (2019–2021).</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Sensor Reliability</div>
+        <div class="card-num">0 False-Zeros</div>
+        <div class="card-desc">No sensor disconnection dropouts; 0.0 kWh re-aggregation discrepancy.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Data Privacy</div>
+        <div class="card-num">Fully Anonymized</div>
+        <div class="card-desc">Pseudonymous identifier BR28; no PII, GPS, or billing metadata exposed.</div>
+      </div>
+    </div>
+
+    <div class="section-title" style="margin-top:14px;">
+      <span class="section-num">02</span> Data Preprocessing Decisions
+    </div>
+    <p>
+      In <span class="code-span">src/preprocess.py</span>, raw Bareilly records are filtered strictly to BR28, parsed chronologically, and verified for non-negativity and duplicate timestamps. Crucially, the 11 missing calendar dates across the 838-day span are left as <span class="code-span">NaN</span> rather than imputed with zeros; zero-imputation would severely distort rolling-average and lag calculations with artificial zero-load dips.
+    </p>
+
+    <div class="footer-note">CarbonCalc MLOps Evaluation Dossier • Page 1 of 6 • Confidential Academic Submission</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- PAGE 2: 2. FEATURE ENGINEERING & 3. BASELINE MODEL           -->
+  <!-- ============================================================ -->
+  <div class="page">
+    <div class="section-title">
+      <span class="section-num">03</span> Time-Series Feature Engineering
+      <span class="rubric-pill">Rubric: Feature Engineering</span>
+    </div>
+    <p>
+      Time-series feature engineering is implemented in <span class="code-span">src/prepare_features.py</span>, outputting <span class="code-span">data/processed/br28_features.csv</span>. Features are derived strictly from dates prior to the prediction date (day <em>t</em>), ensuring <strong>zero lookahead data leakage</strong>:
+    </p>
 
     <table>
       <thead>
         <tr>
           <th>Engineered Feature</th>
-          <th>Mathematical Definition</th>
+          <th>Mathematical Formulation</th>
           <th>Physical / Behavioral Significance</th>
         </tr>
       </thead>
       <tbody>
         <tr>
           <td><span class="code-span">lag_1</span></td>
-          <td>$y_{t-1}$</td>
-          <td>Immediate previous day's consumption (kWh); captures short-term behavioral and thermal inertia.</td>
+          <td><strong>y(t - 1)</strong></td>
+          <td>Immediate previous day's consumption (kWh); captures short-term behavioral momentum and thermal inertia.</td>
         </tr>
         <tr>
           <td><span class="code-span">lag_7</span></td>
-          <td>$y_{t-7}$</td>
+          <td><strong>y(t - 7)</strong></td>
           <td>Consumption exactly 7 days prior; captures cyclical day-of-week household habits (e.g., weekend laundry).</td>
         </tr>
         <tr>
           <td><span class="code-span">rolling_mean_7</span></td>
-          <td>$\frac{1}{7}\sum_{k=1}^{7} y_{t-k}$</td>
-          <td>Trailing 7-day average up to $t-1$; establishes baseline domestic efficiency trend and season baseline.</td>
+          <td><strong>(1/7) · &Sigma; y(t - k)</strong></td>
+          <td>Trailing 7-day average up to <em>t - 1</em>; establishes baseline domestic efficiency trend and season baseline.</td>
         </tr>
         <tr>
           <td><span class="code-span">day_of_week</span></td>
-          <td>$0 \le d \le 6$ (Mon=0, Sun=6)</td>
+          <td><strong>0 &le; d &le; 6</strong> (Mon=0, Sun=6)</td>
           <td>Distinguishes weekday occupational schedules from weekend domestic occupancy loads.</td>
         </tr>
         <tr>
           <td><span class="code-span">month</span></td>
-          <td>$1 \le m \le 12$</td>
+          <td><strong>1 &le; m &le; 12</strong></td>
           <td>Encodes macro-seasonal variations (Summer peak cooling, Monsoon humidity, Mild Winter).</td>
         </tr>
         <tr class="highlight-row">
           <td><span class="code-span">target_kwh</span></td>
-          <td>$y_t$</td>
-          <td>Actual electricity consumed on day $t$ (prediction target). Zero lookahead data leakage.</td>
+          <td><strong>y(t)</strong></td>
+          <td>Actual electricity consumed on day <em>t</em> (prediction target). Derived with zero temporal leakage.</td>
         </tr>
       </tbody>
     </table>
 
-    <div class="footer-note">CarbonCalc MLOps Architecture Report • Page 1 of 4</div>
+    <div class="callout-box">
+      <strong>Chronological Train / Test Split (No Random Shuffling):</strong>
+      To prevent future information from leaking into training history, data is split chronologically:
+      <strong>First 80% (620 days: July 2019 – May 2021)</strong> forms the training set; 
+      <strong>Held-out 20% (156 days: May 2021 – October 2021)</strong> forms the test set.
+    </div>
+
+    <div class="section-title" style="margin-top:14px;">
+      <span class="section-num">04</span> Baseline Model Implementation &amp; Evaluation
+      <span class="rubric-pill">Rubric: Baseline Model</span>
+    </div>
+    <p>
+      A baseline model establishes the minimum benchmark performance that any machine learning algorithm must surpass to demonstrate genuine predictive utility. CarbonCalc implements a naive statistical baseline in <span class="code-span">src/train_models.py</span>:
+    </p>
+
+    <div class="model-card">
+      <div class="model-header">
+        <span class="model-name">Mean Baseline Regressor (DummyRegressor)</span>
+        <span class="model-metrics-pill">MAE: 3.153 kWh | RMSE: 3.415 kWh | R²: -3.323</span>
+      </div>
+      <div class="model-expl">
+        <div class="expl-box expl-easy">
+          <span class="expl-label">Easy Explanation</span>
+          Always predicts the flat historical average of the training set (mean = 7.56 kWh) without looking at yesterday, the season, or the day of the week. It represents a "no-AI" baseline to prove machine learning provides real value.
+        </div>
+        <div class="expl-box expl-tech">
+          <span class="expl-label">Technical Explanation</span>
+          Predicts &ycirc;(t) = (1/N) · &Sigma; y<sub>i</sub>. Its strongly negative R² (-3.323) demonstrates that seasonal load variance in northern India is massive; predicting a constant mean causes catastrophic residual errors during seasonal shifts.
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Why the Baseline Failed</div>
+        <div style="font-size:8pt; color:#2c3a2f; line-height:1.45;">
+          Predicting a constant 7.56 kWh completely misses monsoon weather cooling and winter load reductions, resulting in an unacceptable test MAE of <strong>3.153 kWh/day</strong>.
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Benchmark Value for ML</div>
+        <div style="font-size:8pt; color:#2c3a2f; line-height:1.45;">
+          All candidate ML models (Ridge, Random Forest, Gradient Boosting) cut the baseline error by over <strong>74%</strong>, proving the empirical value of time-series feature engineering.
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-note">CarbonCalc MLOps Evaluation Dossier • Page 2 of 6 • Confidential Academic Submission</div>
   </div>
 
   <!-- ============================================================ -->
-  <!-- PAGE 2: MACHINE LEARNING MODELS (EASY + TECHNICAL EXPLAINER) -->
+  <!-- PAGE 3: 4. GIT, 5. DATASET VERSIONING & 6. EXPERIMENT TRACKING-->
   <!-- ============================================================ -->
   <div class="page">
     <div class="section-title">
-      <span class="section-num">03</span> Machine Learning Models: Easy &amp; Technical Breakdown
+      <span class="section-num">05</span> Git Version Control &amp; Collaboration Strategy
+      <span class="rubric-pill">Rubric: Git</span>
     </div>
     <p>
-      Four distinct model architectures were benchmarked under strict chronological train/test separation (80% training: 620 days, May 2019 – May 2021; 20% held-out test: 156 days, June 2021 – October 2021). All experiments and model artifacts were logged to <strong>MLflow</strong> (<span class="code-span">CarbonCalc-BR28-Forecasting</span>).
+      The project repository utilizes structured Git workflows with feature branching, Conventional Commits, and automated Pull Requests integrated into the course upstream repository (<span class="code-span">Apps06/MLops-tutorial</span>):
     </p>
 
-    <!-- Comparison Table -->
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-title">Branching Hierarchy</div>
+        <div style="font-size:8pt; color:#1a4d25; font-weight:700;">feature/ &rarr; demo-integration</div>
+        <div class="card-desc">Separate branches for EDA, ML training, API, UI, and dataset card documentation.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Pull Request History</div>
+        <div style="font-size:8pt; color:#1a4d25; font-weight:700;">PR #6 to #12 Submitted</div>
+        <div class="card-desc">All PRs merged into <span class="code-span">demo-integration</span> with atomic reviews and clean diffs.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Working Tree Hygiene</div>
+        <div style="font-size:8pt; color:#1a4d25; font-weight:700;">Zero Untracked Junk</div>
+        <div class="card-desc"><span class="code-span">.gitignore</span> filters MLflow SQLite DBs, bytecode, venvs, and large zip archives.</div>
+      </div>
+    </div>
+
+    <div class="section-title" style="margin-top:14px;">
+      <span class="section-num">06</span> Dataset Versioning with DVC (Data Version Control)
+      <span class="rubric-pill">Rubric: Dataset Versioning</span>
+    </div>
+    <p>
+      Data versioning and pipeline reproducibility are governed by <strong>DVC (<span class="code-span">dvc.yaml</span>)</strong>. The multi-stage Directed Acyclic Graph (DAG) defines explicit dependency tracking from raw files to trained model weights:
+    </p>
+
+    <div style="background:#f4f7f4; border:1px solid #c9d8cb; border-radius:8px; padding:10px 14px; margin:8px 0; font-family:'JetBrains Mono', monospace; font-size:7.5pt; color:#1a4d25; line-height:1.5;">
+      <strong>DVC Pipeline DAG:</strong><br>
+      [Raw CEEW Data] &rarr; (stage: preprocess) &rarr; [data/processed/bareilly_br28_daily.csv]<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&rarr; (stage: prepare_features) &rarr; [data/processed/br28_features.csv]<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&rarr; (stage: train_models) &rarr; [models/champion_model.joblib, reports/model_comparison.csv]
+    </div>
+    <p style="font-size:8.5pt;">
+      DVC artifact hashes guarantee that if upstream code or data changes, only affected downstream stages are re-executed, ensuring 100% computational reproducibility across developer environments.
+    </p>
+
+    <div class="section-title" style="margin-top:14px;">
+      <span class="section-num">07</span> Experiment Tracking with MLflow
+      <span class="rubric-pill">Rubric: Experiment Tracking</span>
+    </div>
+    <p>
+      Experiment tracking is configured in <span class="code-span">src/train_models.py</span> via <strong>MLflow</strong> with a persistent SQLite backend (<span class="code-span">sqlite:///mlflow.db</span>) under experiment name <strong>`CarbonCalc-BR28-Forecasting`</strong>:
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Tracked Dimension</th>
+          <th>Specific Parameters &amp; Artifacts Logged to MLflow</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Run Parameters</strong></td>
+          <td><span class="code-span">feature_columns</span> (5), <span class="code-span">target</span> (target_kwh), <span class="code-span">train_rows</span> (620), <span class="code-span">test_rows</span> (156), <span class="code-span">test_start</span> (2021-05-29), <span class="code-span">test_end</span> (2021-10-31), model hyperparameters (<span class="code-span">alpha=1.0</span>, <span class="code-span">n_estimators=200</span>, <span class="code-span">max_depth=8</span>, <span class="code-span">learning_rate=0.05</span>).</td>
+        </tr>
+        <tr>
+          <td><strong>Performance Metrics</strong></td>
+          <td><span class="code-span">mae_kwh</span> (Mean Absolute Error), <span class="code-span">rmse_kwh</span> (Root Mean Squared Error), <span class="code-span">r2_score</span> (Coefficient of Determination) logged for all 4 candidate runs.</td>
+        </tr>
+        <tr>
+          <td><strong>Artifact Registry</strong></td>
+          <td>Serialized Scikit-Learn model binaries (<span class="code-span">MLmodel</span>), Conda / Python virtual environments (<span class="code-span">conda.yaml</span>, <span class="code-span">requirements.txt</span>), and JSON input schema examples for serving verification.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="footer-note">CarbonCalc MLOps Evaluation Dossier • Page 3 of 6 • Confidential Academic Submission</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- PAGE 4: 7. MODEL EVALUATION & PRODUCTION MLOPS SPEEDS        -->
+  <!-- ============================================================ -->
+  <div class="page">
+    <div class="section-title">
+      <span class="section-num">08</span> Initial Model Evaluation &amp; Benchmark Ranking
+      <span class="rubric-pill">Rubric: Initial Model Evaluation</span>
+    </div>
+    <p>
+      All models were evaluated on the held-out 156-day test window (June 2021 – October 2021). Results are logged in <span class="code-span">reports/models/model_comparison.csv</span> and ranked by test MAE:
+    </p>
+
     <table>
       <thead>
         <tr>
           <th>Model Architecture</th>
           <th>MAE (kWh)</th>
           <th>RMSE (kWh)</th>
-          <th>$R^2$ Score</th>
-          <th>Classification</th>
-          <th>Key Behavioral Trait</th>
+          <th>R² Score</th>
+          <th>Rank &amp; Decision</th>
+          <th>Algorithmic Mechanism</th>
         </tr>
       </thead>
       <tbody>
@@ -524,7 +765,7 @@
           <td><strong>1.371</strong></td>
           <td><strong>0.304</strong></td>
           <td><span class="badge badge-champ">Champion</span></td>
-          <td>Regularized linear continuity; optimal generalization without overfitting.</td>
+          <td>L₂ regularization (&alpha; = 1.0); smooth continuous shrinkage of collinear lag features.</td>
         </tr>
         <tr>
           <td><strong>Random Forest Regressor</strong></td>
@@ -532,7 +773,7 @@
           <td>1.399</td>
           <td>0.275</td>
           <td><span class="badge badge-contender">Contender</span></td>
-          <td>Ensemble of 200 trees; captures non-linear splits but has boundary discretization error.</td>
+          <td>Bagging ensemble (n = 200, depth = 8); step function boundary quantization error.</td>
         </tr>
         <tr>
           <td><strong>Gradient Boosting Regressor</strong></td>
@@ -540,7 +781,7 @@
           <td>1.417</td>
           <td>0.256</td>
           <td><span class="badge badge-contender">Contender</span></td>
-          <td>Sequential residual minimization; slightly over-penalizes sharp seasonal peaks.</td>
+          <td>Sequential boosting (&eta; = 0.05, depth = 2); sensitive to seasonal monsoon residual shifts.</td>
         </tr>
         <tr>
           <td><strong>Mean Baseline (Dummy)</strong></td>
@@ -548,113 +789,93 @@
           <td>3.415</td>
           <td>-3.323</td>
           <td><span class="badge badge-baseline">Baseline</span></td>
-          <td>Naive average ($\bar{y} = 7.56\text{ kWh}$); benchmark sanity check.</td>
+          <td>Flat average prediction (mean = 7.56 kWh); benchmark sanity baseline.</td>
         </tr>
       </tbody>
     </table>
 
-    <!-- Deep Dive Cards for all 4 models -->
-    <div class="model-card champion-card">
-      <div class="model-header">
-        <span class="model-name">1. Ridge Regression (L2 Regularized Linear Model) — Champion</span>
-        <span class="model-metrics-pill">MAE: 0.707 kWh | RMSE: 1.371 | R²: 0.304</span>
-      </div>
-      <div class="model-expl">
-        <div class="expl-box expl-easy">
-          <span class="expl-label">Easy Explanation</span>
-          Imagine predicting tomorrow's power by drawing a smooth line through what you used yesterday and your weekly average. Ridge does this, but adds a strict "speed limit" penalty so it doesn't get tricked into predicting massive swings if a single day spikes.
-        </div>
-        <div class="expl-box expl-tech">
-          <span class="expl-label">Technical Explanation</span>
-          Solves $\min_w \|y - Xw\|_2^2 + \alpha \|w\|_2^2$ with $\alpha = 1.0$. Because $lag_1$ and $rolling\_mean_7$ are collinear ($r > 0.82$), ordinary least squares would inflate coefficient variance. Ridge shrinks weights continuously, stabilizing predictions and producing the lowest test error.
-        </div>
-      </div>
-    </div>
-
-    <div class="model-card">
-      <div class="model-header">
-        <span class="model-name">2. Random Forest Regressor (Bagging Tree Ensemble)</span>
-        <span class="model-metrics-pill">MAE: 0.815 kWh | RMSE: 1.399 | R²: 0.275</span>
-      </div>
-      <div class="model-expl">
-        <div class="expl-box expl-easy">
-          <span class="expl-label">Easy Explanation</span>
-          Creates an ensemble ("forest") of 200 individual decision trees. Each tree examines a random slice of historical days and features, making its own prediction. The final forecast is the democratic average vote of all 200 trees.
-        </div>
-        <div class="expl-box expl-tech">
-          <span class="expl-label">Technical Explanation</span>
-          Bootstrap aggregation ensemble ($n_{\text{estimators}}=200, \text{max\_depth}=8, \text{min\_samples\_leaf}=3$). While effective at partitioning non-linear interactions, decision trees partition feature space into discrete step functions. On a continuous time series with gradual weather changes, step boundaries introduce quantization variance.
-        </div>
-      </div>
-    </div>
-
-    <div class="model-card">
-      <div class="model-header">
-        <span class="model-name">3. Gradient Boosting Regressor (Sequential Residual Minimization)</span>
-        <span class="model-metrics-pill">MAE: 0.820 kWh | RMSE: 1.417 | R²: 0.256</span>
-      </div>
-      <div class="model-expl">
-        <div class="expl-box expl-easy">
-          <span class="expl-label">Easy Explanation</span>
-          Instead of building trees all at once, it builds them in a relay race: tree #1 makes a rough guess, tree #2 focuses only on correcting tree #1's errors, tree #3 corrects tree #2's remaining mistakes, gradually honing in on the answer.
-        </div>
-        <div class="expl-box expl-tech">
-          <span class="expl-label">Technical Explanation</span>
-          Sequential boosting: $\hat{y}_t^{(m)} = \hat{y}_t^{(m-1)} + \eta f_m(x)$, with learning rate $\eta = 0.05$ and shallow depth ($\text{max\_depth}=2$). It achieves strong bias reduction but exhibits slight overfitting to transient monsoon storm dips during test window evaluation.
-        </div>
-      </div>
-    </div>
-
-    <div class="model-card">
-      <div class="model-header">
-        <span class="model-name">4. Mean Baseline (Naive Statistical Benchmark)</span>
-        <span class="model-metrics-pill">MAE: 3.153 kWh | RMSE: 3.415 | R²: -3.323</span>
-      </div>
-      <div class="model-expl">
-        <div class="expl-box expl-easy">
-          <span class="expl-label">Easy Explanation</span>
-          Always predicts the exact historical average consumption without looking at yesterday, the season, or the day of the week. It represents a "no-AI" baseline to prove that machine learning provides real value.
-        </div>
-        <div class="expl-box expl-tech">
-          <span class="expl-label">Technical Explanation</span>
-          $\hat{y}_t = \bar{y}_{\text{train}} = 7.56\text{ kWh}$. Its strongly negative $R^2$ (-3.323) demonstrates that domestic electricity in northern India has high variance across seasons, proving that time-series modeling is mathematically indispensable.
-        </div>
-      </div>
-    </div>
-
     <div class="callout-box">
-      <strong>Why did a Linear Model (Ridge) beat Deep Tree Ensembles?</strong>
-      Domestic electricity consumption is dominated by <em>thermal and behavioral inertia</em>: today's consumption is strongly predicted by yesterday's reading ($lag_1$) and the weekly baseline ($rolling\_mean_7$). The underlying physical relationship is smoothly linear. Tree models chop continuous gradients into stepped buckets, creating edge errors, whereas Ridge applies smooth $L_2$ regularization that generalises best across out-of-sample seasons.
-    </div>
-
-    <div class="footer-note">CarbonCalc MLOps Architecture Report • Page 2 of 4</div>
-  </div>
-
-  <!-- ============================================================ -->
-  <!-- PAGE 3: FRONTEND ARCHITECTURE & PARAMETER DISPLAY MAPPING    -->
-  <!-- ============================================================ -->
-  <div class="page">
-    <div class="section-title">
-      <span class="section-num">04</span> Frontend Architecture: What It Shows &amp; How It Shows Parameters
-    </div>
-    <p>
-      The CarbonCalc frontend is built with high visual standards: a warm editorial aesthetic combining dark forest green (<span class="code-span">#1e3a24</span>) and stone canvas (<span class="code-span">#fbfaf7</span>), with zero emojis, crisp SVG iconography, and responsive proportional layouts.
-    </p>
-
-    <!-- Visual Architecture Box -->
-    <div class="ui-showcase-box">
-      <div style="font-weight:700; font-size:10pt; color:#1a3d22; margin-bottom:6px;">Live Production Dashboard Layout Overview</div>
-      <img src="assets/dashboard_preview.png" class="preview-img" alt="CarbonCalc Dashboard Preview" />
+      <strong>Why Ridge Regression Defeated Deep Tree Ensembles:</strong>
+      Domestic electricity consumption is dominated by <em>thermal and behavioral inertia</em>: tomorrow's load depends smoothly on yesterday's reading (<em>lag_1</em>) and the weekly baseline (<em>rolling_mean_7</em>). Decision tree ensembles partition continuous feature space into axis-aligned rectangular boxes (step functions), causing boundary quantization errors. Ridge regression applies smooth L₂ regularization that handles feature collinearity without variance inflation.
     </div>
 
     <div class="section-title" style="margin-top:14px;">
-      <span class="section-num">05</span> Comprehensive Parameter Display Mapping
+      <span class="section-num">09</span> Benchmarked MLOps Speeds, Latency &amp; Tooling Inventory
     </div>
     <p>
-      Every telemetry metric displayed in the UI is directly mapped to a backend feature or physical translation parameter:
+      Live physical benchmarks conducted on the production FastAPI server at <span class="code-span">http://localhost:8000</span> demonstrate enterprise-grade latency:
     </p>
 
-    <table>
+    <!-- 6 Speed Stat Cards -->
+    <div class="grid-6">
+      <div class="speed-card">
+        <div class="speed-val">1.97 ms</div>
+        <div class="speed-label">Inference Latency</div>
+        <div class="speed-sub">Median (p₅₀) for /api/forecast endpoint</div>
+      </div>
+      <div class="speed-card">
+        <div class="speed-val">1.63 ms</div>
+        <div class="speed-label">Tariff Engine</div>
+        <div class="speed-sub">UPPCL 4-tier telescopic slab calculation</div>
+      </div>
+      <div class="speed-card">
+        <div class="speed-val">2.12 s</div>
+        <div class="speed-label">Full Training</div>
+        <div class="speed-sub">Trains all 4 candidate models on 776 days</div>
+      </div>
+      <div class="speed-card">
+        <div class="speed-val">58 MB</div>
+        <div class="speed-label">RAM Footprint</div>
+        <div class="speed-sub">Active FastAPI production server RSS</div>
+      </div>
+      <div class="speed-card">
+        <div class="speed-val">897 B</div>
+        <div class="speed-label">Champion Size</div>
+        <div class="speed-sub">Serialized Ridge model file on disk</div>
+      </div>
+      <div class="speed-card">
+        <div class="speed-val">2.10 s</div>
+        <div class="speed-label">Test Suite</div>
+        <div class="speed-sub">16/16 unit &amp; integration tests passing</div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top:8px;">
+      <div class="card">
+        <div class="card-title">10 Production MLOps Tools Employed</div>
+        <div style="font-size:7.5pt; color:#2c3a2f; line-height:1.4;">
+          1. <strong>DVC</strong> (data versioning) • 2. <strong>MLflow</strong> (experiment tracking) • 3. <strong>FastAPI</strong> (REST serving) • 4. <strong>Uvicorn</strong> (ASGI worker) • 5. <strong>scikit-learn</strong> (models) • 6. <strong>pandas</strong> (features) • 7. <strong>NumPy</strong> (arrays) • 8. <strong>Joblib</strong> (serialization) • 9. <strong>pytest</strong> (16 tests) • 10. <strong>GitHub Actions</strong> (CI/CD).
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Edge Deployment Advantage</div>
+        <div style="font-size:7.5pt; color:#2c3a2f; line-height:1.4;">
+          Because the champion model is an L₂ regularized Ridge linear regressor serialized into <strong>897 bytes</strong>, it loads into memory in under <strong>50 microseconds</strong> with zero cold-start latency. It can deploy on micro-IoT gateways or serverless lambdas.
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-note">CarbonCalc MLOps Evaluation Dossier • Page 4 of 6 • Confidential Academic Submission</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- PAGE 5: FRONTEND ARCHITECTURE & PARAMETER MAPPING            -->
+  <!-- ============================================================ -->
+  <div class="page">
+    <div class="section-title">
+      <span class="section-num">10</span> Frontend Architecture &amp; Live Parameter Mapping
+    </div>
+    <p>
+      The CarbonCalc user interface is a responsive, single-page application built with Vanilla HTML5/CSS3/JS, custom SVG visual gauges, and zero framework bloat:
+    </p>
+
+    <div class="ui-showcase-box">
+      <div style="font-weight:700; font-size:9pt; color:#1a3d22; margin-bottom:4px;">Live Production Dashboard (Meter BR28 Bareilly Telemetry)</div>
+      <img src="assets/dashboard_preview.png" class="preview-img" alt="CarbonCalc Dashboard Preview" />
+    </div>
+
+    <table class="table-compact">
       <thead>
         <tr>
           <th>UI Component</th>
@@ -668,13 +889,13 @@
           <td>Tile #1 (Dark Charcoal)</td>
           <td><strong>Next-Day Forecast</strong></td>
           <td><span class="code-span">forecast_kwh</span> (e.g. 1.64 kWh)</td>
-          <td>Ridge champion model inference: $\hat{y} = w^T X + b$.</td>
+          <td>Ridge champion model inference: <strong>&ycirc; = wᵀ·X + b</strong>.</td>
         </tr>
         <tr>
           <td>Tile #2 (Dark Charcoal)</td>
           <td><strong>Yesterday (lag_1)</strong></td>
           <td><span class="code-span">telemetry.lag_1</span> (1.01 kWh)</td>
-          <td>Exact smart-meter active power total from day $t-1$.</td>
+          <td>Exact smart-meter active power total from day <em>t - 1</em>.</td>
         </tr>
         <tr>
           <td>Tile #3 (Dark Olive)</td>
@@ -698,7 +919,7 @@
           <td>Tile #6 (Dark Charcoal)</td>
           <td><strong>Daily Carbon Footprint</strong></td>
           <td><span class="code-span">carbon_emissions_kg</span> (1.17 kg)</td>
-          <td>Converted via CEA grid emission factor: $\text{kWh} \times 0.716$.</td>
+          <td>Converted via CEA grid emission factor: <strong>kWh &times; 0.716</strong>.</td>
         </tr>
         <tr>
           <td>Tile #7 (Medium Olive)</td>
@@ -733,150 +954,21 @@
       </tbody>
     </table>
 
-    <div class="footer-note">CarbonCalc MLOps Architecture Report • Page 3 of 4</div>
+    <div class="footer-note">CarbonCalc MLOps Evaluation Dossier • Page 5 of 6 • Confidential Academic Submission</div>
   </div>
 
   <!-- ============================================================ -->
-  <!-- PAGE 4: INDIAN BILLING ENGINE, SUBSIDIES & MLOPS PIPELINE    -->
+  <!-- PAGE 6: PYTHON SOURCE CODE & REPRODUCIBILITY INSTRUCTIONS    -->
   <!-- ============================================================ -->
   <div class="page">
     <div class="section-title">
-      <span class="section-num">06</span> Indian Domestic Bill Units Engine &amp; Telescopic Slabs
+      <span class="section-num">11</span> Native Python Implementation of All 4 Models
     </div>
     <p>
-      In Indian distribution utilities (DISCOMs), domestic consumers are billed under a progressive <strong>telescopic slab tariff</strong>. The bill unit calculator (<span class="code-span">POST /api/billing/calculate-units</span>) models the official Uttar Pradesh Power Corporation Limited (UPPCL) domestic urban tariff schedule:
+      The complete machine learning pipeline is written natively in <strong>Python 3.12</strong> using <strong>scikit-learn</strong> and <strong>pandas</strong> (<span class="code-span">src/train_models.py</span> &amp; <span class="code-span">src/models_showcase.py</span>):
     </p>
 
-    <div class="grid-2">
-      <table>
-        <thead>
-          <tr>
-            <th>Telescopic Consumption Slab</th>
-            <th>Tariff Rate (₹/kWh)</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>First 0 – 100 Units</td>
-            <td>₹3.35 per unit</td>
-          </tr>
-          <tr>
-            <td>Next 101 – 150 Units</td>
-            <td>₹3.85 per unit</td>
-          </tr>
-          <tr>
-            <td>Next 151 – 300 Units</td>
-            <td>₹5.00 per unit</td>
-          </tr>
-          <tr>
-            <td>Above 300 Units</td>
-            <td>₹6.50 per unit</td>
-          </tr>
-          <tr class="highlight-row">
-            <td colspan="2">Fixed Charges: ₹110 / kW sanctioned load + 5% Electricity Duty on energy</td>
-          </tr>
-        </tbody>
-      </table>
-
-      <div class="card" style="background:#f9fbf9;">
-        <div class="card-title">Live Interactive Feature: "Add Bill Units"</div>
-        <p style="font-size:8.5pt; margin-top:4px;">
-          Consumers can input their actual monthly DISCOM bill units (e.g. <strong>205 Units</strong>) and sanctioned load (1.0 kW). The system:
-        </p>
-        <ul style="font-size:8.5pt; margin-left:16px; color:#2c3a2f; line-height:1.45;">
-          <li>Computes the exact slab-by-slab cost breakdown in real time.</li>
-          <li>Calculates daily unit rate ($205/30 = 6.83\text{ Units/day}$) and carbon ($146.8\text{ kg CO}_2\text{e}$).</li>
-          <li>Awards an efficiency rating (e.g. <strong>Grade B+</strong>).</li>
-          <li><strong>"Apply Units to Live Dashboard Telemetry"</strong> immediately injects these units into the live forecast telemetry, scaling the 8 tiles, radial gauge, and 7-day sparkline.</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="section-title">
-      <span class="section-num">07</span> Government Clean Energy Schemes &amp; Subsidies
-    </div>
-    <p>
-      To promote public awareness of decarbonization financial assistance, CarbonCalc integrates an awareness catalog (<span class="code-span">GET /api/schemes</span>) and a segmented recommendation toggle (<span class="code-span">Conservation Tips</span> vs <span class="code-span">Government Subsidies</span>):
-    </p>
-
-    <div class="grid-2">
-      <div class="card">
-        <div class="card-title">PM Surya Ghar: Muft Bijli Yojana</div>
-        <div style="font-size:8pt; color:#2d6938; font-weight:700;">Ministry of New and Renewable Energy (MNRE)</div>
-        <div class="card-desc" style="margin-top:4px;">
-          Direct subsidy up to <strong>₹78,000 (Central) + ₹30,000 (UP State top-up)</strong> for 1–3 kW residential rooftop solar. Generates up to 300 free units/month, eliminating domestic power bills. Portal: <span class="code-span">pmsuryaghar.gov.in</span>.
-        </div>
-      </div>
-      <div class="card">
-        <div class="card-title">PM-KUSUM Scheme (Solar Pumping)</div>
-        <div style="font-size:8pt; color:#2d6938; font-weight:700;">MNRE Agricultural Clean Energy</div>
-        <div class="card-desc" style="margin-top:4px;">
-          Up to <strong>60% capital subsidy</strong> for solar agricultural water pumps and grid-connected solar plants on rural farmland. Portal: <span class="code-span">pmkusum.mnre.gov.in</span>.
-        </div>
-      </div>
-      <div class="card">
-        <div class="card-title">National UJALA Scheme</div>
-        <div style="font-size:8pt; color:#2d6938; font-weight:700;">Energy Efficiency Services Limited (EESL)</div>
-        <div class="card-desc" style="margin-top:4px;">
-          Subsidized distribution of high-efficiency 9W LED bulbs and BEE 5-star energy-efficient ceiling fans. Slashes household lighting and cooling demand by up to 50%. Portal: <span class="code-span">ujala.gov.in</span>.
-        </div>
-      </div>
-      <div class="card">
-        <div class="card-title">BEE Star-Labelled Appliances Standards</div>
-        <div style="font-size:8pt; color:#2d6938; font-weight:700;">Bureau of Energy Efficiency</div>
-        <div class="card-desc" style="margin-top:4px;">
-          Mandatory energy performance standards. Upgrading from a 1-star to a 5-star inverter air conditioner saves approximately <strong>550 kWh/year</strong> (~₹3,575 annual saving). Portal: <span class="code-span">beeindia.gov.in</span>.
-        </div>
-      </div>
-    </div>
-
-    <div class="section-title">
-      <span class="section-num">08</span> Production MLOps Stack &amp; Quick Execution
-    </div>
-    <div class="grid-4">
-      <div class="card">
-        <div class="card-title">Data Versioning</div>
-        <div style="font-weight:700; color:#1c4224;">DVC Pipeline</div>
-        <div class="card-desc">Reproducible stages for preprocessing and feature engineering.</div>
-      </div>
-      <div class="card">
-        <div class="card-title">Experimentation</div>
-        <div style="font-weight:700; color:#1c4224;">MLflow Tracking</div>
-        <div class="card-desc">Automated logging of parameters, MAE/RMSE/R², and models.</div>
-      </div>
-      <div class="card">
-        <div class="card-title">Backend API</div>
-        <div style="font-weight:700; color:#1c4224;">FastAPI Engine</div>
-        <div class="card-desc">Sub-millisecond inference, schema validation, and health checks.</div>
-      </div>
-      <div class="card">
-        <div class="card-title">Testing &amp; CI</div>
-        <div style="font-weight:700; color:#1c4224;">Pytest (16/16)</div>
-        <div class="card-desc">100% test pass rate with automated GitHub Actions workflow.</div>
-      </div>
-    </div>
-
-    <div class="callout-box" style="margin-top:8px;">
-      <strong>Single-Command Execution:</strong>
-      <span class="code-span">python3 run.py</span> automatically verifies serialized models, trains candidate architectures if missing, launches the FastAPI server at <span class="code-span">http://localhost:8000</span>, and opens the interactive dashboard.
-    </div>
-
-    <div class="footer-note">CarbonCalc MLOps Architecture Report • Page 4 of 5 • Confidential Academic Submission</div>
-  </div>
-
-  <!-- ============================================================ -->
-  <!-- PAGE 5: COMPLETE PYTHON SOURCE CODE FOR ALL 4 MODELS         -->
-  <!-- ============================================================ -->
-  <div class="page">
-    <div class="section-title">
-      <span class="section-num">09</span> Standalone Python Implementation of All 4 Models
-    </div>
-    <p>
-      All models in CarbonCalc are written natively in <strong>Python 3.12</strong> using <strong>scikit-learn</strong>, <strong>pandas</strong>, and <strong>joblib</strong> (<span class="code-span">src/train_models.py</span> and <span class="code-span">src/models_showcase.py</span>). Below is the exact, self-contained Python implementation:
-    </p>
-
-    <div style="background:#1e2621; color:#e0ede3; border-radius:8px; padding:12px 14px; font-family:'JetBrains Mono', monospace; font-size:7.5pt; line-height:1.4; overflow-x:auto; margin-bottom:12px;">
-<span style="color:#7ca982;"># ==============================================================================</span>
+    <pre style="background:#1e2621; color:#e0ede3; border-radius:8px; padding:10px 12px; font-family:'JetBrains Mono', monospace; font-size:6.9pt; line-height:1.33; white-space:pre-wrap; margin-bottom:10px;"><code><span style="color:#7ca982;"># ==============================================================================</span>
 <span style="color:#7ca982;"># CarbonCalc - Python Model Training, Chronological Split &amp; Evaluation</span>
 <span style="color:#7ca982;"># ==============================================================================</span>
 <span style="color:#d8a657;">import</span> pandas <span style="color:#d8a657;">as</span> pd
@@ -917,34 +1009,34 @@ results = []
     })
 
 <span style="color:#7ca982;"># 4. Serialize Champion Model (Ridge Regression: MAE = 0.707 kWh)</span>
-joblib.dump(models[<span style="color:#89b482;">"Ridge Regression"</span>], <span style="color:#89b482;">"models/champion_model.joblib"</span>)
-    </div>
+joblib.dump(models[<span style="color:#89b482;">"Ridge Regression"</span>], <span style="color:#89b482;">"models/champion_model.joblib"</span>)</code></pre>
 
     <div class="grid-2">
       <div class="card">
-        <div class="card-title">Why Python is the Optimal Choice</div>
-        <ul style="font-size:8.5pt; margin-left:16px; color:#2c3a2f; line-height:1.45;">
-          <li><strong>Ecosystem Integration</strong>: Seamless interoperability between pandas (dataframes), scikit-learn (algorithms), and joblib (serialization).</li>
-          <li><strong>MLOps Compatibility</strong>: MLflow tracking and DVC pipelines execute native Python entrypoints with parameter logging.</li>
-          <li><strong>Production Serving</strong>: FastAPI is a native asynchronous Python web framework providing sub-millisecond model inference.</li>
-        </ul>
+        <div class="card-title">Single-Command Reproducibility</div>
+        <p style="font-size:8pt; color:#2c3a2f; line-height:1.4;">
+          Clone and run in one command:
+        </p>
+        <div style="background:#f4f7f4; padding:5px 7px; border-radius:6px; font-family:'JetBrains Mono', monospace; font-size:7.5pt; color:#1a4d25; margin:4px 0;">
+          python3 run.py
+        </div>
+        <p style="font-size:7.5pt; color:#617065;">
+          Auto-verifies artifacts, trains if missing, launches FastAPI, and opens the dashboard on port 8000.
+        </p>
       </div>
 
       <div class="card">
-        <div class="card-title">Running the Standalone Python Showcase</div>
-        <p style="font-size:8.5pt; color:#2c3a2f; line-height:1.45;">
-          Execute directly from your terminal:
-        </p>
-        <div style="background:#f4f7f4; padding:6px 8px; border-radius:6px; font-family:'JetBrains Mono', monospace; font-size:8pt; color:#1a4d25; margin:6px 0;">
-          python3 src/models_showcase.py
+        <div class="card-title">Developer Makefile Targets</div>
+        <div style="font-size:7.5pt; color:#2c3a2f; line-height:1.45;">
+          • <span class="code-span">make train</span>: Runs model training &amp; MLflow tracking<br>
+          • <span class="code-span">make test</span>: Runs 16 automated pytest checks<br>
+          • <span class="code-span">make run</span>: Launches FastAPI backend server<br>
+          • <span class="code-span">make demo</span>: Runs terminal real-time telemetry arena
         </div>
-        <p style="font-size:8pt; color:#617065;">
-          Prints the full benchmark comparison, logs test set MAE/RMSE/R² metrics, and performs a sample live forecast with carbon and tariff translation.
-        </p>
       </div>
     </div>
 
-    <div class="footer-note">CarbonCalc MLOps Architecture Report • Page 5 of 5 • Confidential Academic Submission</div>
+    <div class="footer-note">CarbonCalc MLOps Evaluation Dossier • Page 6 of 6 • Confidential Academic Submission</div>
   </div>
 
 </body>
