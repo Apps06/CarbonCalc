@@ -21,9 +21,6 @@ An enterprise-grade, end-to-end MLOps platform for forecasting daily electricity
 | **1RV24CI021** | **Aprameya Muralidhara Yelanduru** | **Remote Cloud Storage & CI:** DagsHub S3 remote storage integration, cloud MLflow tracking sync, CML PR reporting. |
 | **1RV24CI024** | **Aryan Hegde** | **Governance, Tuning & Visual Drift:** Google Model Card, Risk Assessment Matrix, candidate model tuning benchmark, Evidently AI dashboard. |
 | **1RV24CI022** | **Arnav** | **Documentation & Quality Assurance:** Technical presentation slide deck, viva coordination, citation audit, browser user acceptance testing. |
-
-*Detailed task sheets, verification commands, and individual viva defense scripts are in [docs/TEAM_WORK_ALLOCATION.md](docs/TEAM_WORK_ALLOCATION.md).*
-
 ---
 
 ## End-to-End MLOps System Architecture
@@ -141,7 +138,6 @@ make demo
 
 - [**docs/FORMULAS_AND_REFERENCES.md**](docs/FORMULAS_AND_REFERENCES.md): Complete mathematical derivations (Ridge, KS test, MAE/RMSE, CEA emission factors, UPPCL tariff slabs, and academic citations).
 - [**docs/EVALUATION_PRESENTATION_GUIDE.md**](docs/EVALUATION_PRESENTATION_GUIDE.md): Master script for faculty evaluations, live demo walkthroughs, and viva question-and-answer preparation.
-- [**docs/TEAM_WORK_ALLOCATION.md**](docs/TEAM_WORK_ALLOCATION.md): Detailed task breakdown, branch assignments, verification steps, and individual defense scripts for each teammate.
 - [**docs/dataset_card.md**](docs/dataset_card.md): Comprehensive dataset card, sensor sampling methodology, and license terms.
 
 ---
