@@ -219,48 +219,134 @@ INDIAN_GOVERNMENT_SCHEMES = [
             "Register the appliance on the manufacturer portal for warranty and utility demand-side rebates.",
         ],
     },
+    {
+        "id": "gruha-jyothi",
+        "name": "Gruha Jyothi Scheme (Government of Karnataka)",
+        "authority": "Energy Department, Government of Karnataka / BESCOM",
+        "category": "100% Free Domestic Electricity Lifeline",
+        "max_subsidy_inr": 18000.0,
+        "state_topup_subsidy_inr": 18000.0,
+        "free_units_monthly": 200,
+        "headline": "Up to 200 Units of Free Electricity Every Month for Karnataka Residents",
+        "description": "Statutory state welfare scheme providing 100% free electricity to all domestic household connections in Karnataka whose average monthly consumption does not exceed 200 units. Applicable across BESCOM, MESCOM, HESCOM, GESCOM, and CHESCOM.",
+        "subsidy_slabs": [
+            {"consumption": "0 - 100 Units", "subsidy_pct": 100, "consumer_bill": 0},
+            {"consumption": "101 - 200 Units", "subsidy_pct": 100, "consumer_bill": 0},
+            {"consumption": "> 200 Units", "subsidy_pct": 0, "consumer_bill": "Standard BESCOM LT-2 Tariff"},
+        ],
+        "eligibility": "All domestic consumers in Karnataka registered on the Seva Sindhu portal with linked Consumer Account ID and Aadhaar.",
+        "documents_required": [
+            "Aadhaar Card of the resident/consumer",
+            "Electricity Consumer Account (CA) ID from BESCOM/ESCOM bill",
+            "Voter ID / Rental Agreement (if tenant)",
+        ],
+        "apply_url": "https://sevasindhugs.karnataka.gov.in",
+        "application_steps": [
+            "Visit the Karnataka Seva Sindhu portal (sevasindhugs.karnataka.gov.in).",
+            "Select 'Gruha Jyothi Scheme' application.",
+            "Enter your BESCOM Account ID and authenticate via Aadhaar OTP.",
+            "Confirm applicant details as owner or tenant.",
+            "Zero electricity bill is automatically generated if consumption is within 200 units.",
+        ],
+    },
 ]
 
 
 def calculate_indian_electricity_bill(monthly_units: float, sanctioned_load_kw: float = 1.0, state: str = "UP") -> Dict[str, Any]:
-    """Calculate domestic electricity bill using standard Indian telescopic slab tariff (UPPCL Domestic Urban baseline)."""
-    slabs = [
-        {"max": 100.0, "rate": 3.35, "label": "0 - 100 Units"},
-        {"max": 150.0, "rate": 3.85, "label": "101 - 150 Units"},
-        {"max": 300.0, "rate": 5.00, "label": "151 - 300 Units"},
-        {"max": float("inf"), "rate": 6.50, "label": "Above 300 Units"},
-    ]
-
-    rem = monthly_units
-    prev_limit = 0.0
-    slab_breakdown = []
-    energy_charges = 0.0
-
-    for s in slabs:
-        capacity = s["max"] - prev_limit
-        units_in_slab = min(rem, capacity)
-        if units_in_slab > 0:
-            charge = round(units_in_slab * s["rate"], 2)
-            energy_charges += charge
+    """
+    Calculate domestic electricity bill using statutory regulatory tariffs:
+    - UP: UPPCL Domestic Urban telescopic progressive slabs (UPERC Tariff Order LMV-1).
+    - KA: Karnataka BESCOM LT-2 domestic tariff with statutory Gruha Jyothi Scheme (0-200 units 100% free).
+    """
+    state_code = (state or "UP").strip().upper()
+    
+    # Karnataka (BESCOM) Tariff & Gruha Jyothi Scheme
+    if state_code in ["KA", "KARNATAKA", "BESCOM"]:
+        grid_emission_factor = 0.620  # CEA Southern Regional clean grid baseline (higher solar/hydro share)
+        discom_name = "BESCOM (Karnataka Electricity Regulatory Commission)"
+        
+        # Karnataka Gruha Jyothi Scheme: 100% subsidized for domestic consumption up to 200 units/month
+        if monthly_units <= 200.0:
+            energy_charges = 0.0
+            fixed_charges = 0.0
+            duty = 0.0
+            total_bill = 0.0
+            equivalent_unsubsidized = round(monthly_units * 5.90 + 110.0 * sanctioned_load_kw, 2)
+            slab_breakdown = [{
+                "slab_range": "0 - 200 Units (Gruha Jyothi Exemption)",
+                "units_in_slab": round(monthly_units, 2),
+                "rate_per_unit_inr": 0.0,
+                "charge_inr": 0.0,
+            }]
+            subsidy_note = f"Gruha Jyothi Scheme Applied: 100% State Subsidy (Saved Rs {equivalent_unsubsidized})"
+        else:
+            # Standard BESCOM LT-2 Domestic Tariff (for consumption above 200 units)
+            # Tier 1: 0 - 100 units @ Rs 4.75; Tier 2: >100 units @ Rs 7.00
+            slab_breakdown = []
+            tier1_units = min(monthly_units, 100.0)
+            tier1_charge = round(tier1_units * 4.75, 2)
             slab_breakdown.append({
-                "slab_range": s["label"],
-                "units_in_slab": round(units_in_slab, 2),
-                "rate_per_unit_inr": s["rate"],
-                "charge_inr": charge,
+                "slab_range": "0 - 100 Units (BESCOM LT-2)",
+                "units_in_slab": round(tier1_units, 2),
+                "rate_per_unit_inr": 4.75,
+                "charge_inr": tier1_charge,
             })
-            rem -= units_in_slab
-            prev_limit = s["max"]
-        if rem <= 0:
-            break
+            tier2_units = monthly_units - 100.0
+            tier2_charge = round(tier2_units * 7.00, 2)
+            slab_breakdown.append({
+                "slab_range": "Above 100 Units (BESCOM LT-2)",
+                "units_in_slab": round(tier2_units, 2),
+                "rate_per_unit_inr": 7.00,
+                "charge_inr": tier2_charge,
+            })
+            energy_charges = round(tier1_charge + tier2_charge, 2)
+            fixed_charges = round(110.0 * max(1.0, sanctioned_load_kw), 2)
+            duty = round(energy_charges * 0.09, 2)  # 9% Karnataka Electricity Duty
+            total_bill = round(energy_charges + fixed_charges + duty, 2)
+            subsidy_note = "Exceeds 200-unit Gruha Jyothi threshold. Standard BESCOM LT-2 commercial-domestic tariff applied."
+    else:
+        # Uttar Pradesh (UPPCL) Telescopic Progressive Slabs
+        grid_emission_factor = CEA_GRID_EMISSION_FACTOR  # 0.716 kg CO2/kWh
+        discom_name = "UPPCL (UPERC Tariff Order LMV-1 Domestic)"
+        subsidy_note = "Telescopic progressive slab rates applied under UPERC Rate Schedule LMV-1."
+        slabs = [
+            {"max": 100.0, "rate": 3.35, "label": "0 - 100 Units"},
+            {"max": 150.0, "rate": 3.85, "label": "101 - 150 Units"},
+            {"max": 300.0, "rate": 5.00, "label": "151 - 300 Units"},
+            {"max": float("inf"), "rate": 6.50, "label": "Above 300 Units"},
+        ]
 
-    fixed_charges = round(110.0 * max(1.0, sanctioned_load_kw), 2)
-    duty = round(energy_charges * 0.05, 2)
-    total_bill = round(energy_charges + fixed_charges + duty, 2)
+        rem = monthly_units
+        prev_limit = 0.0
+        slab_breakdown = []
+        energy_charges = 0.0
+
+        for s in slabs:
+            capacity = s["max"] - prev_limit
+            units_in_slab = min(rem, capacity)
+            if units_in_slab > 0:
+                charge = round(units_in_slab * s["rate"], 2)
+                energy_charges += charge
+                slab_breakdown.append({
+                    "slab_range": s["label"],
+                    "units_in_slab": round(units_in_slab, 2),
+                    "rate_per_unit_inr": s["rate"],
+                    "charge_inr": charge,
+                })
+                rem -= units_in_slab
+                prev_limit = s["max"]
+            if rem <= 0:
+                break
+
+        fixed_charges = round(110.0 * max(1.0, sanctioned_load_kw), 2)
+        duty = round(energy_charges * 0.05, 2)
+        total_bill = round(energy_charges + fixed_charges + duty, 2)
+
     daily_units = round(monthly_units / 30.0, 2)
     effective_rate = round(total_bill / monthly_units, 2) if monthly_units > 0 else 0.0
 
-    monthly_carbon = round(monthly_units * CEA_GRID_EMISSION_FACTOR, 2)
-    daily_carbon = round(daily_units * CEA_GRID_EMISSION_FACTOR, 2)
+    monthly_carbon = round(monthly_units * grid_emission_factor, 2)
+    daily_carbon = round(daily_units * grid_emission_factor, 2)
 
     if daily_units <= 3.5:
         grade, score, note = "A+", 95, "Optimal Efficiency"
@@ -276,12 +362,16 @@ def calculate_indian_electricity_bill(monthly_units: float, sanctioned_load_kw: 
     return {
         "monthly_units": round(monthly_units, 2),
         "daily_units": daily_units,
+        "state": state_code,
+        "discom_name": discom_name,
+        "subsidy_note": subsidy_note,
         "slab_breakdown": slab_breakdown,
         "energy_charges_inr": round(energy_charges, 2),
         "fixed_charges_inr": fixed_charges,
         "electricity_duty_inr": duty,
         "total_bill_inr": total_bill,
         "effective_rate_per_unit": effective_rate,
+        "grid_emission_factor": grid_emission_factor,
         "monthly_carbon_kg": monthly_carbon,
         "daily_carbon_kg": daily_carbon,
         "efficiency_grade": grade,
@@ -293,7 +383,7 @@ def calculate_indian_electricity_bill(monthly_units: float, sanctioned_load_kw: 
 class BillUnitsRequest(BaseModel):
     monthly_units: float = Field(..., gt=0.0, le=10000.0, description="Monthly electricity bill units (1 Unit = 1 kWh)")
     sanctioned_load_kw: float = Field(1.0, ge=1.0, le=50.0, description="Sanctioned domestic load in kW")
-    state: str = Field("UP", description="Tariff state (UP for Uttar Pradesh UPPCL baseline)")
+    state: Optional[str] = Field("UP", description="State for tariff calculation: 'UP' (UPPCL) or 'KA' (Karnataka BESCOM / Gruha Jyothi)")
 
 
 def generate_recommendations(
@@ -846,7 +936,15 @@ def calculate_bill_from_units(req: BillUnitsRequest):
     )
 
     # Determine tailored subsidy recommendation
-    if req.monthly_units >= 250:
+    state_code = (req.state or "UP").strip().upper()
+    if state_code in ["KA", "KARNATAKA", "BESCOM"]:
+        if req.monthly_units <= 200:
+            matched = [s for s in INDIAN_GOVERNMENT_SCHEMES if s["id"] == "gruha-jyothi"][0]
+            advice = "Your consumption is under 200 units/month, qualifying for 100% free electricity under the Karnataka Gruha Jyothi scheme. Register your BESCOM Account ID on the Seva Sindhu portal."
+        else:
+            matched = INDIAN_GOVERNMENT_SCHEMES[0]  # PM Surya Ghar
+            advice = "Your monthly consumption exceeds the 200-unit Gruha Jyothi limit. A 2-3 kW rooftop solar system under PM Surya Ghar can offset your BESCOM bill completely."
+    elif req.monthly_units >= 250:
         matched = INDIAN_GOVERNMENT_SCHEMES[0]  # PM Surya Ghar 3 kW
         advice = "Your monthly consumption exceeds 250 units. A 2.5 to 3 kW rooftop solar system under PM Surya Ghar qualifies for Rs 78,000 Central CFA + Rs 30,000 UP State subsidy, reducing your electricity bill to zero."
     elif req.monthly_units >= 150:

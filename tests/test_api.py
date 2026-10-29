@@ -197,6 +197,36 @@ def test_calculate_bill_from_units_endpoint():
     assert "PM Surya Ghar" in data["matched_scheme"]["name"]
 
 
+def test_calculate_bill_karnataka_gruha_jyothi():
+    # Test 150 units in Karnataka (eligible for 100% free Gruha Jyothi lifeline)
+    payload = {
+        "monthly_units": 150.0,
+        "sanctioned_load_kw": 1.0,
+        "state": "KA",
+    }
+    response = client.post("/api/billing/calculate-units", json=payload)
+    assert response.status_code == 200
+    data = response.json()
+    assert data["monthly_units"] == 150.0
+    assert data["total_bill_inr"] == 0.0  # 100% subsidized under Gruha Jyothi
+    assert "Gruha Jyothi" in data["subsidy_note"]
+    assert data["grid_emission_factor"] == 0.620  # Southern Regional clean energy factor
+    assert "matched_scheme" in data
+    assert "Gruha Jyothi" in data["matched_scheme"]["name"]
+
+    # Test 250 units in Karnataka (exceeds 200 units threshold -> billed under standard BESCOM LT-2)
+    payload_over = {
+        "monthly_units": 250.0,
+        "sanctioned_load_kw": 1.0,
+        "state": "KA",
+    }
+    response_over = client.post("/api/billing/calculate-units", json=payload_over)
+    assert response_over.status_code == 200
+    data_over = response_over.json()
+    assert data_over["total_bill_inr"] > 0.0
+    assert "BESCOM" in data_over["discom_name"]
+
+
 def test_readiness_probe_endpoint():
     response = client.get("/ready")
     assert response.status_code == 200

@@ -6,7 +6,7 @@
 [![Docker Containerized](https://img.shields.io/badge/Docker-Ready-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
 [![MLflow Model Registry](https://img.shields.io/badge/MLflow-Model%20Registry-0194E2?logo=mlflow&logoColor=white)](https://mlflow.org/)
 [![DVC Versioning](https://img.shields.io/badge/DVC-Data%20Versioning-945DD6?logo=data-version-control&logoColor=white)](https://dvc.org/)
-[![Tests Passed](https://img.shields.io/badge/Tests-29%20Passed-brightgreen)](tests/)
+[![Tests Passed](https://img.shields.io/badge/Tests-30%20Passed-brightgreen)](tests/)
 [![License MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 An enterprise-grade, end-to-end MLOps platform for forecasting daily electricity consumption of Indian households using real smart-meter telemetry, and converting predictions into official Central Electricity Authority (CEA) carbon emissions (kg CO2e), telescopic domestic billing tiers, and solar subsidy matchmaking.
@@ -119,7 +119,7 @@ docker compose up -d
 
 ### 3. Run Verification & Quality Gates
 ```bash
-# Execute all 29 unit, integration, model-risk, and latency tests:
+# Execute all 30 unit, integration, model-risk, and latency tests:
 make test
 
 # Verify automated model quality gates:
