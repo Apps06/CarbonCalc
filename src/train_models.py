@@ -1,15 +1,22 @@
+import json
+import os
 from pathlib import Path
 
+import joblib
 import mlflow
 import mlflow.sklearn
 import pandas as pd
+
+from dotenv import load_dotenv
 from sklearn.dummy import DummyRegressor
-from sklearn.ensemble import RandomForestRegressor, GradientBoostingRegressor
-from sklearn.metrics import mean_absolute_error, mean_squared_error
+from sklearn.ensemble import GradientBoostingRegressor, RandomForestRegressor
+from sklearn.linear_model import Ridge
+from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 
 DATA_FILE = Path("data/processed/br28_features.csv")
 REPORT_DIR = Path("reports/models")
 RESULTS_FILE = REPORT_DIR / "model_comparison.csv"
+MODEL_DIR = Path("models")
 
 FEATURE_COLUMNS = [
     "lag_1",
@@ -37,6 +44,10 @@ def main():
         "Mean baseline": (
             DummyRegressor(strategy="mean"),
             {"strategy": "mean"},
+        ),
+        "Ridge Regression": (
+            Ridge(alpha=1.0, random_state=42),
+            {"alpha": 1.0, "random_state": 42},
         ),
         "Random Forest": (
             RandomForestRegressor(
@@ -70,12 +81,17 @@ def main():
     }
 
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
+    MODEL_DIR.mkdir(parents=True, exist_ok=True)
 
-    mlflow.set_tracking_uri("sqlite:///mlflow.db")
-    
+    load_dotenv()
+
+    mlflow_tracking_uri = os.getenv("MLFLOW_TRACKING_URI", "sqlite:///mlflow.db")
+
+    mlflow.set_tracking_uri(mlflow_tracking_uri)
     mlflow.set_experiment("CarbonCalc-BR28-Forecasting")
 
     results = []
+    trained_models = {}
 
     print(f"Training rows: {len(X_train)}")
     print(f"Testing rows:  {len(X_test)}")
@@ -91,46 +107,79 @@ def main():
             mlflow.log_param("target", TARGET_COLUMN)
             mlflow.log_param("train_rows", len(X_train))
             mlflow.log_param("test_rows", len(X_test))
-            mlflow.log_param(
-                "test_start", str(df["date"].iloc[split_index].date())
-            )
-            mlflow.log_param(
-                "test_end", str(df["date"].iloc[-1].date())
-            )
+            mlflow.log_param("test_start", str(df["date"].iloc[split_index].date()))
+            mlflow.log_param("test_end", str(df["date"].iloc[-1].date()))
 
             model.fit(X_train, y_train)
             predictions = model.predict(X_test)
 
             mae = mean_absolute_error(y_test, predictions)
             rmse = mean_squared_error(y_test, predictions) ** 0.5
+            r2 = r2_score(y_test, predictions)
 
             mlflow.log_metric("mae_kwh", mae)
             mlflow.log_metric("rmse_kwh", rmse)
+            mlflow.log_metric("r2_score", r2)
 
-            # Save model artefacts so a run can be inspected later.
-            # mlflow.sklearn.log_model(
-            #     model,
-            #     name="model",
-            #     input_example=X_train.head(3),
-            # )
+            # Log model artifact to MLflow
+            try:
+                mlflow.sklearn.log_model(
+                    sk_model=model,
+                    artifact_path="model",
+                    input_example=X_train.head(3),
+                )
+            except Exception as e:
+                print(f"  Note: MLflow model logging warning: {e}")
 
-            results.append({
-                "model": name,
-                "mae_kwh": mae,
-                "rmse_kwh": rmse,
-            })
+            results.append(
+                {
+                    "model": name,
+                    "mae_kwh": mae,
+                    "rmse_kwh": rmse,
+                    "r2_score": r2,
+                }
+            )
+            trained_models[name] = model
 
             print(f"\n{name}")
             print(f"  MAE:  {mae:.3f} kWh")
             print(f"  RMSE: {rmse:.3f} kWh")
+            print(f"  R²:   {r2:.3f}")
             print(f"  MLflow run ID: {mlflow.active_run().info.run_id}")
 
     results_df = pd.DataFrame(results).sort_values("mae_kwh")
     results_df.to_csv(RESULTS_FILE, index=False)
 
+    champion_name = results_df.iloc[0]["model"]
+    champion_model = trained_models[champion_name]
+    champion_path = MODEL_DIR / "champion_model.joblib"
+    joblib.dump(champion_model, champion_path)
+
+    metadata = {
+        "champion_model": champion_name,
+        "metrics": {
+            "mae_kwh": float(results_df.iloc[0]["mae_kwh"]),
+            "rmse_kwh": float(results_df.iloc[0]["rmse_kwh"]),
+            "r2_score": float(results_df.iloc[0]["r2_score"]),
+        },
+        "feature_columns": FEATURE_COLUMNS,
+        "target_column": TARGET_COLUMN,
+        "train_rows": len(X_train),
+        "test_rows": len(X_test),
+        "test_start": str(df["date"].iloc[split_index].date()),
+        "test_end": str(df["date"].iloc[-1].date()),
+        "champion_file": str(champion_path.name),
+    }
+
+    metadata_path = MODEL_DIR / "model_metadata.json"
+    with open(metadata_path, "w") as f:
+        json.dump(metadata, f, indent=2)
+
     print("\n=== Model comparison ===")
     print(results_df.to_string(index=False))
     print(f"\nResults saved to: {RESULTS_FILE}")
+    print(f"Champion model saved to: {champion_path}")
+    print(f"Model metadata saved to: {metadata_path}")
     print("MLflow experiment: CarbonCalc-BR28-Forecasting")
 
 
