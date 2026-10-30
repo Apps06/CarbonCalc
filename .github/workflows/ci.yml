@@ -34,6 +34,18 @@ jobs:
         run: |
           grep -v '^pywin32==' requirements.txt > requirements-ci.txt
           pip install -r requirements-ci.txt
+            - name: Install DVC
+        run: pip install "dvc[http]"
 
+      - name: Pull DVC data
+        env:
+          DAGSHUB_USERNAME: ${{ secrets.DAGSHUB_USERNAME }}
+          DAGSHUB_TOKEN: ${{ secrets.DAGSHUB_TOKEN }}
+        run: |
+          dvc remote modify origin auth basic --local
+          dvc remote modify origin user "$DAGSHUB_USERNAME" --local
+          dvc remote modify origin password "$DAGSHUB_TOKEN" --local
+          dvc pull -r origin
+          
       - name: Run test suite
         run: python -m pytest tests/ -v
