@@ -29,3 +29,5 @@ CarbonCALC/
 extracted_data/
 dataverse_files.zip
 train_output.txt
+
+.env

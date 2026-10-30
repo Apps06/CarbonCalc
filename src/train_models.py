@@ -1,10 +1,13 @@
 import json
+import os
 from pathlib import Path
 
 import joblib
 import mlflow
 import mlflow.sklearn
 import pandas as pd
+
+from dotenv import load_dotenv
 from sklearn.dummy import DummyRegressor
 from sklearn.ensemble import GradientBoostingRegressor, RandomForestRegressor
 from sklearn.linear_model import Ridge
@@ -80,7 +83,11 @@ def main():
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
     MODEL_DIR.mkdir(parents=True, exist_ok=True)
 
-    mlflow.set_tracking_uri("sqlite:///mlflow.db")
+    load_dotenv()
+
+    mlflow_tracking_uri = os.getenv("MLFLOW_TRACKING_URI", "sqlite:///mlflow.db")
+
+    mlflow.set_tracking_uri(mlflow_tracking_uri)
     mlflow.set_experiment("CarbonCalc-BR28-Forecasting")
 
     results = []
@@ -100,12 +107,8 @@ def main():
             mlflow.log_param("target", TARGET_COLUMN)
             mlflow.log_param("train_rows", len(X_train))
             mlflow.log_param("test_rows", len(X_test))
-            mlflow.log_param(
-                "test_start", str(df["date"].iloc[split_index].date())
-            )
-            mlflow.log_param(
-                "test_end", str(df["date"].iloc[-1].date())
-            )
+            mlflow.log_param("test_start", str(df["date"].iloc[split_index].date()))
+            mlflow.log_param("test_end", str(df["date"].iloc[-1].date()))
 
             model.fit(X_train, y_train)
             predictions = model.predict(X_test)
@@ -128,12 +131,14 @@ def main():
             except Exception as e:
                 print(f"  Note: MLflow model logging warning: {e}")
 
-            results.append({
-                "model": name,
-                "mae_kwh": mae,
-                "rmse_kwh": rmse,
-                "r2_score": r2,
-            })
+            results.append(
+                {
+                    "model": name,
+                    "mae_kwh": mae,
+                    "rmse_kwh": rmse,
+                    "r2_score": r2,
+                }
+            )
             trained_models[name] = model
 
             print(f"\n{name}")
