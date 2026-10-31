@@ -21,7 +21,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Install Python dependencies first for layer caching
 COPY requirements.txt .
 RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir -r requirements.txt
+    grep -v '^pywin32' requirements.txt > reqs.txt && \
+    pip install --no-cache-dir -r reqs.txt && \
+    rm reqs.txt
 
 # Copy application source code and artifacts
 COPY backend/ ./backend/
