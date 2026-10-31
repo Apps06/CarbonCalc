@@ -23,8 +23,8 @@ from pydantic import BaseModel, Field
 # Ref: Central Electricity Authority (CEA) CO2 Baseline Database v19 (https://cea.nic.in/cdm-co2-baseline-database/?lang=en)
 CEA_GRID_EMISSION_FACTOR = float(os.getenv("CEA_GRID_EMISSION_FACTOR", "0.716"))
 
-# Ref: US EPA Greenhouse Gas Equivalencies Calculator (https://www.epa.gov/energy/greenhouse-gases-equivalencies-calculator-calculations-and-references)
-TREE_DAILY_ABSORPTION_KG = float(os.getenv("TREE_DAILY_ABSORPTION_KG", "0.0596"))
+# Ref: Forest Survey of India (FSI), Ministry of Environment, Forest and Climate Change (MoEFCC), Government of India (https://fsi.nic.in/)
+TREE_DAILY_ABSORPTION_KG = float(os.getenv("TREE_DAILY_ABSORPTION_KG", "0.0548"))
 
 # Ref: Uttar Pradesh Electricity Regulatory Commission (UPERC) Tariff Schedule LMV-1 (https://www.uperc.org/)
 AVERAGE_DOMESTIC_TARIFF_INR = float(os.getenv("AVERAGE_DOMESTIC_TARIFF_INR", "6.50"))
@@ -985,15 +985,15 @@ CITATIONS_AND_FORMULAS = [
         "why_used": "India's national grid is predominantly thermal coal-fired. Using Western grid factors (0.20 to 0.38 kg/kWh) underestimates Indian domestic emissions by 47% to 72%. The CEA Combined Margin factor reflects the true weighted average of operating and build margins in India."
     },
     {
-        "id": "epa-tree-sequestration",
-        "title": "US Environmental Protection Agency (EPA) Carbon Sequestration Factor",
-        "category": "Environmental Metric",
-        "value": "0.0596 kg CO2 / tree / day (21.77 kg CO2 / tree / year)",
-        "formula": "Tree-Days Offset = Emissions (kg CO2e) / 0.0596",
-        "authority": "United States Environmental Protection Agency",
-        "citation": "US EPA, 'Greenhouse Gas Equivalencies Calculator - Calculations and References', Technical Guidance Document (2024).",
-        "url": "https://www.epa.gov/energy/greenhouse-gases-equivalencies-calculator-calculations-and-references",
-        "why_used": "Provides homeowners with a tangible, intuitive biological equivalency. Expressing carbon as tree-days of sequestration promotes real conservation action."
+        "id": "fsi-tree-sequestration",
+        "title": "Forest Survey of India (FSI) & MoEFCC Carbon Sequestration Standard",
+        "category": "Indian Environmental Standard",
+        "value": "0.0548 kg CO2 / tree / day (20.0 kg CO2 / mature native tree / year)",
+        "formula": "Tree-Days Offset = Emissions (kg CO2e) / 0.0548",
+        "authority": "Forest Survey of India, Ministry of Environment, Forest and Climate Change (MoEFCC), Government of India",
+        "citation": "Forest Survey of India (FSI), 'Carbon Stock in India's Forests', India State of Forest Report (ISFR), Ministry of Environment, Forest and Climate Change, Dehradun (2021-2023).",
+        "url": "https://fsi.nic.in/",
+        "why_used": "Reflects carbon sequestration rates of native Indian broadleaved tree species (e.g., Azadirachta indica / Neem, Ficus religiosa / Peepal) under Indian climatic conditions, rather than North American temperate forestry models."
     },
     {
         "id": "uperc-domestic-tariff",

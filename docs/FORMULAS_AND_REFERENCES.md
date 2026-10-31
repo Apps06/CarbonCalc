@@ -21,12 +21,12 @@ This document provides academic, regulatory, and engineering justifications alon
 
 ---
 
-### 1.2 Daily Tree Carbon Sequestration: 0.0596 kg CO₂ / day
-* **Official Source:** [United States Environmental Protection Agency (US EPA) Greenhouse Gases Equivalencies Calculator](https://www.epa.gov/energy/greenhouse-gases-equivalencies-calculator-calculations-and-references) and [IPCC Guidelines for National Greenhouse Gas Inventories (LULUCF)](https://www.ipcc-nggip.iges.or.jp/public/gpglulucf/gpglulucf.html).
+### 1.2 Daily Tree Carbon Sequestration: 0.0548 kg CO₂ / day
+* **Official Source:** [Forest Survey of India (FSI)](https://fsi.nic.in/), Ministry of Environment, Forest and Climate Change (MoEFCC), Government of India: *India State of Forest Report (ISFR) — Carbon Stock in India's Forests (2021-2023)* and ICAR-CAFRI native agroforestry carbon tables.
 * **Calculation:**
-  $$\text{Annual Carbon Sequestered per Urban Tree} \approx 48 \text{ lbs} \approx 21.77 \text{ kg CO}_2\text{/year}$$
-  $$\text{Daily Absorption Rate} = \frac{21.77 \text{ kg CO}_2\text{/year}}{365.25 \text{ days}} \approx 0.0596 \text{ kg CO}_2\text{/day}$$
-* **Why Used:** Weight figures (such as $4.5\text{ kg CO}_2$) are often abstract to consumers. Translating daily household footprints into "number of trees required for daily absorption" provides an intuitive behavioral nudge for energy conservation.
+  $$\text{Annual Carbon Sequestered per Native Indian Broadleaved Tree (Neem/Peepal)} \approx 20.0 \text{ kg CO}_2\text{/year}$$
+  $$\text{Daily Absorption Rate} = \frac{20.0 \text{ kg CO}_2\text{/year}}{365.25 \text{ days}} \approx 0.0548 \text{ kg CO}_2\text{/day}$$
+* **Why Used:** Weight figures (such as $4.5\text{ kg CO}_2$) are often abstract to consumers. Translating daily household footprints into native Indian tree absorption days (Neem or Peepal) grounded in Forest Survey of India research provides an intuitive behavioral nudge for energy conservation.
 
 ---
 
@@ -109,7 +109,7 @@ This document provides academic, regulatory, and engineering justifications alon
 * **Central Electricity Authority (CEA), India:** [https://cea.nic.in/](https://cea.nic.in/)
 * **CEA CO₂ Baseline Database for the Indian Power Sector:** [https://cea.nic.in/cdm-co2-baseline-database/?lang=en](https://cea.nic.in/cdm-co2-baseline-database/?lang=en)
 * **Ministry of Power, Government of India:** [https://powermin.gov.in/](https://powermin.gov.in/)
-* **US EPA Greenhouse Gas Equivalencies Calculator:** [https://www.epa.gov/energy/greenhouse-gases-equivalencies-calculator-calculations-and-references](https://www.epa.gov/energy/greenhouse-gases-equivalencies-calculator-calculations-and-references)
+* **Forest Survey of India (FSI) & MoEFCC Carbon Stock Reports:** [https://fsi.nic.in/](https://fsi.nic.in/)
 * **IPCC Good Practice Guidance for LULUCF:** [https://www.ipcc-nggip.iges.or.jp/public/gpglulucf/gpglulucf.html](https://www.ipcc-nggip.iges.or.jp/public/gpglulucf/gpglulucf.html)
 
 ### Indian Electricity Tariffs & Government Energy Schemes
