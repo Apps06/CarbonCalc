@@ -22,6 +22,7 @@ import joblib
 import mlflow
 import mlflow.sklearn
 import pandas as pd
+
 from sklearn.dummy import DummyRegressor
 from sklearn.ensemble import GradientBoostingRegressor, RandomForestRegressor
 from sklearn.linear_model import Ridge
@@ -124,12 +125,8 @@ def main():
             mlflow.log_param("target", TARGET_COLUMN)
             mlflow.log_param("train_rows", len(X_train))
             mlflow.log_param("test_rows", len(X_test))
-            mlflow.log_param(
-                "test_start", str(df["date"].iloc[split_index].date())
-            )
-            mlflow.log_param(
-                "test_end", str(df["date"].iloc[-1].date())
-            )
+            mlflow.log_param("test_start", str(df["date"].iloc[split_index].date()))
+            mlflow.log_param("test_end", str(df["date"].iloc[-1].date()))
 
             model.fit(X_train, y_train)
             predictions = model.predict(X_test)

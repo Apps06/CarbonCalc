@@ -6,41 +6,60 @@ on:
   pull_request:
     branches: [ main, demo-integration ]
 
+permissions:
+  contents: read
+
 jobs:
   test-and-validate:
     name: Model Quality & Integration Tests
     runs-on: ubuntu-latest
 
     steps:
-    - name: Checkout repository
-      uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-    - name: Set up Python 3.12
-      uses: actions/setup-python@v5
-      with:
-        python-version: "3.12"
-        cache: "pip"
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
 
-    - name: Install dependencies
-      run: |
-        python -m pip install --upgrade pip
-        pip install -r requirements.txt
+      - name: Upgrade pip
+        run: python -m pip install --upgrade pip
 
-    - name: Run comprehensive test suite
-      run: |
-        pytest tests/ -v --durations=10
+      - name: Install dependencies
+        run: |
+          grep -v '^pywin32==' requirements.txt > requirements-ci.txt
+          pip install -r requirements-ci.txt
+          pip install "dvc[http]"
 
-    - name: Verify Model Quality Gate compliance
-      run: |
-        python3 -c "
-        import json
-        with open('models/model_metadata.json', 'r') as f:
-            meta = json.load(f)
-        qg = meta.get('quality_gate', {})
-        print('Quality Gate Status:', qg.get('status'))
-        assert qg.get('status') == 'PASSED', f'Quality gate failed: {qg}'
-        print('All model quality thresholds verified successfully.')
-        "
+      - name: Pull DVC data from DagsHub
+        if: env.DAGSHUB_TOKEN != ''
+        env:
+          DAGSHUB_USERNAME: ${{ secrets.DAGSHUB_USERNAME }}
+          DAGSHUB_TOKEN: ${{ secrets.DAGSHUB_TOKEN }}
+        run: |
+          dvc remote modify origin auth basic --local
+          dvc remote modify origin user "$DAGSHUB_USERNAME" --local
+          dvc remote modify origin password "$DAGSHUB_TOKEN" --local
+          dvc pull -r origin
+
+      - name: Run comprehensive test suite
+        run: |
+          pytest tests/ -v --durations=10
+
+      - name: Verify Model Quality Gate compliance
+        run: |
+          python3 -c "
+          import json
+          with open('models/model_metadata.json', 'r') as f:
+              meta = json.load(f)
+          qg = meta.get('quality_gate', {})
+          print('Quality Gate Status:', qg.get('status'))
+          assert qg.get('status') == 'PASSED', f'Quality gate failed: {qg}'
+          print('All model quality thresholds verified successfully.')
+          "
 
   docker-build:
     name: Docker Container Build Check
@@ -48,16 +67,16 @@ jobs:
     needs: test-and-validate
 
     steps:
-    - name: Checkout repository
-      uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-    - name: Set up Docker Buildx
-      uses: docker/setup-buildx-action@v3
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
 
-    - name: Build Docker image
-      uses: docker/build-push-action@v5
-      with:
-        context: .
-        file: ./Dockerfile
-        push: false
-        tags: carboncalc:test
+      - name: Build Docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./Dockerfile
+          push: false
+          tags: carboncalc:test
