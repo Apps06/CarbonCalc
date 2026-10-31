@@ -136,12 +136,11 @@ make demo
 
 ## Technical Documentation Index
 
-- [**docs/PHASE_2_PRODUCTIONIZATION_AND_DEPLOYMENT.md**](docs/PHASE_2_PRODUCTIONIZATION_AND_DEPLOYMENT.md): Master Phase 2 technical defense report, architecture decisions, and deliverables.
+- [**docs/PHASE_2_PRODUCTIONIZATION_AND_DEPLOYMENT.md**](docs/PHASE_2_PRODUCTIONIZATION_AND_DEPLOYMENT.md): Master Phase 2 technical defense report, architecture decisions, discoveries, and deliverables.
 - [**docs/MODEL_CARD.md**](docs/MODEL_CARD.md): Google-standard Model Card for Ridge Champion model, inputs, intended use, and limitations.
 - [**docs/RISK_ASSESSMENT.md**](docs/RISK_ASSESSMENT.md): Operational Model-Risk & AI Safety Matrix (6 failure modes, clamp safeguards, drift triggers).
 - [**docs/DEPLOYMENT_GUIDE.md**](docs/DEPLOYMENT_GUIDE.md): Complete cloud deployment guide (Render, Hugging Face, ngrok, and local Wi-Fi).
 - [**docs/FORMULAS_AND_REFERENCES.md**](docs/FORMULAS_AND_REFERENCES.md): Mathematical derivations (Ridge L2 shrinkage, KS test, CEA grid factors, FSI tree offset, UPERC and KERC statutory tariffs).
-- [**docs/EVALUATION_PRESENTATION_GUIDE.md**](docs/EVALUATION_PRESENTATION_GUIDE.md): Master script for faculty evaluations, live demo walkthroughs, and viva question-and-answer preparation.
 - [**docs/dataset_card.md**](docs/dataset_card.md): Comprehensive dataset card, sensor sampling methodology, and license terms.
 
 ---

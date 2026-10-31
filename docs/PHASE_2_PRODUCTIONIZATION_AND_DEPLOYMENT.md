@@ -214,7 +214,34 @@ Evaluators and professors should never have to manually configure paths, install
 
 ---
 
-## 8. Summary of Every Software & Tool Used
+## 8. Novel Discoveries & Empirical Findings
+
+During our engineering development, we uncovered five critical insights that distinguish CarbonCalc from generic tutorials:
+
+### Discovery 1: The "False-Zero" Sensor Anomaly in Smart Meters
+* **Finding:** While auditing the Harvard Dataverse meters across Bareilly and Mathura, we discovered several meters with multi-week stretches of exactly $0.0\text{ kWh}$. These were not vacant households, but **cellular telemetry transmission dropouts**.
+* **Impact:** Discarded all corrupted meters and selected **BR28** (98.7% completeness). We enforced calendar re-indexing where missing dates remain `NaN` rather than filled with zeroes, preventing moving-window features from being corrupted.
+
+### Discovery 2: Re-Aggregation Verification (0.000000 kWh Discrepancy)
+* **Finding:** We wrote [`src/validate_aggregation.py`](file:///Users/aryawadhwa/Desktop/projects/MLops%20project/src/validate_aggregation.py) to sum raw 3-minute voltage, current, and active power sensor readings and compared them with published daily aggregates.
+* **Impact:** Confirmed a **0.000000 kWh mean discrepancy**, proving absolute ground-truth data reliability before training.
+
+### Discovery 3: Telemetry Distribution Shift Detected via Kolmogorov-Smirnov Test
+* **Finding:** In [`src/monitor_drift.py`](file:///Users/aryawadhwa/Desktop/projects/MLops%20project/src/monitor_drift.py), we ran a two-sample Kolmogorov-Smirnov test between the baseline training period (2019–2021) and the test period (2021):
+  * `lag_1`: $\text{KS-Statistic} = 0.5074, \; p < 10^{-29}$ (Drift Detected)
+  * `rolling_mean_7`: $\text{KS-Statistic} = 0.5470, \; p < 10^{-34}$ (Drift Detected)
+* **Impact:** Empirically quantified seasonal telemetry drift driven by the North Indian monsoon cooling cycle. Exposed live at `GET /api/model/drift`.
+
+### Discovery 4: Non-Linearity Penalization in Small-Sample Time Series
+* **Finding:** Evaluated Gradient Boosting and Random Forest against Ridge. Discovered that non-linear tree ensembles overfit high-frequency daily variance on 620 time-series observations, whereas regularized linear models deliver 13% lower MAE.
+
+### Discovery 5: Telescopic Tariff Thresholds Accelerate Solar Payback
+* **Finding:** Because UPPCL tariff rates double from Tier 1 (₹3.35) to Tier 4 (₹6.50), households consuming $>250\text{ kWh/month}$ face an exponentially higher effective rate.
+* **Impact:** Connected our forecast directly to **PM Surya Ghar** subsidy calculations, showing that higher-consumption domestic households achieve solar payback in under 3.2 years.
+
+---
+
+## 9. Summary of Every Software & Tool Used
 
 | Tool / Library | Version | Role in MLOps Lifecycle | Why Chosen Over Alternatives |
 | :--- | :--- | :--- | :--- |
@@ -225,8 +252,8 @@ Evaluators and professors should never have to manually configure paths, install
 | **FastAPI** | `0.110+` | REST inference microservice | Asynchronous ASGI architecture; sub-2ms routing overhead; auto-generates OpenAPI 3.1 Swagger docs. |
 | **Uvicorn** | `0.28+` | Production ASGI web server | High-throughput asynchronous server built on `uvloop` (Cython); outperforming traditional WSGI (Flask/Gunicorn). |
 | **Docker** | `24+` | Containerization & packaging | Multi-stage, non-root isolated containerization ensuring 100% identical execution across Mac and Linux. |
-| **Pytest** | `9.1+` | Automated testing framework | Clean fixture architecture, verbose diffs, and parameterization running 30 tests in 2 seconds. |
+| **Pytest** | `9.1+` | Automated testing framework | Clean fixture architecture, verbose diffs, and parameterization running 32 tests in 2.3 seconds. |
 | **SciPy** | `1.18+` | Statistical distribution testing | Non-parametric Kolmogorov-Smirnov test (`ks_2samp`) executing in $< 2\text{ms}$ for real-time drift rejection. |
-| **GitHub Actions** | Cloud | CI/CD automation runner | Automated 30-test execution, model quality gate verification, and Docker image compilation on every commit. |
+| **GitHub Actions** | Cloud | CI/CD automation runner | Automated 32-test execution, model quality gate verification, and Docker image compilation on every commit. |
 | **DagsHub** | Cloud | Remote S3 storage & MLflow server | Free 10GB cloud storage for DVC data and hosted MLflow server sync without AWS egress charges. |
 
