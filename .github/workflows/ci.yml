@@ -35,7 +35,8 @@ jobs:
           pip install "dvc[http]"
 
       - name: Pull DVC data from DagsHub
-        if: env.DAGSHUB_TOKEN != ''
+        if: ${{ secrets.DAGSHUB_TOKEN != '' }}
+        continue-on-error: true
         env:
           DAGSHUB_USERNAME: ${{ secrets.DAGSHUB_USERNAME }}
           DAGSHUB_TOKEN: ${{ secrets.DAGSHUB_TOKEN }}
