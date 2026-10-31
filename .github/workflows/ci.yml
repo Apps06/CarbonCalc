@@ -35,16 +35,19 @@ jobs:
           pip install "dvc[http]"
 
       - name: Pull DVC data from DagsHub
-        if: ${{ secrets.DAGSHUB_TOKEN != '' }}
         continue-on-error: true
         env:
           DAGSHUB_USERNAME: ${{ secrets.DAGSHUB_USERNAME }}
           DAGSHUB_TOKEN: ${{ secrets.DAGSHUB_TOKEN }}
         run: |
-          dvc remote modify origin auth basic --local
-          dvc remote modify origin user "$DAGSHUB_USERNAME" --local
-          dvc remote modify origin password "$DAGSHUB_TOKEN" --local
-          dvc pull -r origin
+          if [ -n "$DAGSHUB_TOKEN" ]; then
+            dvc remote modify origin auth basic --local
+            dvc remote modify origin user "$DAGSHUB_USERNAME" --local
+            dvc remote modify origin password "$DAGSHUB_TOKEN" --local
+            dvc pull -r origin
+          else
+            echo "No DAGSHUB_TOKEN provided; using checked-in dataset."
+          fi
 
       - name: Run comprehensive test suite
         run: |
