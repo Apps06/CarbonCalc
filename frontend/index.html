@@ -45,6 +45,20 @@
             </svg>
             Model Showcase
           </button>
+          <button type="button" class="banner-api-link banner-demo-btn" id="openCitationsBtn" style="background:rgba(255,255,255,0.12);">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;margin-right:4px;">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            </svg>
+            Formulas &amp; Sources
+          </button>
+          <button type="button" class="banner-api-link banner-demo-btn" id="openDeviceBtn" style="background:#15803d; border-color:#16a34a; color:#fff; font-weight:600;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;margin-right:4px;">
+              <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+              <line x1="12" y1="18" x2="12.01" y2="18"></line>
+            </svg>
+            Open on Phone
+          </button>
           <span class="banner-status-badge">
             <span class="status-dot"></span> Bareilly BR28 · Harvard Dataverse
           </span>
@@ -537,6 +551,54 @@
       <div class="modal-body">
         <div class="schemes-catalog-grid" id="schemesCatalogGrid">
           <!-- Rendered dynamically from backend /api/schemes -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Regulatory Orders, Formulations & Academic Citations Modal -->
+  <div class="modal-backdrop hidden" id="citationsModal">
+    <div class="modal-card modal-large">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title">Regulatory Orders, Mathematical Formulations &amp; Citations</h3>
+          <p class="modal-subtitle">Complete transparent attribution for every emission factor, tariff slab, and mathematical formula used in CarbonCalc.</p>
+        </div>
+        <button type="button" class="modal-close-btn" id="closeCitationsModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="citationsList">
+          <!-- Rendered dynamically from backend /api/citations -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile / Tablet Device Demonstration Modal -->
+  <div class="modal-backdrop hidden" id="deviceModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title">Open on Mobile Phone or Tablet</h3>
+          <p class="modal-subtitle">Point your phone camera to test live on your own device.</p>
+        </div>
+        <button type="button" class="modal-close-btn" id="closeDeviceModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="device-connect-box">
+          <img id="deviceQrImg" class="device-qr-img" src="" alt="Live Device QR Code" />
+          <div class="device-url-pill" id="deviceUrlPill">Loading network address...</div>
+          <p class="device-help-text" id="deviceHelpText">
+            Connect your phone to the same Wi-Fi network (or mobile hotspot) to open the live dashboard.
+          </p>
+          <div style="display:flex; gap:10px; margin-top:8px;">
+            <button type="button" class="modal-submit-btn" id="copyDeviceUrlBtn" style="padding:8px 16px; font-size:12px;">
+              Copy Link
+            </button>
+            <a id="openDeviceLinkBtn" href="#" target="_blank" class="modal-submit-btn" style="padding:8px 16px; font-size:12px; background:#1e293b; text-decoration:none; display:inline-block;">
+              Open in New Tab
+            </a>
+          </div>
         </div>
       </div>
     </div>

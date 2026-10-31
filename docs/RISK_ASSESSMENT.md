@@ -60,3 +60,4 @@ All model-risk assertions are automated inside [`tests/test_model_risk_and_quali
 python3 -m pytest tests/test_model_risk_and_quality.py -v
 ```
 All 10 risk checks execute and pass in under **0.3 seconds**.
+

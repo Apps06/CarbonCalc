@@ -229,3 +229,4 @@ Evaluators and professors should never have to manually configure paths, install
 | **SciPy** | `1.18+` | Statistical distribution testing | Non-parametric Kolmogorov-Smirnov test (`ks_2samp`) executing in $< 2\text{ms}$ for real-time drift rejection. |
 | **GitHub Actions** | Cloud | CI/CD automation runner | Automated 30-test execution, model quality gate verification, and Docker image compilation on every commit. |
 | **DagsHub** | Cloud | Remote S3 storage & MLflow server | Free 10GB cloud storage for DVC data and hosted MLflow server sync without AWS egress charges. |
+

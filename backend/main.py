@@ -1,5 +1,7 @@
 import json
 import os
+import socket
+import urllib.request
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -968,6 +970,152 @@ def calculate_bill_from_units(req: BillUnitsRequest):
     }
     result["all_schemes"] = INDIAN_GOVERNMENT_SCHEMES
     return result
+
+
+CITATIONS_AND_FORMULAS = [
+    {
+        "id": "cea-carbon-factor",
+        "title": "Central Electricity Authority (CEA) National Grid Carbon Emission Factor",
+        "category": "Regulatory Standard / Carbon Accounting",
+        "value": "0.716 kg CO2e / kWh",
+        "formula": "Emissions (kg CO2e) = Electricity (kWh) * 0.716",
+        "authority": "Ministry of Power, Government of India",
+        "citation": "Central Electricity Authority (CEA), 'CO2 Baseline Database for the Indian Power Sector', User Guide Version 19.0 (Published December 2023).",
+        "url": "https://cea.nic.in/cdm-co2-baseline-database/?lang=en",
+        "why_used": "India's national grid is predominantly thermal coal-fired. Using Western grid factors (0.20 to 0.38 kg/kWh) underestimates Indian domestic emissions by 47% to 72%. The CEA Combined Margin factor reflects the true weighted average of operating and build margins in India."
+    },
+    {
+        "id": "epa-tree-sequestration",
+        "title": "US Environmental Protection Agency (EPA) Carbon Sequestration Factor",
+        "category": "Environmental Metric",
+        "value": "0.0596 kg CO2 / tree / day (21.77 kg CO2 / tree / year)",
+        "formula": "Tree-Days Offset = Emissions (kg CO2e) / 0.0596",
+        "authority": "United States Environmental Protection Agency",
+        "citation": "US EPA, 'Greenhouse Gas Equivalencies Calculator - Calculations and References', Technical Guidance Document (2024).",
+        "url": "https://www.epa.gov/energy/greenhouse-gases-equivalencies-calculator-calculations-and-references",
+        "why_used": "Provides homeowners with a tangible, intuitive biological equivalency. Expressing carbon as tree-days of sequestration promotes real conservation action."
+    },
+    {
+        "id": "uperc-domestic-tariff",
+        "title": "UPERC Schedule LMV-1 Domestic Telescopic Tariff Schedule",
+        "category": "Statutory Tariff Law",
+        "value": "Tiers: ₹3.35 (0-100u), ₹3.85 (101-150u), ₹5.00 (151-300u), ₹6.50 (>300u) + ₹110/kW Fixed Charge + 5% Duty",
+        "formula": "Bill = sum(Units_k * Rate_k) + Fixed_Charge + Electricity_Duty",
+        "authority": "Uttar Pradesh Electricity Regulatory Commission (UPERC)",
+        "citation": "UPERC Rate Schedule LMV-1 (Domestic Light, Fan and Power), Tariff Order for UPPCL Distribution Companies (2022-2025).",
+        "url": "https://www.uperc.org/",
+        "why_used": "Domestic electricity billing in Uttar Pradesh is strictly progressive (telescopic). Applying a flat-rate multiplier distorts electric bills by up to 35% across consumption tiers."
+    },
+    {
+        "id": "karnataka-gruha-jyothi",
+        "title": "Karnataka KERC Tariff & Gruha Jyothi Free Electricity Welfare Scheme",
+        "category": "Statutory Tariff Law / Government Subsidy",
+        "value": "Flat ₹5.90/kWh energy charge + 100% Free Bill guarantee for domestic consumption under 200 units/month",
+        "formula": "If monthly units <= 200 and registered: Bill = ₹0.00; Else: Bill = (Units * 5.90) + (Load * 110)",
+        "authority": "Karnataka Electricity Regulatory Commission (KERC) & BESCOM",
+        "citation": "Government of Karnataka Energy Department Order EN 31 EBS 2023 (Gruha Jyothi Scheme Guidelines) and KERC Tariff Order 2023-2024.",
+        "url": "https://bescom.karnataka.gov.in/",
+        "why_used": "Incorporates regional lifeline welfare tariffs for RV College of Engineering (Karnataka context), allowing Bangalore households consuming under 200 units to verify zero-bill statutory entitlement."
+    },
+    {
+        "id": "ceew-dataset",
+        "title": "CEEW Indian Residential Smart-Meter Dataset (Harvard Dataverse)",
+        "category": "Primary Empirical Dataset",
+        "value": "84 smart meters, 3-minute intervals, May 2019 to Oct 2021 (Meter BR28 champion: 776 contiguous days, 98.7% completeness)",
+        "formula": "Active Energy Re-aggregation: E_day = sum(V_t * I_t * PF_t * dt) == Daily Total (0.000000 kWh error verified)",
+        "authority": "Council on Energy, Environment and Water (CEEW) & Harvard Dataverse",
+        "citation": "CEEW, 'High-frequency residential electricity consumption dataset from Uttar Pradesh, India', Harvard Dataverse, DOI: 10.7910/DVN/GOCHJH (2022).",
+        "url": "https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/GOCHJH",
+        "why_used": "Ground-truth sensor data from Indian households reflecting real ceiling fans, desert coolers, power outages, and monsoon humidity rather than synthetic or foreign data."
+    },
+    {
+        "id": "ridge-regularization",
+        "title": "Ridge Regularized Linear Regression (L2 Shrinkage)",
+        "category": "Machine Learning Mathematical Formulation",
+        "value": "alpha = 1.0, L2 penalty; Test MAE = 0.707 kWh; CPU Latency = 0.27 ms",
+        "formula": "min_w ||y - Xw||_2^2 + alpha ||w||_2^2  =>  w_hat = (X^T X + alpha I)^(-1) X^T y",
+        "authority": "Hoerl & Kennard (Technometrics, 1970)",
+        "citation": "Hoerl, A. E., & Kennard, R. W. (1970). 'Ridge Regression: Biased Estimation for Nonorthogonal Problems.' Technometrics, 12(1), 55-67.",
+        "url": "https://doi.org/10.1080/00401706.1970.10488634",
+        "why_used": "Household load has strong autoregressive weekly inertia (lag_1, rolling_mean_7). Tree ensembles partition feature space into step functions and overfit on 620 training days. Ridge shrinks collinear weights smoothly without variance inflation, beating Random Forest by 13.2%."
+    },
+    {
+        "id": "ks-drift-test",
+        "title": "Two-Sample Kolmogorov-Smirnov Statistical Drift Test",
+        "category": "Statistical Monitoring Formulation",
+        "value": "Significance threshold alpha = 0.05; Detects distribution divergence D = sup |F_ref(x) - F_curr(x)|",
+        "formula": "D = sup_x |F_1(x) - F_2(x)|  with asymptotic p-value",
+        "authority": "Kolmogorov (1933) & Smirnov (1948)",
+        "citation": "Smirnov, N. (1948). 'Table for estimating the goodness of fit of empirical distributions.' Annals of Mathematical Statistics, 19(2), 279-281.",
+        "url": "https://projecteuclid.org/journals/annals-of-mathematical-statistics/volume-19/issue-2/Table-for-Estimating-the-Goodness-of-Fit-of-Empirical/10.1214/aoms/1177730256.full",
+        "why_used": "Completely non-parametric; makes zero Gaussian assumptions; executes in under 2ms on CPU directly inside API request pipeline to detect seasonal behavioral distribution shifts."
+    },
+    {
+        "id": "pm-surya-ghar",
+        "title": "PM Surya Ghar: Muft Bijli Yojana Central Solar Subsidy Scheme",
+        "category": "National Renewable Energy Policy",
+        "value": "1 kW: ₹30,000 CFA; 2 kW: ₹60,000 CFA; 3 kW+: ₹78,000 CFA + State UP Subsidy up to ₹30,000",
+        "formula": "Total Subsidy = Central CFA (up to ₹78,000) + State Top-up (up to ₹30,000)",
+        "authority": "Ministry of New and Renewable Energy (MNRE), Government of India",
+        "citation": "MNRE Notification No. 318/331/2023-Grid Connected Rooftop Solar (Feb 2024 Guidelines).",
+        "url": "https://pmsuryaghar.gov.in/",
+        "why_used": "Connects ML forecasts to actionable clean energy economics, proving to consumers that high-tier electricity bills achieve solar rooftop payback in under 3.2 years."
+    }
+]
+
+
+@app.get("/api/citations")
+def get_citations():
+    """Retrieve full directory of regulatory, academic, and mathematical citations."""
+    return CITATIONS_AND_FORMULAS
+
+
+def get_local_ip() -> str:
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        s.connect(("8.8.8.8", 80))
+        ip = s.getsockname()[0]
+    except Exception:
+        ip = "127.0.0.1"
+    finally:
+        s.close()
+    return ip
+
+
+def get_active_ngrok_url() -> Optional[str]:
+    try:
+        req = urllib.request.Request("http://127.0.0.1:4040/api/tunnels", headers={"User-Agent": "CarbonCalc"})
+        with urllib.request.urlopen(req, timeout=0.4) as res:
+            data = json.loads(res.read().decode())
+            tunnels = data.get("tunnels", [])
+            for t in tunnels:
+                if t.get("proto") == "https":
+                    return t.get("public_url")
+            if tunnels:
+                return tunnels[0].get("public_url")
+    except Exception:
+        return None
+
+
+@app.get("/api/network-info")
+def get_network_info():
+    """Returns local LAN IP, port, and active public tunnel URLs for mobile device demonstration."""
+    port = int(os.getenv("PORT", "8000"))
+    local_ip = get_local_ip()
+    local_url = f"http://{local_ip}:{port}"
+    ngrok_url = get_active_ngrok_url()
+
+    return {
+        "port": port,
+        "local_ip": local_ip,
+        "local_url": local_url,
+        "public_tunnel_url": ngrok_url,
+        "active_device_url": ngrok_url if ngrok_url else local_url,
+        "instructions": (
+            "Open this URL on your phone or tablet on the same Wi-Fi. "
+            "If using mobile data, launch 'ngrok http 8000' in a terminal for instant global HTTPS access."
+        ),
+    }
 
 
 # Mount frontend assets if directory exists

@@ -266,4 +266,25 @@ def test_model_drift_endpoint():
     assert "p_value" in data["features"]["rolling_mean_7"]
 
 
+def test_citations_endpoint():
+    response = client.get("/api/citations")
+    assert response.status_code == 200
+    data = response.json()
+    assert isinstance(data, list)
+    assert len(data) >= 6
+    ids = [c["id"] for c in data]
+    assert "cea-carbon-factor" in ids
+    assert "ridge-regularization" in ids
+    assert "uperc-domestic-tariff" in ids
+
+
+def test_network_info_endpoint():
+    response = client.get("/api/network-info")
+    assert response.status_code == 200
+    data = response.json()
+    assert "local_ip" in data
+    assert "local_url" in data
+    assert "active_device_url" in data
+
+
 

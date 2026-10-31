@@ -1487,5 +1487,110 @@ body {
   background: #23522a;
 }
 
+/* Citation and Sourcebook Cards */
+.citation-card {
+  background: #f8faf8;
+  border: 1px solid #e2e8e3;
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin-bottom: 14px;
+  transition: all 0.2s ease;
+}
+.citation-card:hover {
+  border-color: #86efac;
+  background: #ffffff;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+}
+.citation-cat-tag {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: #dcfce7;
+  color: #166534;
+  margin-bottom: 6px;
+}
+.citation-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #1e293b;
+  margin-bottom: 6px;
+}
+.citation-formula {
+  background: #1e2621;
+  color: #a7f3d0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.82rem;
+  padding: 8px 12px;
+  border-radius: 6px;
+  margin: 8px 0;
+  overflow-x: auto;
+}
+.citation-desc {
+  font-size: 0.82rem;
+  color: #475569;
+  line-height: 1.45;
+  margin-bottom: 6px;
+}
+.citation-meta {
+  font-size: 0.75rem;
+  color: #64748b;
+  border-top: 1px dashed #e2e8f0;
+  padding-top: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.citation-link {
+  color: #15803d;
+  font-weight: 600;
+  text-decoration: none;
+}
+.citation-link:hover {
+  text-decoration: underline;
+}
+
+/* Device QR Modal */
+.device-connect-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 16px;
+}
+.device-qr-img {
+  width: 200px;
+  height: 200px;
+  border-radius: 12px;
+  border: 1px solid #cbd5e1;
+  padding: 8px;
+  background: #fff;
+  margin-bottom: 16px;
+}
+.device-url-pill {
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.95rem;
+  color: #0f172a;
+  font-weight: 600;
+  margin-bottom: 12px;
+  word-break: break-all;
+}
+.device-help-text {
+  font-size: 0.82rem;
+  color: #64748b;
+  max-width: 440px;
+  line-height: 1.45;
+  margin-top: 8px;
+}
+
 
 

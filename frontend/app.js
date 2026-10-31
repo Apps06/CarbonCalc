@@ -1171,6 +1171,115 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  // ============================================================================
+  // Citations & Mathematical Formulations Modal
+  // ============================================================================
+  const citationsModal = document.getElementById("citationsModal");
+  const openCitationsBtn = document.getElementById("openCitationsBtn");
+  const closeCitationsModal = document.getElementById("closeCitationsModal");
+  const citationsList = document.getElementById("citationsList");
+
+  if (openCitationsBtn && citationsModal && closeCitationsModal) {
+    openCitationsBtn.addEventListener("click", async () => {
+      citationsModal.classList.remove("hidden");
+      if (citationsList && (!citationsList.children || citationsList.children.length === 0)) {
+        citationsList.innerHTML = `<div style="padding:20px; text-align:center; color:#64748b;">Loading official regulatory & academic citations...</div>`;
+        try {
+          const res = await fetch("/api/citations");
+          const items = await res.json();
+          citationsList.innerHTML = "";
+          items.forEach(c => {
+            const card = document.createElement("div");
+            card.className = "citation-card";
+            card.innerHTML = `
+              <span class="citation-cat-tag">${c.category}</span>
+              <div class="citation-title">${c.title}</div>
+              <div class="citation-formula">${c.formula}</div>
+              <p class="citation-desc"><strong>Why We Use This:</strong> ${c.why_used}</p>
+              <div class="citation-meta">
+                <span><strong>Authority:</strong> ${c.authority}</span>
+                <a href="${c.url}" target="_blank" rel="noopener noreferrer" class="citation-link">
+                  Official Source / Regulatory Order &rarr;
+                </a>
+              </div>
+            `;
+            citationsList.appendChild(card);
+          });
+        } catch (e) {
+          citationsList.innerHTML = `<div style="color:#b91c1c; padding:16px;">Failed to load citations: ${e.message}</div>`;
+        }
+      }
+    });
+
+    closeCitationsModal.addEventListener("click", () => {
+      citationsModal.classList.add("hidden");
+    });
+
+    citationsModal.addEventListener("click", (e) => {
+      if (e.target === citationsModal) citationsModal.classList.add("hidden");
+    });
+  }
+
+  // ============================================================================
+  // Mobile / Tablet Device Demonstration Modal
+  // ============================================================================
+  const deviceModal = document.getElementById("deviceModal");
+  const openDeviceBtn = document.getElementById("openDeviceBtn");
+  const closeDeviceModal = document.getElementById("closeDeviceModal");
+  const deviceQrImg = document.getElementById("deviceQrImg");
+  const deviceUrlPill = document.getElementById("deviceUrlPill");
+  const deviceHelpText = document.getElementById("deviceHelpText");
+  const copyDeviceUrlBtn = document.getElementById("copyDeviceUrlBtn");
+  const openDeviceLinkBtn = document.getElementById("openDeviceLinkBtn");
+
+  if (openDeviceBtn && deviceModal && closeDeviceModal) {
+    openDeviceBtn.addEventListener("click", async () => {
+      deviceModal.classList.remove("hidden");
+      try {
+        const res = await fetch("/api/network-info");
+        const info = await res.json();
+        const activeUrl = info.active_device_url || `http://${window.location.hostname}:${info.port || 8000}`;
+        
+        if (deviceUrlPill) deviceUrlPill.textContent = activeUrl;
+        if (openDeviceLinkBtn) openDeviceLinkBtn.href = activeUrl;
+        if (deviceQrImg) {
+          deviceQrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(activeUrl)}`;
+        }
+        if (deviceHelpText) {
+          if (info.public_tunnel_url) {
+            deviceHelpText.innerHTML = `<strong>Active Public HTTPS Tunnel:</strong> Accessible globally over 4G/5G mobile cellular data.`;
+          } else {
+            deviceHelpText.innerHTML = `<strong>Local Wi-Fi Address:</strong> Connect your mobile phone to the same Wi-Fi (or mobile hotspot) as this laptop and scan the QR code.`;
+          }
+        }
+      } catch (e) {
+        const fallbackUrl = `http://${window.location.hostname}:8000`;
+        if (deviceUrlPill) deviceUrlPill.textContent = fallbackUrl;
+        if (deviceQrImg) {
+          deviceQrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(fallbackUrl)}`;
+        }
+      }
+    });
+
+    closeDeviceModal.addEventListener("click", () => {
+      deviceModal.classList.add("hidden");
+    });
+
+    deviceModal.addEventListener("click", (e) => {
+      if (e.target === deviceModal) deviceModal.classList.add("hidden");
+    });
+
+    if (copyDeviceUrlBtn && deviceUrlPill) {
+      copyDeviceUrlBtn.addEventListener("click", () => {
+        navigator.clipboard.writeText(deviceUrlPill.textContent).then(() => {
+          const prev = copyDeviceUrlBtn.textContent;
+          copyDeviceUrlBtn.textContent = "Copied!";
+          setTimeout(() => { copyDeviceUrlBtn.textContent = prev; }, 1800);
+        });
+      });
+    }
+  }
+
   // Initial Boot
   drawRadialTicks(0.72);
   fetchScenarioData("monsoon");

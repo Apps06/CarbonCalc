@@ -74,3 +74,4 @@ Household daily electricity consumption exhibits heavy autoregressive continuity
 
 * **Distributed Solar Net-Metering:** If a household installs rooftop solar panels, net meter readings reflect net consumption rather than gross demand. The model should be retrained with gross generation channels if solar telemetry is introduced.
 * **Continuous Monitoring:** Telemetry inputs should be monitored via the Kolmogorov-Smirnov drift endpoint (`GET /api/model/drift`). If significant covariate shift is detected ($p < 0.05$), scheduled retraining should be triggered.
+
