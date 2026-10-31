@@ -127,3 +127,4 @@ Hugging Face Spaces is widely recognized by AI/ML professors.
 - [x] **Statutory Indian Citations:** Dedicated `/api/citations` endpoint and modal verifying Central Electricity Authority (0.716 kg/kWh) and Forest Survey of India standards.
 - [x] **Responsive Mobile Layout:** Flexbox and grid tested across iOS Safari, Android Chrome, and desktop screens.
 - [x] **Automated CI/CD:** GitHub Actions workflow passing 100% (32 unit, integration, and risk-gate tests + Docker build).
+
