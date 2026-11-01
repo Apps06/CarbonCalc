@@ -1,6 +1,6 @@
 # Dataset Notes: CEEW Smart-Meter Data (Bareilly and Mathura)
 
-**Source:** Council on Energy, Environment and Water (CEEW)
+**Source:** [Council on Energy, Environment and Water (CEEW)](https://www.ceew.in/)
 **DOI:** [10.7910/DVN/GOCHJH](https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/GOCHJH)
 **Collection period:** May 2019 to October 2021
 **Location:** Bareilly and Mathura, Uttar Pradesh, India

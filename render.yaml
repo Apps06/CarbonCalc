@@ -1,0 +1,20 @@
+# ==============================================================================
+# Render Blueprint Specification for CarbonCalc MLOps Platform
+# Docs: https://render.com/docs/blueprint-spec
+# ==============================================================================
+
+services:
+  - type: web
+    name: carboncalc-mlops
+    runtime: docker
+    plan: free
+    region: singapore # Lowest latency for India (<50ms to Bangalore/RVCE)
+    dockerfilePath: Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PORT
+        value: 8000
+      - key: HOST
+        value: 0.0.0.0
+

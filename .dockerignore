@@ -1,0 +1,32 @@
+# Git and version control
+.git
+.gitignore
+.github
+
+# Python caches and virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# DVC local storage cache (large data files)
+.dvc/cache
+.dvc/tmp
+data/raw/
+
+# IDE and OS metadata
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*~
+
+# Documentation source builds
+docs/assets/pdf_page_*.png

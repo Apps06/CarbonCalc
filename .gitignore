@@ -3,6 +3,14 @@ __pycache__/
 *.py[cod]
 .venv/
 venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment variables & secrets (CRITICAL: never commit real secrets)
+.env
+.env.*
+!.env.example
 
 # Experiment outputs
 mlruns/
@@ -29,5 +37,4 @@ CarbonCALC/
 extracted_data/
 dataverse_files.zip
 train_output.txt
-
-.env
+refrence.png

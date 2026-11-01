@@ -1,9 +1,42 @@
 {
   "champion_model": "Ridge Regression",
   "metrics": {
-    "mae_kwh": 0.7072625151480053,
-    "rmse_kwh": 1.370699573559768,
-    "r2_score": 0.3037505649144201
+    "mae_kwh": 0.7072625151480045,
+    "rmse_kwh": 1.3706995735597678,
+    "r2_score": 0.3037505649144203
+  },
+  "quality_gate": {
+    "status": "PASSED",
+    "evaluated_at": "2026-10-31T21:57:17.129204",
+    "checks": {
+      "mae_threshold_1_0_kwh": {
+        "threshold": 1.0,
+        "actual": 0.7072625151480045,
+        "passed": true
+      },
+      "rmse_threshold_1_5_kwh": {
+        "threshold": 1.5,
+        "actual": 1.3706995735597678,
+        "passed": true
+      },
+      "r2_threshold_0_25": {
+        "threshold": 0.25,
+        "actual": 0.3037505649144203,
+        "passed": true
+      },
+      "beats_baseline_50pct": {
+        "baseline_mae": 3.152994003308513,
+        "actual_mae": 0.7072625151480045,
+        "reduction_pct": 77.57,
+        "passed": true
+      }
+    }
+  },
+  "model_registry": {
+    "registered": true,
+    "model_name": "CarbonCalc-Electricity-Forecast",
+    "version": "3",
+    "alias": "champion"
   },
   "feature_columns": [
     "lag_1",
@@ -17,5 +50,6 @@
   "test_rows": 156,
   "test_start": "2021-05-29",
   "test_end": "2021-10-31",
-  "champion_file": "champion_model.joblib"
+  "champion_file": "champion_model.joblib",
+  "champion_run_id": "fcbaa7c97d544e67867a18d03d526e86"
 }

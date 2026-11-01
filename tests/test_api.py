@@ -120,3 +120,171 @@ def test_root_serves_frontend():
     assert response.status_code == 200
     assert "CarbonCalc" in response.text
 
+
+def test_dashboard_summary_endpoint():
+    response = client.get("/api/dashboard/summary?scenario=summer")
+    assert response.status_code == 200
+    data = response.json()
+    assert "forecast_kwh" in data
+    assert "carbon_emissions_kg" in data
+    assert "estimated_cost_inr" in data
+    assert "observation" in data
+    assert "efficiency" in data
+    assert "primary_recommendation" in data
+    assert "history_7d" in data
+
+
+def test_predict_all_models_endpoint():
+    payload = {
+        "lag_1": 7.42,
+        "lag_7": 8.15,
+        "rolling_mean_7": 7.85,
+        "day_of_week": 3,
+        "month": 8,
+    }
+    response = client.post("/api/models/predict-all", json=payload)
+    assert response.status_code == 200
+    data = response.json()
+    assert "models" in data
+    assert len(data["models"]) >= 1
+    champion_models = [m for m in data["models"] if m["is_champion"]]
+    assert len(champion_models) == 1
+    assert "feature_importances" in data
+    assert len(data["feature_importances"]) > 0
+
+
+def test_dataset_summary_endpoint():
+    response = client.get("/api/data/dataset-summary")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["meter_id"] == "BR28"
+    assert data["total_days"] == 776
+    assert "stats" in data
+    assert data["stats"]["mean_kwh"] > 0
+
+
+def test_get_government_schemes_endpoint():
+    response = client.get("/api/schemes")
+    assert response.status_code == 200
+    data = response.json()
+    assert isinstance(data, list)
+    assert len(data) >= 3
+    ids = [s["id"] for s in data]
+    assert "pm-surya-ghar" in ids
+    assert "ujala-scheme" in ids
+    pm_scheme = next(s for s in data if s["id"] == "pm-surya-ghar")
+    assert pm_scheme["max_subsidy_inr"] == 78000.0
+    assert "pmsuryaghar.gov.in" in pm_scheme["apply_url"]
+
+
+def test_calculate_bill_from_units_endpoint():
+    # Test for 220 units (typical Indian domestic household)
+    payload = {
+        "monthly_units": 220.0,
+        "sanctioned_load_kw": 1.0,
+        "state": "UP",
+    }
+    response = client.post("/api/billing/calculate-units", json=payload)
+    assert response.status_code == 200
+    data = response.json()
+    assert data["monthly_units"] == 220.0
+    assert data["daily_units"] == round(220.0 / 30.0, 2)
+    assert data["total_bill_inr"] > 0
+    assert len(data["slab_breakdown"]) >= 3
+    assert data["monthly_carbon_kg"] > 0
+    assert "efficiency_grade" in data
+    assert "matched_scheme" in data
+    assert "PM Surya Ghar" in data["matched_scheme"]["name"]
+
+
+def test_calculate_bill_karnataka_gruha_jyothi():
+    # Test 150 units in Karnataka (eligible for 100% free Gruha Jyothi lifeline)
+    payload = {
+        "monthly_units": 150.0,
+        "sanctioned_load_kw": 1.0,
+        "state": "KA",
+    }
+    response = client.post("/api/billing/calculate-units", json=payload)
+    assert response.status_code == 200
+    data = response.json()
+    assert data["monthly_units"] == 150.0
+    assert data["total_bill_inr"] == 0.0  # 100% subsidized under Gruha Jyothi
+    assert "Gruha Jyothi" in data["subsidy_note"]
+    assert data["grid_emission_factor"] == 0.620  # Southern Regional clean energy factor
+    assert "matched_scheme" in data
+    assert "Gruha Jyothi" in data["matched_scheme"]["name"]
+
+    # Test 250 units in Karnataka (exceeds 200 units threshold -> billed under standard BESCOM LT-2)
+    payload_over = {
+        "monthly_units": 250.0,
+        "sanctioned_load_kw": 1.0,
+        "state": "KA",
+    }
+    response_over = client.post("/api/billing/calculate-units", json=payload_over)
+    assert response_over.status_code == 200
+    data_over = response_over.json()
+    assert data_over["total_bill_inr"] > 0.0
+    assert "BESCOM" in data_over["discom_name"]
+
+
+def test_readiness_probe_endpoint():
+    response = client.get("/ready")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["status"] == "ready"
+    assert data["champion_model"] == "Ridge Regression"
+    assert data["quality_gate"] == "PASSED"
+
+
+def test_quality_gates_endpoint():
+    response = client.get("/api/model/quality-gates")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["status"] == "PASSED"
+    assert "checks" in data
+    assert "mae_threshold_1_0_kwh" in data["checks"]
+    assert data["checks"]["mae_threshold_1_0_kwh"]["passed"] is True
+
+
+def test_model_registry_endpoint():
+    response = client.get("/api/model/registry")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["registered"] is True
+    assert data["model_name"] == "CarbonCalc-Electricity-Forecast"
+    assert data["alias"] == "champion"
+
+
+def test_model_drift_endpoint():
+    response = client.get("/api/model/drift")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["status"] == "COMPLETED"
+    assert "features" in data
+    assert "rolling_mean_7" in data["features"]
+    assert "ks_statistic" in data["features"]["rolling_mean_7"]
+    assert "p_value" in data["features"]["rolling_mean_7"]
+
+
+def test_citations_endpoint():
+    response = client.get("/api/citations")
+    assert response.status_code == 200
+    data = response.json()
+    assert isinstance(data, list)
+    assert len(data) >= 6
+    ids = [c["id"] for c in data]
+    assert "cea-carbon-factor" in ids
+    assert "ridge-regularization" in ids
+    assert "uperc-domestic-tariff" in ids
+
+
+def test_network_info_endpoint():
+    response = client.get("/api/network-info")
+    assert response.status_code == 200
+    data = response.json()
+    assert "local_ip" in data
+    assert "local_url" in data
+    assert "active_device_url" in data
+
+
+

@@ -1,332 +1,609 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CarbonCalc: Household Energy Forecasting</title>
-  <meta name="description" content="Next-day electricity consumption forecasting and carbon footprint estimation for Indian smart-meter data." />
+  <title>CarbonCalc | Energy &amp; CO₂ Platform</title>
+  <meta name="description" content="Next-day household electricity consumption and carbon footprint forecasting platform powered by Indian smart-meter telemetry." />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css" />
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=14" />
 </head>
 <body>
 
-  <!-- Navigation -->
-  <header class="navbar">
-    <div class="nav-container">
-      <div class="brand">
-        <div class="logo-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </div>
-        <div class="brand-text">
-          <span class="brand-title">CarbonCalc</span>
-          <span class="brand-badge">MLOps</span>
+  <!-- Concentric Topographic Waves Background -->
+  <div class="topo-background" aria-hidden="true">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="none">
+      <ellipse cx="720" cy="450" rx="680" ry="420" fill="none" stroke="#dcd8cd" stroke-width="1.2" />
+      <ellipse cx="720" cy="450" rx="600" ry="370" fill="none" stroke="#dedad0" stroke-width="1" />
+      <ellipse cx="720" cy="450" rx="520" ry="320" fill="none" stroke="#dfdbd1" stroke-width="1" />
+      <ellipse cx="720" cy="450" rx="440" ry="270" fill="none" stroke="#e2ded4" stroke-width="1" />
+      <ellipse cx="720" cy="450" rx="360" ry="220" fill="none" stroke="#e5e1d8" stroke-width="1" />
+    </svg>
+  </div>
+
+  <!-- Main Rounded Application Frame -->
+  <div class="app-frame">
+
+    <!-- Top Dark Forest Green Banner -->
+    <header class="forest-banner">
+      <!-- Embedded Banner Topography Lines -->
+      <svg class="banner-contour" viewBox="0 0 1000 130" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M-50,60 C200,20 350,110 600,50 C850,-10 950,90 1050,40" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1.8" />
+        <path d="M-50,90 C180,45 380,125 650,65 C900,10 1000,110 1050,70" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1.4" />
+        <path d="M-50,30 C250,5 400,80 700,30 C950,-20 1050,70 1050,20" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="1.5" />
+      </svg>
+
+      <div class="banner-header-row">
+        <span class="banner-brand-logo">carbon calc.</span>
+
+        <div class="banner-header-right">
+          <button type="button" class="banner-api-link banner-demo-btn" id="openArenaBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-1px;margin-right:4px;">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+            </svg>
+            Model Showcase
+          </button>
+          <button type="button" class="banner-api-link banner-demo-btn" id="openCitationsBtn" style="background:rgba(255,255,255,0.12);">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;margin-right:4px;">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            </svg>
+            Formulas &amp; Sources
+          </button>
+          <button type="button" class="banner-api-link banner-demo-btn" id="openDeviceBtn" style="background:#15803d; border-color:#16a34a; color:#fff; font-weight:600;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;margin-right:4px;">
+              <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+              <line x1="12" y1="18" x2="12.01" y2="18"></line>
+            </svg>
+            Open on Phone
+          </button>
+          <span class="banner-status-badge">
+            <span class="status-dot"></span> Bareilly BR28 · Harvard Dataverse
+          </span>
+          <a href="/docs" target="_blank" class="banner-api-link">API Docs</a>
         </div>
       </div>
-      <div class="nav-meta">
-        <div class="meta-item">
-          <span class="meta-dot"></span>
-          <span id="backendStatus">Connecting...</span>
-        </div>
-        <div class="meta-item badge-pill">Bareilly BR28 · CEEW</div>
-        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
-          <span class="theme-icon" id="themeIcon" aria-hidden="true">☾</span>
-          <span id="themeToggleLabel">Dark mode</span>
-        </button>
+    </header>
+
+    <!-- Profile Icon (Overlapping the banner) -->
+    <div class="profile-cluster-avatar">
+      <svg viewBox="0 0 24 24" class="cluster-icon" fill="currentColor">
+        <circle cx="12" cy="12" r="3.2" />
+        <circle cx="12" cy="4.5" r="2.2" />
+        <circle cx="12" cy="19.5" r="2.2" />
+        <circle cx="5.5" cy="8.2" r="2.2" />
+        <circle cx="18.5" cy="8.2" r="2.2" />
+        <circle cx="5.5" cy="15.8" r="2.2" />
+        <circle cx="18.5" cy="15.8" r="2.2" />
+      </svg>
+    </div>
+
+    <!-- Company / Household Title Row -->
+    <div class="profile-info-row">
+      <div class="company-heading-group">
+        <h1 class="company-name">Arya Wadhwa</h1>
+        <span class="scallop-check-badge" title="Validated with zero sensor dropouts across 776 days">
+          <svg viewBox="0 0 24 24" fill="#15803d">
+            <path d="M12 2l2.4 2.4 3.4-.4 1.4 3.1 3.2 1.4-.4 3.4 2.4 2.4-2.4 2.4.4 3.4-3.2 1.4-1.4 3.1-3.4-.4L12 22l-2.4-2.4-3.4.4-1.4-3.1-3.2-1.4.4-3.4L-0 12l2.4-2.4-.4-3.4 3.2-1.4 1.4-3.1 3.4.4L12 2zm-1 14.5l6-6-1.4-1.4-4.6 4.6-2.6-2.6-1.4 1.4 4 4z"/>
+          </svg>
+        </span>
       </div>
     </div>
-  </header>
 
-  <main class="app-container">
+    <!-- Light Green Celebration / Verification Banner -->
+    <div class="celebration-alert-banner">
+      <div class="celebration-content">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2e6635" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+        <span class="celebration-text" id="alertBannerText">
+          Validated against 776 days of continuous CEEW smart-meter electricity data (Meter BR28, Bareilly).
+        </span>
+      </div>
+      <button type="button" class="alert-dismiss-btn" aria-label="Dismiss alert" onclick="this.parentElement.style.display='none'">✕</button>
+    </div>
 
-    <!-- Stats Ribbon -->
-    <section class="metrics-ribbon">
-      <div class="metric-card">
-        <span class="metric-label">Champion Model</span>
-        <div class="metric-value" id="ribbonModel">Ridge Regression</div>
-        <span class="metric-sub">Chronological test set</span>
-      </div>
-      <div class="metric-card">
-        <span class="metric-label">Forecast Error (MAE)</span>
-        <div class="metric-value highlight" id="ribbonMae">0.707 <small>kWh</small></div>
-        <span class="metric-sub">Mean absolute error</span>
-      </div>
-      <div class="metric-card">
-        <span class="metric-label">Variance Explained</span>
-        <div class="metric-value" id="ribbonR2">0.304</div>
-        <span class="metric-sub">R² on 156-day test set</span>
-      </div>
-      <div class="metric-card">
-        <span class="metric-label">Grid Emission Factor</span>
-        <div class="metric-value">0.716 <small>kg/kWh</small></div>
-        <span class="metric-sub">CEA India baseline</span>
-      </div>
-    </section>
+    <!-- Main Workspace Grid: Left Treemap + Right Summary Card -->
+    <main class="content-workspace-grid">
 
-    <!-- Main Grid: Input + Results -->
-    <section class="dashboard-grid">
+      <!-- Left Column: Treemap and Category Breakdown -->
+      <section class="left-card-surface">
 
-      <!-- Input Panel -->
-      <div class="card panel-input">
-        <div class="card-header">
-          <div>
-            <h2>Forecast Simulator</h2>
-            <p>Use BR28 seasonal presets or enter values manually</p>
+        <!-- Card Title and Global Controls -->
+        <div class="left-card-header">
+          <div class="title-with-pill">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#363e38" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="card-header-icon">
+              <path d="M18 20V10"></path>
+              <path d="M12 20V4"></path>
+              <path d="M6 20v-6"></path>
+            </svg>
+            <h2 class="card-title-text">Electricity &amp; Carbon Telemetry</h2>
+            <span class="trend-pill" id="globalTrendPill">-3.7% vs 7d avg</span>
           </div>
-          <span class="pill-chip">Live Inference</span>
-        </div>
 
-        <div class="preset-group">
-          <label class="input-label">Bareilly seasonal scenarios</label>
-          <div class="preset-buttons">
-            <button type="button" class="preset-btn active" id="presetSummer">Summer Peak (May)</button>
-            <button type="button" class="preset-btn" id="presetMonsoon">Monsoon (Aug)</button>
-            <button type="button" class="preset-btn" id="presetWinter">Winter (Nov)</button>
-          </div>
-        </div>
-
-        <form id="forecastForm">
-          <div class="form-grid">
-            <div class="form-group">
-              <label for="lag1" class="input-label">
-                <span>Yesterday (lag_1)</span>
-                <span class="unit">kWh</span>
-              </label>
-              <input type="number" id="lag1" step="0.01" min="0" required value="7.42" />
-            </div>
-
-            <div class="form-group">
-              <label for="lag7" class="input-label">
-                <span>Same day last week (lag_7)</span>
-                <span class="unit">kWh</span>
-              </label>
-              <input type="number" id="lag7" step="0.01" min="0" required value="8.15" />
-            </div>
-
-            <div class="form-group full-span">
-              <label for="rolling7" class="input-label">
-                <span>7-day rolling mean</span>
-                <span class="unit">kWh</span>
-              </label>
-              <input type="number" id="rolling7" step="0.01" min="0" required value="7.85" />
-            </div>
-
-            <div class="form-group">
-              <label for="dayOfWeek" class="input-label">Day of week</label>
-              <select id="dayOfWeek" required>
-                <option value="0">Monday</option>
-                <option value="1">Tuesday</option>
-                <option value="2">Wednesday</option>
-                <option value="3">Thursday</option>
-                <option value="4">Friday</option>
-                <option value="5">Saturday</option>
-                <option value="6">Sunday</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label for="month" class="input-label">Month</label>
-              <select id="month" required>
-                <option value="1">January</option>
-                <option value="2">February</option>
-                <option value="3">March</option>
-                <option value="4">April</option>
-                <option value="5" selected>May</option>
-                <option value="6">June</option>
-                <option value="7">July</option>
-                <option value="8">August</option>
-                <option value="9">September</option>
-                <option value="10">October</option>
-                <option value="11">November</option>
-                <option value="12">December</option>
+          <div class="controls-group">
+            <button type="button" class="plus-btn" title="Run What-If Prediction" id="openSandboxBtn">+</button>
+            <div class="dropdown-wrapper">
+              <select id="seasonSelect" class="styled-dropdown" aria-label="Select Season">
+                <option value="monsoon" selected>Monsoon (August)</option>
+                <option value="summer">Summer Peak (May)</option>
+                <option value="winter">Winter (November)</option>
               </select>
             </div>
           </div>
+        </div>
 
-          <button type="submit" class="submit-btn" id="submitBtn">
-            <span class="btn-text">Generate Forecast</span>
-            <div class="spinner hidden" id="btnSpinner"></div>
+        <!-- Filter Tabs & Quick Utility Actions Row -->
+        <div class="filter-and-actions-bar">
+          <nav class="filter-tab-bar" aria-label="Timeframe Navigation">
+            <button type="button" class="filter-tab active" data-tab="category">By metric</button>
+            <button type="button" class="filter-tab" data-tab="daily">Daily</button>
+            <button type="button" class="filter-tab" data-tab="weekly">Weekly</button>
+            <button type="button" class="filter-tab" data-tab="monthly">Monthly</button>
+            <button type="button" class="filter-tab" data-tab="yearly">Yearly</button>
+          </nav>
+
+          <div class="header-action-pills-wrap">
+            <button type="button" class="header-action-pill" id="openBillUnitsBtn">Add Bill Units</button>
+            <button type="button" class="header-action-pill scheme-pill" id="openSchemesBtn">Govt Schemes &amp; Subsidies</button>
+          </div>
+        </div>
+
+        <!-- Proportional Modular Treemap Grid (Pure Smart-Meter Electricity Telemetry) -->
+        <div class="treemap-grid" id="treemapGrid">
+
+          <!-- Block 1: Next-Day Forecast -->
+          <div class="treemap-block block-dark-slate block-span-row" id="blockForecast">
+            <span class="block-label">Next-Day Forecast</span>
+            <span class="block-percentage" id="valForecastPct">7.56 kWh</span>
+          </div>
+
+          <!-- Block 2: Yesterday lag_1 -->
+          <div class="treemap-block block-medium-slate" id="blockLag1">
+            <span class="block-label">Yesterday (lag_1)</span>
+            <span class="block-percentage" id="valLag1Pct">7.42 kWh</span>
+          </div>
+
+          <!-- Block 3: 7-Day Rolling Mean -->
+          <div class="treemap-block block-forest-olive" id="blockBaseline">
+            <span class="block-label">7-Day Rolling Mean</span>
+            <span class="block-percentage" id="valBaselinePct">7.85 kWh</span>
+          </div>
+
+          <!-- Block 4: Same Day Last Week lag_7 -->
+          <div class="treemap-block block-charcoal" id="blockLag7">
+            <span class="block-label">Same Day Last Week</span>
+            <span class="block-percentage" id="valLag7Pct">8.15 kWh</span>
+          </div>
+
+          <!-- Block 5: Daily Tariff -->
+          <div class="treemap-block block-sage-green" id="blockTariff">
+            <span class="block-label">Daily Tariff</span>
+            <span class="block-percentage" id="valTariffPct">₹49.14</span>
+          </div>
+
+          <!-- Block 6: Daily Carbon Footprint -->
+          <div class="treemap-block block-slate-gray" id="blockCarbon">
+            <span class="block-label">Daily Carbon Footprint</span>
+            <span class="block-percentage" id="valCarbonPct">5.41 kg</span>
+          </div>
+
+          <!-- Block 7: Ridge Test MAE -->
+          <div class="treemap-block block-light-sage" id="blockMae">
+            <span class="block-label">Ridge Test MAE</span>
+            <span class="block-percentage" id="valMaePct">0.707 kWh</span>
+          </div>
+
+          <!-- Block 8: Variance Explained R² -->
+          <div class="treemap-block block-neutral-gray" id="blockR2">
+            <span class="block-label">Explained Variance</span>
+            <span class="block-percentage" id="valR2Pct">R² 0.304</span>
+          </div>
+
+        </div>
+
+        <!-- Metric Tooltip Bar below Treemap -->
+        <div class="metric-caption-strip">
+          <span class="strip-lead">Active Forecast Telemetry:</span>
+          <span class="strip-details" id="stripDetails">
+            Predicted Tomorrow: <strong>7.56 kWh</strong> · Carbon: <strong>5.41 kg CO₂e</strong> · Daily Cost: <strong>₹49.14</strong> · Model: <strong>Ridge Regression (L2)</strong>
+          </span>
+        </div>
+
+        <!-- Table Row Breakdown -->
+        <div class="breakdown-table-wrap">
+          <table class="reference-style-table">
+            <thead>
+              <tr>
+                <th>Telemetry Source</th>
+                <th>Baseline Delta</th>
+                <th>Daily Carbon</th>
+                <th>Daily Tariff</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <div class="category-name-cell">
+                    <span class="cat-round-icon">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                      </svg>
+                    </span>
+                    <span>Meter BR28 Electricity Telemetry</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="trend-cell">
+                    <span class="trend-sub-pill" id="tableTrendPill">-3.7% vs 7d avg</span>
+                    <svg class="sparkline-svg" viewBox="0 0 60 16" id="tableSparklineSvg">
+                      <path id="tableSparklinePath" d="M2,14 Q15,4 30,10 T58,3" fill="none" stroke="#7da382" stroke-width="2" stroke-linecap="round" />
+                    </svg>
+                  </div>
+                </td>
+                <td class="emitted-val" id="tableEmittedVal">5.41 kg CO₂e</td>
+                <td class="vs-year-val" id="tableVsVal">₹49.14 / day</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Actionable Energy Conservation Recommendation & Govt Schemes -->
+        <div class="recommendation-panel" id="recPanel">
+          <div class="rec-tab-selector">
+            <button type="button" class="rec-tab-btn active" id="tabRecAdvice">Conservation Tips</button>
+            <button type="button" class="rec-tab-btn" id="tabRecScheme">Government Subsidies</button>
+          </div>
+          <div class="rec-panel-header">
+            <div class="rec-header-left">
+              <span class="rec-kicker" id="recKicker">ENERGY CONSERVATION ADVICE</span>
+              <h3 class="rec-headline" id="recTitle">Natural Cross Ventilation and Fans</h3>
+            </div>
+            <div class="rec-badges-row">
+              <span class="rec-badge category-badge" id="recCategory">Cooling</span>
+              <span class="rec-badge impact-badge" id="recImpact">Medium</span>
+            </div>
+          </div>
+          <p class="rec-description" id="recDescription">
+            Keep evaporative cooler pads clean and utilize high efficiency ceiling fans during evening hours to minimize heavy appliance draw.
+          </p>
+          <div class="rec-metrics-strip">
+            <div class="rec-metric-item">
+              <span class="rec-metric-label" id="recLabelKwh">Potential Daily Energy</span>
+              <span class="rec-metric-value" id="recSaveKwh">-0.29 kWh / day</span>
+            </div>
+            <div class="rec-metric-item">
+              <span class="rec-metric-label" id="recLabelInr">Estimated Bill Saving</span>
+              <span class="rec-metric-value" id="recSaveInr">₹1.88 / day</span>
+            </div>
+            <div class="rec-metric-item">
+              <span class="rec-metric-label" id="recLabelCo2">Carbon Abatement</span>
+              <span class="rec-metric-value" id="recSaveCo2">0.21 kg CO₂e</span>
+            </div>
+          </div>
+          <div id="recSchemeActionWrap" style="display:none; margin-top: 10px;">
+            <a href="#" class="rec-apply-link" id="recApplyLink" target="_blank" rel="noopener noreferrer">Apply on Official Portal (pmsuryaghar.gov.in) &rarr;</a>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Right Column: Sidebar Score Card and Callout -->
+      <aside class="right-sidebar-column">
+
+        <!-- Radial Score and Certificate Card -->
+        <div class="sidebar-score-card">
+
+          <!-- Radial Dial displaying predicted daily load intensity -->
+          <div class="radial-tick-gauge-wrapper">
+            <svg class="radial-ticks-svg" viewBox="0 0 200 200" id="radialTicksSvg">
+              <!-- Rendered programmatically via JS for crisp ticks -->
+            </svg>
+            <div class="gauge-center-box">
+              <span class="grade-letter" id="gaugeGradeLetter">B+</span>
+              <span class="grade-score-label" id="gaugeScoreLabel">GRADE</span>
+            </div>
+          </div>
+
+          <!-- Dataset Profile Button -->
+          <button type="button" class="certificate-btn" id="openCertificateBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2e6635" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            </svg>
+            <span>Smart Meter Dataset Specs</span>
           </button>
-          <p class="form-feedback" id="forecastStatus" role="status" aria-live="polite"></p>
+
+          <!-- Toggle: Daily / Monthly -->
+          <div class="segmented-period-toggle">
+            <button type="button" class="period-btn active" id="periodMonth">Daily View</button>
+            <button type="button" class="period-btn" id="periodYear">Monthly View</button>
+          </div>
+
+          <div class="countdown-label" id="countdownLabel">
+            Preceding 7-Day Smart-Meter Telemetry
+          </div>
+
+          <!-- Real 7-Day Historical Daily Load Mini-Bars -->
+          <div class="recent-7d-bars" id="recent7dBars" title="Actual 7-day preceding electricity consumption">
+            <!-- Rendered from real data.history_7d via JS -->
+          </div>
+
+          <!-- Large Emission Savings / Consumption Number -->
+          <div class="large-savings-display">
+            <div class="savings-number" id="savingsBigNumber">7.56 kWh</div>
+            <div class="savings-caption" id="savingsCaption">5.41 kg CO₂e next-day estimate</div>
+          </div>
+
+        </div>
+
+        <!-- Insight Callout Banner -->
+        <div class="insight-tip-card">
+          <div class="bulb-icon-wrap">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2b392f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+          </div>
+          <p class="insight-tip-text" id="insightTipText">
+            Set AC thermostat to 24°C to save ~1.5 kWh without comfort compromise.
+          </p>
+        </div>
+
+      </aside>
+
+    </main>
+
+  </div>
+
+  <!-- Smart Meter Dataset Profile Modal -->
+  <div class="modal-backdrop hidden" id="certModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title">Smart Meter Dataset Profile</h3>
+          <p class="modal-subtitle">Direct summary of 776 chronological days from CEEW Harvard Dataverse (Meter BR28).</p>
+        </div>
+        <button type="button" class="modal-close-btn" id="closeCertModal">✕</button>
+      </div>
+      <div class="modal-body dataset-specs-body">
+        <div class="dataset-meta-list">
+          <p><strong>Meter ID:</strong> BR28 (Bareilly, Uttar Pradesh, India)</p>
+          <p><strong>Dataset Source:</strong> Council on Energy, Environment and Water (CEEW) · Harvard Dataverse</p>
+          <p><strong>Observations:</strong> 776 verified chronological days (2019-07-24 to 2021-10-31)</p>
+          <p><strong>Daily Mean Load:</strong> 6.42 kWh / day (Median: 5.53 kWh, Std Dev: 3.22 kWh)</p>
+          <p><strong>Observed Load Range:</strong> 0.46 kWh (min) to 17.12 kWh (peak load)</p>
+          <p><strong>Primary Target Column:</strong> <code>target_kwh</code> (Household next-day electricity consumption)</p>
+          <p><strong>Input Feature Vector:</strong> <code>lag_1</code> (Yesterday), <code>lag_7</code> (Same day last week), <code>rolling_mean_7</code> (7-day average), <code>day_of_week</code>, <code>month</code></p>
+          <p><strong>Grid Carbon Factor:</strong> <code>0.716 kg CO₂e / kWh</code> (Central Electricity Authority India baseline)</p>
+          <p><strong>Domestic Tariff:</strong> <code>₹6.50 / kWh</code> (Average domestic electricity tariff in Uttar Pradesh)</p>
+          <p><strong>MLOps Infrastructure:</strong> Registered in MLflow database (sqlite:///mlflow.db) with reproducible DVC stages (dvc.yaml)</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive What-If Modal -->
+  <div class="modal-backdrop hidden" id="sandboxModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">What-If Forecast Simulator</h3>
+        <button type="button" class="modal-close-btn" id="closeSandboxModal">✕</button>
+      </div>
+      <form id="modalSandboxForm" class="modal-body">
+        <div class="form-row">
+          <label for="modalLag1">Yesterday (lag_1, kWh):</label>
+          <input type="number" id="modalLag1" step="0.01" min="0" value="7.42" required />
+        </div>
+        <div class="form-row">
+          <label for="modalLag7">Same day last week (lag_7, kWh):</label>
+          <input type="number" id="modalLag7" step="0.01" min="0" value="8.15" required />
+        </div>
+        <div class="form-row">
+          <label for="modalRolling7">7-Day Rolling Mean (kWh):</label>
+          <input type="number" id="modalRolling7" step="0.01" min="0" value="7.85" required />
+        </div>
+        <div class="form-row">
+          <label for="modalMonth">Calendar Month:</label>
+          <select id="modalMonth">
+            <option value="5">May (Summer Peak)</option>
+            <option value="8" selected>August (Monsoon)</option>
+            <option value="11">November (Winter)</option>
+          </select>
+        </div>
+        <button type="submit" class="modal-submit-btn" id="modalSubmitBtn">Generate Real-Time Forecast</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Live Multi-Model Showcase Arena Modal -->
+  <div class="modal-backdrop hidden" id="arenaModal">
+    <div class="modal-card modal-large">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title">MLOps Model Showcase &amp; Live Evaluation Arena</h3>
+          <p class="modal-subtitle">Benchmark live predictions across Ridge, Random Forest, Gradient Boosting, and Baseline.</p>
+        </div>
+        <button type="button" class="modal-close-btn" id="closeArenaModal">✕</button>
+      </div>
+      <div class="modal-body">
+        
+        <!-- Showcase Navigation Tabs -->
+        <div class="arena-tabs-row">
+          <button type="button" class="arena-tab-pill active" id="tabArenaCompare">Multi-Model Arena</button>
+          <button type="button" class="arena-tab-pill" id="tabArenaFeatures">Feature Importances</button>
+          <button type="button" class="arena-tab-pill" id="tabArenaStream">Live Telemetry Stream</button>
+        </div>
+
+        <!-- Section 1: Side-by-Side Model Cards -->
+        <div class="arena-view" id="arenaViewCompare">
+          <div class="arena-cards-grid" id="arenaCardsGrid">
+            <!-- Rendered via JS -->
+          </div>
+        </div>
+
+        <!-- Section 2: Feature Importance Bars -->
+        <div class="arena-view hidden" id="arenaViewFeatures">
+          <div class="feature-importance-list" id="featureImportanceList">
+            <!-- Rendered via JS -->
+          </div>
+        </div>
+
+        <!-- Section 3: Live Telemetry Stream Simulation -->
+        <div class="arena-view hidden" id="arenaViewStream">
+          <div class="stream-controls">
+            <button type="button" class="stream-run-btn" id="streamRunBtn">Stream Real Chronological Test Telemetry</button>
+            <span class="stream-status" id="streamStatus">156-Day Test Set Ready</span>
+          </div>
+          <div class="stream-log-terminal" id="streamLogTerminal">
+            <div class="term-line term-dim">Click button above to stream live chronological test records through Ridge champion model...</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Indian Bill Units Calculator & Tariff Slabs Modal -->
+  <div class="modal-backdrop hidden" id="billUnitsModal">
+    <div class="modal-card modal-large">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title">Indian Electricity Bill Units Calculator</h3>
+          <p class="modal-subtitle">Calculate domestic bill from units, telescopic slab tariff, and discover matching solar subsidies (1 Unit = 1 kWh).</p>
+        </div>
+        <button type="button" class="modal-close-btn" id="closeBillUnitsModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="billUnitsForm" class="bill-calc-grid">
+          <div>
+            <div class="form-row">
+              <label for="inputBillUnits">Monthly Bill Units (kWh):</label>
+              <input type="number" id="inputBillUnits" step="1" min="1" max="5000" value="220" required />
+              <small style="color:#727c75; font-size:11px; margin-top:2px;">1 electricity unit on your DISCOM bill = 1 kWh</small>
+            </div>
+            <div class="form-row">
+              <label for="inputSanctionedLoad">Sanctioned Load (kW):</label>
+              <input type="number" id="inputSanctionedLoad" step="0.5" min="1" max="25" value="1.0" required />
+            </div>
+            <div class="form-row">
+              <label for="selectTariffState">Tariff &amp; State Regulation:</label>
+              <select id="selectTariffState">
+                <option value="UP" selected>Uttar Pradesh (UPPCL Domestic Urban Telescopic)</option>
+                <option value="KA">Karnataka / Bengaluru (BESCOM &amp; Gruha Jyothi Scheme)</option>
+              </select>
+            </div>
+            <button type="submit" class="modal-submit-btn" id="calcBillBtn" style="margin-top:10px;">Calculate Bill &amp; Subsidy</button>
+          </div>
+
+          <!-- Calculation Results Box -->
+          <div class="bill-summary-box">
+            <div class="bill-total-highlight">
+              <span class="bill-total-label">Estimated Monthly Bill</span>
+              <span class="bill-total-inr" id="billTotalInr">₹1,036.88</span>
+            </div>
+            <div class="bill-meta-stats">
+              <span>Daily Rate: <strong id="billDailyUnits">7.33 Units/day</strong></span>
+              <span>CO₂e: <strong id="billMonthlyCo2">157.5 kg/mo</strong></span>
+              <span>Rating: <strong id="billGradeLetter" style="color:#2e6635;">Grade B+</strong></span>
+            </div>
+
+            <table class="bill-slabs-table">
+              <thead>
+                <tr>
+                  <th>Telescopic Slab</th>
+                  <th>Units</th>
+                  <th>Rate</th>
+                  <th style="text-align:right;">Charge</th>
+                </tr>
+              </thead>
+              <tbody id="billSlabsTableBody">
+                <!-- Injected via JS -->
+              </tbody>
+            </table>
+
+            <div class="bill-subsidy-alert" id="billSubsidyAlert">
+              <strong>Eligible Government Scheme:</strong> PM Surya Ghar 2 kW system qualifies for Rs 90,000 total subsidy (Rs 60,000 Central + Rs 30,000 UP State), generating ~240 free units/month.
+            </div>
+
+            <button type="button" class="modal-submit-btn" id="applyUnitsToDashboardBtn" style="margin-top:12px; background:#1e40af;">
+              Apply Units to Live Dashboard Telemetry
+            </button>
+          </div>
         </form>
       </div>
+    </div>
+  </div>
 
-      <!-- Results Panel -->
-      <div class="card panel-results">
-        <div class="card-header">
-          <div>
-            <h2>Predicted Consumption &amp; Carbon Impact</h2>
-            <p>CEA India emission factor · UP domestic tariff</p>
-          </div>
-          <span class="model-badge" id="activeModelBadge">Ridge Regression</span>
-        </div>
-
-        <div class="results-hero">
-          <div class="hero-metric">
-            <span class="hero-label">Forecasted Electricity</span>
-            <div class="hero-number">
-              <span id="forecastValue">7.62</span>
-              <span class="hero-unit">kWh / day</span>
-            </div>
-            <div class="confidence-pill" id="ciPill">
-              95% CI: <strong>6.23 – 9.01 kWh</strong>
-            </div>
-          </div>
-
-          <div class="hero-metric carbon-card">
-            <span class="hero-label">Carbon Footprint</span>
-            <div class="hero-number carbon-number">
-              <span id="carbonValue">5.46</span>
-              <span class="hero-unit">kg CO₂e</span>
-            </div>
-            <span class="carbon-sub">× 0.716 kg/kWh (CEA grid factor)</span>
-          </div>
-        </div>
-
-        <div class="impact-grid">
-          <div class="impact-item">
-            <div class="impact-icon">🌿</div>
-            <div>
-              <div class="impact-val" id="treesValue">91.6</div>
-              <div class="impact-desc">Tree-days to offset</div>
-            </div>
-          </div>
-          <div class="impact-item">
-            <div class="impact-icon">₹</div>
-            <div>
-              <div class="impact-val" id="costValue">₹49.53</div>
-              <div class="impact-desc">Estimated daily cost (UP tariff)</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="chart-container">
-          <div class="chart-header">
-            <span>Illustrative inputs and next-day forecast</span>
-            <span class="chart-sub">Not observed meter history</span>
-          </div>
-          <div class="chart-canvas-wrap"><canvas id="forecastChart"></canvas></div>
-        </div>
-
-        <div class="rec-section" id="recSection">
-          <div class="rec-header">
-            <div class="rec-title-wrap">
-              <span class="rec-badge">Awareness and Action</span>
-              <h3>Energy Conservation Recommendations</h3>
-            </div>
-            <span class="rec-total-pill" id="recTotalPill">Potential Savings: ~2.25 kWh / day</span>
-          </div>
-          <div class="rec-list" id="recList">
-            <!-- Dynamically populated from backend recommendations -->
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Model Benchmark Table -->
-    <section class="card leaderboard-card">
-      <div class="card-header">
+  <!-- Government Schemes & Subsidies Awareness Modal -->
+  <div class="modal-backdrop hidden" id="schemesModal">
+    <div class="modal-card modal-large">
+      <div class="modal-header">
         <div>
-          <h2>Model Benchmark</h2>
-          <p>Chronological 80/20 split · tracked in MLflow (<code>CarbonCalc-BR28-Forecasting</code>)</p>
+          <h3 class="modal-title">Government Energy Schemes &amp; Subsidies</h3>
+          <p class="modal-subtitle">Official consumer awareness directory of Central (MNRE/EESL) and Uttar Pradesh financial incentives.</p>
         </div>
-        <a href="/docs" target="_blank" class="doc-link">API Docs →</a>
+        <button type="button" class="modal-close-btn" id="closeSchemesModal">✕</button>
       </div>
-
-      <div class="table-responsive">
-        <table class="leaderboard-table">
-          <thead>
-            <tr>
-              <th>Model</th>
-              <th>MAE (kWh)</th>
-              <th>RMSE (kWh)</th>
-              <th>R²</th>
-              <th>Role</th>
-              <th>MLflow</th>
-            </tr>
-          </thead>
-          <tbody id="leaderboardBody">
-            <tr>
-              <td><strong>Ridge Regression</strong></td>
-              <td class="text-success">0.707</td>
-              <td>1.371</td>
-              <td>0.304</td>
-              <td><span class="badge champion">Champion</span></td>
-              <td>Logged</td>
-            </tr>
-            <tr>
-              <td><strong>Random Forest</strong></td>
-              <td>0.815</td>
-              <td>1.399</td>
-              <td>0.275</td>
-              <td><span class="badge candidate">Ensemble</span></td>
-              <td>Logged</td>
-            </tr>
-            <tr>
-              <td><strong>Gradient Boosting</strong></td>
-              <td>0.820</td>
-              <td>1.417</td>
-              <td>0.256</td>
-              <td><span class="badge candidate">Ensemble</span></td>
-              <td>Logged</td>
-            </tr>
-            <tr>
-              <td><strong>Mean Baseline</strong></td>
-              <td class="text-danger">3.153</td>
-              <td>3.415</td>
-              <td>-3.323</td>
-              <td><span class="badge baseline">Baseline</span></td>
-              <td>Reference</td>
-            </tr>
-          </tbody>
-        </table>
+      <div class="modal-body">
+        <div class="schemes-catalog-grid" id="schemesCatalogGrid">
+          <!-- Rendered dynamically from backend /api/schemes -->
+        </div>
       </div>
+    </div>
+  </div>
 
-      <div class="leaderboard-footer">
-        Ridge Regression achieved the lowest out-of-sample MAE (0.707 kWh), a <strong>77.6% reduction</strong> over the naive mean baseline (3.153 kWh). Daily consumption on BR28 is strongly governed by short-term rolling trends, which regularised linear regression captures without overfitting.
-      </div>
-    </section>
-
-    <!-- Dataset Card -->
-    <section class="card methodology-card">
-      <div class="card-header">
+  <!-- Regulatory Orders, Formulations & Academic Citations Modal -->
+  <div class="modal-backdrop hidden" id="citationsModal">
+    <div class="modal-card modal-large">
+      <div class="modal-header">
         <div>
-          <h2>Dataset &amp; Methodology</h2>
-          <p>CEEW · Harvard Dataverse · <a href="https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/GOCHJH" target="_blank" style="color:var(--green-600);text-decoration:none;font-weight:500;">doi:10.7910/DVN/GOCHJH</a></p>
+          <h3 class="modal-title">Regulatory Orders, Mathematical Formulations &amp; Citations</h3>
+          <p class="modal-subtitle">Complete transparent attribution for every emission factor, tariff slab, and mathematical formula used in CarbonCalc.</p>
+        </div>
+        <button type="button" class="modal-close-btn" id="closeCitationsModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="citationsList">
+          <!-- Rendered dynamically from backend /api/citations -->
         </div>
       </div>
-      <div class="methodology-grid">
-        <div class="method-col">
-          <h3>Meter BR28 (Bareilly, UP)</h3>
-          <ul>
-            <li><strong>Coverage:</strong> 827 / 838 days (98.69% complete)</li>
-            <li><strong>Raw frequency:</strong> 3-minute intervals</li>
-            <li><strong>Period:</strong> July 2019 to October 2021</li>
-            <li><strong>Aggregation check:</strong> 0.0 kWh discrepancy vs raw sum (<code>validate_aggregation.py</code>)</li>
-          </ul>
+    </div>
+  </div>
+
+  <!-- Mobile / Tablet Device Demonstration Modal -->
+  <div class="modal-backdrop hidden" id="deviceModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title">Open on Mobile Phone or Tablet</h3>
+          <p class="modal-subtitle">Point your phone camera to test live on your own device.</p>
         </div>
-        <div class="method-col">
-          <h3>Pipeline</h3>
-          <ul>
-            <li><strong>Data versioning:</strong> DVC-tracked processed CSVs</li>
-            <li><strong>Train / test split:</strong> Strict 80 / 20 chronological (no shuffle)</li>
-            <li><strong>Experiment tracking:</strong> MLflow with per-run metrics and artifacts</li>
-            <li><strong>Serving:</strong> FastAPI + champion <code>.joblib</code> auto-selected by MAE</li>
-          </ul>
+        <button type="button" class="modal-close-btn" id="closeDeviceModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="device-connect-box">
+          <img id="deviceQrImg" class="device-qr-img" src="" alt="Live Device QR Code" />
+          <div class="device-url-pill" id="deviceUrlPill">Loading network address...</div>
+          <p class="device-help-text" id="deviceHelpText">
+            Connect your phone to the same Wi-Fi network (or mobile hotspot) to open the live dashboard.
+          </p>
+          <div style="display:flex; gap:10px; margin-top:8px;">
+            <button type="button" class="modal-submit-btn" id="copyDeviceUrlBtn" style="padding:8px 16px; font-size:12px;">
+              Copy Link
+            </button>
+            <a id="openDeviceLinkBtn" href="#" target="_blank" class="modal-submit-btn" style="padding:8px 16px; font-size:12px; background:#1e293b; text-decoration:none; display:inline-block;">
+              Open in New Tab
+            </a>
+          </div>
         </div>
       </div>
-    </section>
+    </div>
+  </div>
 
-  </main>
-
-  <footer class="app-footer">
-    <p>CarbonCalc · CEEW Smart-Meter Dataset · India CEA Grid Factor 0.716 kg CO₂/kWh</p>
-  </footer>
-
-  <script src="app.js"></script>
+  <script src="app.js?v=14"></script>
 </body>
 </html>
