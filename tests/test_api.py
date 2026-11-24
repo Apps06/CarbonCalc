@@ -287,4 +287,53 @@ def test_network_info_endpoint():
     assert "active_device_url" in data
 
 
+def test_monitoring_stats_endpoint():
+    response = client.get("/api/monitoring/stats")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["status"] == "HEALTHY"
+    assert "champion_model" in data
+    assert "drift_status" in data
+    assert "monitoring_features" in data
+    assert "lag_1" in data["monitoring_features"]
+
+
+def test_degradation_benchmark_endpoint():
+    response = client.get("/api/model/degradation-benchmark")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["status"] == "COMPLETED"
+    assert "results" in data
+    assert len(data["results"]) >= 4
+    first_res = data["results"][0]
+    assert "mae_kwh" in first_res
+    assert "ks_statistic_d" in first_res
+
+
+def test_monitoring_logs_and_prediction_audit():
+    # Trigger a forecast
+    payload = {
+        "lag_1": 4.5,
+        "lag_7": 4.2,
+        "rolling_mean_7": 4.3,
+        "day_of_week": 2,
+        "month": 6,
+    }
+    f_res = client.post("/api/forecast", json=payload)
+    assert f_res.status_code == 200
+
+    # Verify log endpoint
+    log_res = client.get("/api/monitoring/logs?limit=5")
+    assert log_res.status_code == 200
+    logs = log_res.json()
+    assert isinstance(logs, list)
+    assert len(logs) >= 1
+    recent = logs[0]
+    assert "timestamp" in recent
+    assert "prediction_kwh" in recent
+    assert "latency_ms" in recent
+    assert recent["champion_model"] == "Ridge Regression"
+
+
+
 

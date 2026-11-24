@@ -1,0 +1,6 @@
+experiment_scenario,description,mae_kwh,rmse_kwh,r2_score,ks_statistic_d,ks_p_value,wasserstein_distance,drift_detected,quality_gate_passed,retraining_trigger
+Clean Baseline (No Drift),Normal operating conditions (May-Oct 2021),0.707,1.371,0.304,0.5074,6.72e-30,3.009,True,True,True
+Mild Sensor Bias (+10% drift),Progressive smart-meter calibration error,0.919,1.46,0.21,0.4376,4.17e-22,2.608,True,False,True
+Moderate Seasonal Surge (+30% drift),Monsoon humidity & elevated ceiling fan load,1.564,1.915,-0.359,0.3086,5.08e-11,1.804,True,False,True
+Severe Heatwave Anomaly (+60% drift),Peak summer cooling crisis,2.649,2.922,-2.164,0.1597,0.003,1.008,False,False,True
+High Noise Telemetry (+15% noise sigma),Cellular packet transmission distortion,1.196,1.704,-0.076,0.4375,4.27e-22,3.185,True,False,True

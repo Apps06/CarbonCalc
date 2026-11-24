@@ -1,17 +1,19 @@
-.PHONY: help install train test run demo clean docker-build docker-run quality-check drift-check
+.PHONY: help install train test run demo clean docker-build docker-run quality-check drift-check drift-experiment retrain
 
 help:
 	@echo "Available commands:"
-	@echo "  make install       Install project dependencies"
-	@echo "  make train         Run model training, quality gates & MLflow registry pipeline"
-	@echo "  make test          Run unit, integration & model-risk test suite"
-	@echo "  make quality-check Validate model performance quality gates"
-	@echo "  make drift-check   Run statistical Kolmogorov-Smirnov data drift analysis"
-	@echo "  make run           Launch FastAPI application and web dashboard"
-	@echo "  make demo          Run real-time terminal model showcase & telemetry arena"
-	@echo "  make docker-build  Build production Docker container"
-	@echo "  make docker-run    Run production container on http://localhost:8000"
-	@echo "  make clean         Remove bytecode and cache artifacts"
+	@echo "  make install          Install project dependencies"
+	@echo "  make train            Run model training, quality gates & MLflow registry pipeline"
+	@echo "  make test             Run unit, integration & model-risk test suite"
+	@echo "  make quality-check    Validate model performance quality gates"
+	@echo "  make drift-check      Run statistical Kolmogorov-Smirnov data drift analysis"
+	@echo "  make drift-experiment Run degradation benchmark across noise/bias/surge scenarios"
+	@echo "  make retrain          Execute automated retraining trigger pipeline"
+	@echo "  make run              Launch FastAPI application and web dashboard"
+	@echo "  make demo             Run real-time terminal model showcase & telemetry arena"
+	@echo "  make docker-build     Build production Docker container"
+	@echo "  make docker-run       Run production container on http://localhost:8000"
+	@echo "  make clean            Remove bytecode and cache artifacts"
 
 install:
 	pip install -r requirements.txt
@@ -27,6 +29,12 @@ quality-check:
 
 drift-check:
 	python3 src/monitor_drift.py
+
+drift-experiment:
+	python3 src/drift_experiment.py
+
+retrain:
+	python3 src/trigger_retraining.py --force
 
 run:
 	python3 run.py

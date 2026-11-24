@@ -7,7 +7,7 @@
   },
   "quality_gate": {
     "status": "PASSED",
-    "evaluated_at": "2026-10-31T21:57:17.129204",
+    "evaluated_at": "2026-11-24T22:05:15.700404",
     "checks": {
       "mae_threshold_1_0_kwh": {
         "threshold": 1.0,
@@ -35,7 +35,7 @@
   "model_registry": {
     "registered": true,
     "model_name": "CarbonCalc-Electricity-Forecast",
-    "version": "3",
+    "version": "4",
     "alias": "champion"
   },
   "feature_columns": [
@@ -51,5 +51,5 @@
   "test_start": "2021-05-29",
   "test_end": "2021-10-31",
   "champion_file": "champion_model.joblib",
-  "champion_run_id": "fcbaa7c97d544e67867a18d03d526e86"
+  "champion_run_id": "dae270c3d345488eb2275dc5ab308cd7"
 }
