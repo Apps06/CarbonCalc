@@ -335,5 +335,34 @@ def test_monitoring_logs_and_prediction_audit():
     assert recent["champion_model"] == "Ridge Regression"
 
 
+def test_live_monitoring_stats_and_history():
+    stats_res = client.get("/api/monitoring/stats")
+    assert stats_res.status_code == 200
+    stats = stats_res.json()
+    for key in (
+        "total_requests",
+        "successful_inferences",
+        "failed_inferences",
+        "error_rate_pct",
+        "latency_percentiles",
+        "requests_by_model_version",
+        "live_feature_drift",
+        "prediction_distribution",
+    ):
+        assert key in stats
+    assert set(stats["latency_percentiles"].keys()) == {"mean", "p50", "p95", "p99"}
+    for feat in ("lag_1", "lag_7", "rolling_mean_7"):
+        assert feat in stats["live_feature_drift"]
+
+    history_res = client.get("/api/monitoring/history?limit=10")
+    assert history_res.status_code == 200
+    history = history_res.json()
+    assert isinstance(history, list)
+    assert len(history) >= 1
+    assert "timestamp" in history[0]
+    assert "live_feature_drift" in history[0]
+    assert "prediction_distribution" in history[0]
+
+
 
 

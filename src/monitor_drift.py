@@ -9,6 +9,7 @@ Household electricity consumption shifts heavily across seasons (e.g. May/June A
 vs November/December heating). Detecting drift enables automated retraining triggers.
 """
 
+from datetime import datetime, timezone
 from pathlib import Path
 import json
 import numpy as np
@@ -19,6 +20,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_PATH = BASE_DIR / "data" / "processed" / "br28_features.csv"
 REPORT_DIR = BASE_DIR / "reports" / "drift"
 REPORT_FILE = REPORT_DIR / "drift_analysis.json"
+PREDICTION_LOG_PATH = BASE_DIR / "logs" / "prediction_audit.jsonl"
+TEST_PREDICTIONS_PATH = BASE_DIR / "reports" / "evaluation" / "test_predictions.csv"
+MONITORING_HISTORY_FILE = BASE_DIR / "reports" / "monitoring" / "monitoring_history.jsonl"
 
 FEATURE_COLUMNS = ["lag_1", "lag_7", "rolling_mean_7"]
 
@@ -86,6 +90,169 @@ def compute_telemetry_drift(split_ratio: float = 0.8) -> dict:
         json.dump(drift_report, f, indent=2)
 
     return drift_report
+
+
+def _load_audit_records(audit_log_path: Path) -> list:
+    if not audit_log_path.exists():
+        return []
+    records = []
+    with open(audit_log_path, "r") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                records.append(json.loads(line))
+            except Exception:
+                continue
+    return records
+
+
+def compute_live_monitoring(
+    audit_log_path: Path = PREDICTION_LOG_PATH,
+    data_path: Path = DATA_PATH,
+    test_predictions_path: Path = TEST_PREDICTIONS_PATH,
+    history_path: Path = MONITORING_HISTORY_FILE,
+    persist: bool = True,
+) -> dict:
+    """Compute live feature drift, prediction distribution, and API telemetry from audit logs."""
+    records = _load_audit_records(audit_log_path)
+    total_requests = len(records)
+
+    success_records = [
+        r for r in records
+        if r.get("status") == "SUCCESS" or (r.get("status") is None and "prediction_kwh" in r)
+    ]
+    error_records = [r for r in records if r.get("status") == "ERROR"]
+
+    successful_inferences = len(success_records)
+    failed_inferences = len(error_records)
+    error_rate_pct = round((failed_inferences / total_requests) * 100, 3) if total_requests > 0 else 0.0
+
+    latencies = [float(r["latency_ms"]) for r in records if isinstance(r.get("latency_ms"), (int, float))]
+    if latencies:
+        latency_percentiles = {
+            "mean": round(float(np.mean(latencies)), 3),
+            "p50": round(float(np.percentile(latencies, 50)), 3),
+            "p95": round(float(np.percentile(latencies, 95)), 3),
+            "p99": round(float(np.percentile(latencies, 99)), 3),
+        }
+    else:
+        latency_percentiles = {"mean": None, "p50": None, "p95": None, "p99": None}
+
+    requests_by_model_version = {}
+    for r in records:
+        ver = str(r.get("model_version") or "unknown")
+        bucket = requests_by_model_version.setdefault(ver, {"total": 0, "success": 0, "error": 0})
+        bucket["total"] += 1
+        if r.get("status") == "ERROR":
+            bucket["error"] += 1
+        else:
+            bucket["success"] += 1
+
+    # Live input feature drift vs training baseline
+    live_feature_drift = {}
+    if data_path.exists():
+        df_base = pd.read_csv(data_path, parse_dates=["date"]).sort_values("date").reset_index(drop=True)
+        baseline_df = df_base.iloc[: int(len(df_base) * 0.8)]
+        for col in FEATURE_COLUMNS:
+            live_vals = np.array([
+                float(r["inputs"][col])
+                for r in success_records
+                if isinstance(r.get("inputs"), dict) and isinstance(r["inputs"].get(col), (int, float))
+            ])
+            base_vals = baseline_df[col].dropna().values
+            if len(live_vals) >= 1 and len(base_vals) >= 1:
+                ks_stat, p_val = ks_2samp(base_vals, live_vals)
+                w_dist = wasserstein_distance(base_vals, live_vals)
+                live_feature_drift[col] = {
+                    "status": "COMPLETED",
+                    "sample_count": int(len(live_vals)),
+                    "ks_statistic": round(float(ks_stat), 4),
+                    "p_value": float(p_val),
+                    "wasserstein_distance": round(float(w_dist), 4),
+                    "baseline_mean": round(float(np.mean(base_vals)), 3),
+                    "live_mean": round(float(np.mean(live_vals)), 3),
+                    "drift_detected": bool(p_val < 0.05),
+                }
+            else:
+                live_feature_drift[col] = {"status": "INSUFFICIENT_DATA", "sample_count": int(len(live_vals))}
+
+    # Prediction distribution monitoring
+    preds = np.array([
+        float(r["prediction_kwh"])
+        for r in success_records
+        if isinstance(r.get("prediction_kwh"), (int, float))
+    ])
+    if len(preds) >= 1:
+        prediction_distribution = {
+            "count": int(len(preds)),
+            "mean": round(float(np.mean(preds)), 3),
+            "std": round(float(np.std(preds)), 3),
+            "min": round(float(np.min(preds)), 3),
+            "max": round(float(np.max(preds)), 3),
+            "quantiles": {
+                "q25": round(float(np.percentile(preds, 25)), 3),
+                "q50": round(float(np.percentile(preds, 50)), 3),
+                "q75": round(float(np.percentile(preds, 75)), 3),
+                "q90": round(float(np.percentile(preds, 90)), 3),
+            },
+        }
+        if test_predictions_path.exists():
+            df_tp = pd.read_csv(test_predictions_path)
+            pred_col = next((c for c in ("predicted_kwh", "prediction_kwh", "y_pred") if c in df_tp.columns), None)
+            if pred_col:
+                base_preds = df_tp[pred_col].dropna().values
+                if len(base_preds) >= 1:
+                    ks_stat, p_val = ks_2samp(base_preds, preds)
+                    w_dist = wasserstein_distance(base_preds, preds)
+                    prediction_distribution["baseline_comparison"] = {
+                        "ks_statistic": round(float(ks_stat), 4),
+                        "p_value": float(p_val),
+                        "wasserstein_distance": round(float(w_dist), 4),
+                        "drift_detected": bool(p_val < 0.05),
+                    }
+    else:
+        prediction_distribution = {"count": 0}
+
+    latest = records[-1] if records else {}
+    snapshot = {
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "model_version": latest.get("model_version"),
+        "mlflow_run_id": latest.get("mlflow_run_id"),
+        "total_requests": total_requests,
+        "successful_inferences": successful_inferences,
+        "failed_inferences": failed_inferences,
+        "error_rate_pct": error_rate_pct,
+        "latency_percentiles": latency_percentiles,
+        "requests_by_model_version": requests_by_model_version,
+        "live_feature_drift": live_feature_drift,
+        "prediction_distribution": prediction_distribution,
+    }
+
+    if persist and total_requests > 0:
+        history_path.parent.mkdir(parents=True, exist_ok=True)
+        with open(history_path, "a") as f:
+            f.write(json.dumps(snapshot) + "\n")
+
+    return snapshot
+
+
+def get_monitoring_history(history_path: Path = MONITORING_HISTORY_FILE, limit: int = 50) -> list:
+    """Retrieve persisted historical monitoring snapshots (newest first)."""
+    if not history_path.exists():
+        return []
+    snapshots = []
+    with open(history_path, "r") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                snapshots.append(json.loads(line))
+            except Exception:
+                continue
+    return snapshots[-limit:][::-1]
 
 
 if __name__ == "__main__":

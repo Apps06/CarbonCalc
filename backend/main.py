@@ -1,8 +1,10 @@
 import json
+import logging
 import os
 import socket
 import time
 import urllib.request
+from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -16,8 +18,10 @@ except ImportError:
 import joblib
 import numpy as np
 import pandas as pd
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -49,11 +53,131 @@ def log_prediction_audit(record: dict):
     except Exception:
         pass
 
+
+def _model_version_fields() -> dict:
+    """Return champion model name, registry version, and MLflow run ID from metadata."""
+    return {
+        "champion_model": model_metadata.get("champion_model", "Ridge Regression"),
+        "model_version": model_metadata.get("model_registry", {}).get("version"),
+        "mlflow_run_id": model_metadata.get("champion_run_id"),
+    }
+
+
+class JsonLogFormatter(logging.Formatter):
+    """Format application log records as structured JSON."""
+
+    def format(self, record: logging.LogRecord) -> str:
+        payload: Dict[str, Any] = {
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "level": record.levelname,
+            "logger": record.name,
+            "message": record.getMessage(),
+        }
+        for key in ("method", "path", "status_code", "duration_ms", "client_ip"):
+            val = getattr(record, key, None)
+            if val is not None:
+                payload[key] = val
+        if record.exc_info:
+            payload["exception"] = self.formatException(record.exc_info)
+        return json.dumps(payload)
+
+
+def _setup_app_logger() -> logging.Logger:
+    logger = logging.getLogger("carboncalc.app")
+    if not logger.handlers:
+        handler = logging.StreamHandler()
+        handler.setFormatter(JsonLogFormatter())
+        logger.addHandler(handler)
+    logger.setLevel(logging.INFO)
+    logger.propagate = False
+    return logger
+
+
+app_logger = _setup_app_logger()
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    app_logger.info("Application startup", extra={"path": "lifespan"})
+    yield
+    app_logger.info("Application shutdown", extra={"path": "lifespan"})
+
+
 app = FastAPI(
     title="CarbonCalc API",
     description="Machine Learning Smart-Meter Electricity & Carbon Footprint Forecasting API",
     version="1.0.0",
+    lifespan=lifespan,
 )
+
+
+@app.middleware("http")
+async def request_logging_middleware(request: Request, call_next):
+    t0 = time.perf_counter()
+    client_ip = request.client.host if request.client else None
+    try:
+        response = await call_next(request)
+        duration_ms = round((time.perf_counter() - t0) * 1000, 3)
+        level = (
+            logging.ERROR if response.status_code >= 500
+            else logging.WARNING if response.status_code >= 400
+            else logging.INFO
+        )
+        app_logger.log(
+            level,
+            "HTTP request completed",
+            extra={
+                "method": request.method,
+                "path": request.url.path,
+                "status_code": response.status_code,
+                "duration_ms": duration_ms,
+                "client_ip": client_ip,
+            },
+        )
+        return response
+    except Exception:
+        duration_ms = round((time.perf_counter() - t0) * 1000, 3)
+        app_logger.exception(
+            "Unhandled exception during HTTP request",
+            extra={
+                "method": request.method,
+                "path": request.url.path,
+                "status_code": 500,
+                "duration_ms": duration_ms,
+                "client_ip": client_ip,
+            },
+        )
+        return JSONResponse(status_code=500, content={"detail": "Internal server error"})
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(request: Request, exc: RequestValidationError):
+    if request.url.path.startswith("/api/"):
+        log_prediction_audit({
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "endpoint": request.url.path,
+            "status": "ERROR",
+            "status_code": 422,
+            "error_type": "RequestValidationError",
+            "error_detail": str(exc.errors()),
+            **_model_version_fields(),
+        })
+    return JSONResponse(status_code=422, content={"detail": exc.errors()})
+
+
+@app.exception_handler(HTTPException)
+async def http_exception_handler(request: Request, exc: HTTPException):
+    if request.url.path.startswith("/api/"):
+        log_prediction_audit({
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "endpoint": request.url.path,
+            "status": "ERROR",
+            "status_code": exc.status_code,
+            "error_type": "HTTPException",
+            "error_detail": str(exc.detail),
+            **_model_version_fields(),
+        })
+    return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
 
 cors_origins_env = os.getenv("CORS_ORIGINS", "*")
 allowed_origins = [o.strip() for o in cors_origins_env.split(",")] if cors_origins_env != "*" else ["*"]
@@ -649,20 +773,9 @@ def get_recent_prediction_logs(limit: int = 50):
 @app.get("/api/monitoring/stats")
 def get_monitoring_stats():
     """Consolidated telemetry, drift state, and quality-gate health (Phase 3 Requirement 1 & 3: Monitoring Dashboard)."""
-    total_logs = 0
-    recent_latencies = []
-    if PREDICTION_LOG_PATH.exists():
-        try:
-            with open(PREDICTION_LOG_PATH, "r") as f:
-                for line in f:
-                    if line.strip():
-                        total_logs += 1
-                        try:
-                            recent_latencies.append(json.loads(line).get("latency_ms", 0.0))
-                        except Exception:
-                            pass
-        except Exception:
-            pass
+    from src.monitor_drift import compute_live_monitoring
+
+    live_snapshot = compute_live_monitoring(audit_log_path=PREDICTION_LOG_PATH, persist=True)
 
     drift_file = BASE_DIR / "reports" / "drift" / "drift_analysis.json"
     drift_status = "UNKNOWN"
@@ -676,19 +789,35 @@ def get_monitoring_stats():
         except Exception:
             pass
 
-    avg_latency = round(float(np.mean(recent_latencies[-50:])), 3) if recent_latencies else 0.27
-
     return {
         "status": "HEALTHY",
         "champion_model": model_metadata.get("champion_model", "Ridge Regression"),
-        "total_inferences_logged": total_logs,
-        "average_inference_latency_ms": avg_latency,
+        "model_version": model_metadata.get("model_registry", {}).get("version"),
+        "mlflow_run_id": model_metadata.get("champion_run_id"),
+        "total_inferences_logged": live_snapshot["total_requests"],
+        "total_requests": live_snapshot["total_requests"],
+        "successful_inferences": live_snapshot["successful_inferences"],
+        "failed_inferences": live_snapshot["failed_inferences"],
+        "error_rate_pct": live_snapshot["error_rate_pct"],
+        "average_inference_latency_ms": live_snapshot["latency_percentiles"]["mean"],
+        "latency_percentiles": live_snapshot["latency_percentiles"],
+        "requests_by_model_version": live_snapshot["requests_by_model_version"],
+        "live_feature_drift": live_snapshot["live_feature_drift"],
+        "prediction_distribution": live_snapshot["prediction_distribution"],
         "drift_status": drift_status,
         "drifted_features_count": drift_count,
         "quality_gate": model_metadata.get("quality_gate", {}).get("status", "PASSED"),
         "model_registry": model_metadata.get("model_registry", {}),
         "monitoring_features": ["lag_1", "lag_7", "rolling_mean_7"],
     }
+
+
+@app.get("/api/monitoring/history")
+def get_monitoring_history_endpoint(limit: int = 50):
+    """Retrieve persisted historical monitoring snapshots."""
+    from src.monitor_drift import get_monitoring_history
+
+    return get_monitoring_history(limit=limit)
 
 
 @app.get("/api/model/comparison")
@@ -717,17 +846,33 @@ def generate_forecast(req: ForecastRequest):
     if champion_model is None:
         raise HTTPException(status_code=500, detail="Champion model is not loaded.")
 
-    features = pd.DataFrame([[
-        req.lag_1,
-        req.lag_7,
-        req.rolling_mean_7,
-        req.day_of_week,
-        req.month,
-    ]], columns=["lag_1", "lag_7", "rolling_mean_7", "day_of_week", "month"])
+    inputs_dict = req.model_dump() if hasattr(req, "model_dump") else req.dict()
+    try:
+        features = pd.DataFrame([[
+            req.lag_1,
+            req.lag_7,
+            req.rolling_mean_7,
+            req.day_of_week,
+            req.month,
+        ]], columns=["lag_1", "lag_7", "rolling_mean_7", "day_of_week", "month"])
 
-    prediction = float(champion_model.predict(features)[0])
-    prediction = max(0.0, prediction)  # Electricity consumption cannot be negative
-    latency_ms = round((time.perf_counter() - t0) * 1000, 3)
+        prediction = float(champion_model.predict(features)[0])
+        prediction = max(0.0, prediction)  # Electricity consumption cannot be negative
+        latency_ms = round((time.perf_counter() - t0) * 1000, 3)
+    except Exception as e:
+        latency_ms = round((time.perf_counter() - t0) * 1000, 3)
+        log_prediction_audit({
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "endpoint": "/api/forecast",
+            "status": "ERROR",
+            "status_code": 500,
+            "inputs": inputs_dict,
+            "latency_ms": latency_ms,
+            "error_type": type(e).__name__,
+            "error_detail": str(e),
+            **_model_version_fields(),
+        })
+        raise HTTPException(status_code=500, detail=f"Prediction failed: {e}")
 
     mae = model_metadata.get("metrics", {}).get("mae_kwh", 0.707)
     lower_bound = max(0.0, round(prediction - (1.96 * mae), 3))
@@ -740,12 +885,14 @@ def generate_forecast(req: ForecastRequest):
     # Telemetry logging (Phase 3 Requirement 2)
     log_prediction_audit({
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "inputs": req.model_dump() if hasattr(req, "model_dump") else req.dict(),
+        "endpoint": "/api/forecast",
+        "status": "SUCCESS",
+        "inputs": inputs_dict,
         "prediction_kwh": round(prediction, 3),
         "carbon_kg": carbon_kg,
         "cost_inr": cost_inr,
         "latency_ms": latency_ms,
-        "champion_model": model_metadata.get("champion_model", "Ridge Regression"),
+        **_model_version_fields(),
     })
 
     recommendations = generate_recommendations(
@@ -786,11 +933,37 @@ def generate_forecast(req: ForecastRequest):
 
 @app.post("/api/models/predict-all")
 def predict_all_models(req: ForecastRequest):
-    import time
+    t_req = time.perf_counter()
     global candidate_models, champion_model
     if not candidate_models and champion_model:
         load_artifacts()
 
+    inputs_dict = req.model_dump() if hasattr(req, "model_dump") else req.dict()
+    metrics_map = {
+        "Ridge Regression": {"mae": 0.707, "rmse": 1.371, "r2": 0.304, "params": "alpha=1.0, L2 penalty"},
+        "Random Forest": {"mae": 0.815, "rmse": 1.399, "r2": 0.275, "params": "n_est=200, depth=8"},
+        "Gradient Boosting": {"mae": 0.820, "rmse": 1.417, "r2": 0.256, "params": "n_est=100, lr=0.05"},
+        "Mean baseline": {"mae": 3.153, "rmse": 3.415, "r2": -3.323, "params": "strategy=mean"},
+    }
+    try:
+        return _run_predict_all(req, t_req, inputs_dict, metrics_map)
+    except Exception as e:
+        total_latency_ms = round((time.perf_counter() - t_req) * 1000, 3)
+        log_prediction_audit({
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "endpoint": "/api/models/predict-all",
+            "status": "ERROR",
+            "status_code": 500,
+            "inputs": inputs_dict,
+            "latency_ms": total_latency_ms,
+            "error_type": type(e).__name__,
+            "error_detail": str(e),
+            **_model_version_fields(),
+        })
+        raise HTTPException(status_code=500, detail=f"Multi-model prediction failed: {e}")
+
+
+def _run_predict_all(req: ForecastRequest, t_req: float, inputs_dict: dict, metrics_map: dict):
     features = pd.DataFrame([[
         req.lag_1,
         req.lag_7,
@@ -798,13 +971,6 @@ def predict_all_models(req: ForecastRequest):
         req.day_of_week,
         req.month,
     ]], columns=["lag_1", "lag_7", "rolling_mean_7", "day_of_week", "month"])
-
-    metrics_map = {
-        "Ridge Regression": {"mae": 0.707, "rmse": 1.371, "r2": 0.304, "params": "alpha=1.0, L2 penalty"},
-        "Random Forest": {"mae": 0.815, "rmse": 1.399, "r2": 0.275, "params": "n_est=200, depth=8"},
-        "Gradient Boosting": {"mae": 0.820, "rmse": 1.417, "r2": 0.256, "params": "n_est=100, lr=0.05"},
-        "Mean baseline": {"mae": 3.153, "rmse": 3.415, "r2": -3.323, "params": "strategy=mean"},
-    }
 
     models_to_run = candidate_models if candidate_models else {"Ridge Regression": champion_model}
     comparison_results = []
@@ -834,6 +1000,17 @@ def predict_all_models(req: ForecastRequest):
         })
 
     comparison_results.sort(key=lambda x: x["mae_kwh"])
+
+    total_latency_ms = round((time.perf_counter() - t_req) * 1000, 3)
+    log_prediction_audit({
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "endpoint": "/api/models/predict-all",
+        "status": "SUCCESS",
+        "inputs": inputs_dict,
+        "predictions": {r["model"]: r["prediction_kwh"] for r in comparison_results},
+        "latency_ms": total_latency_ms,
+        **_model_version_fields(),
+    })
 
     rf_model = candidate_models.get("Random Forest")
     importances = []
