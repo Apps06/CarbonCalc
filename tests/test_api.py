@@ -364,5 +364,35 @@ def test_live_monitoring_stats_and_history():
     assert "prediction_distribution" in history[0]
 
 
+def test_error_logging_and_log_filtering():
+    bad_payload = {
+        "lag_1": -10.0,
+        "lag_7": 4.2,
+        "rolling_mean_7": 4.3,
+        "day_of_week": 2,
+        "month": 6,
+    }
+    err_res = client.post("/api/forecast", json=bad_payload)
+    assert err_res.status_code == 422
+
+    err_logs = client.get("/api/monitoring/logs?event_type=error&limit=5").json()
+    assert len(err_logs) >= 1
+    assert err_logs[0].get("status") == "ERROR" or err_logs[0].get("event_type") == "error"
+    assert err_logs[0]["status_code"] == 422
+
+    stats = client.get("/api/monitoring/stats").json()
+    assert stats["failed_inferences"] >= 1
+    assert "retraining_history" in stats
+    assert "champion_metrics" in stats
+
+
+def test_monitoring_dialog_served_in_frontend():
+    res = client.get("/")
+    assert res.status_code == 200
+    assert 'id="openMonitoringBtn"' in res.text
+    assert 'id="monitoringDialog"' in res.text
+
+
+
 
 

@@ -232,8 +232,17 @@ def compute_live_monitoring(
 
     if persist and total_requests > 0:
         history_path.parent.mkdir(parents=True, exist_ok=True)
-        with open(history_path, "a") as f:
-            f.write(json.dumps(snapshot) + "\n")
+        # Skip duplicate snapshot if request count is unchanged since last persisted entry
+        last_total = None
+        if history_path.exists():
+            try:
+                last_line = [ln.strip() for ln in history_path.read_text().splitlines() if ln.strip()][-1]
+                last_total = json.loads(last_line).get("total_requests")
+            except Exception:
+                last_total = None
+        if last_total != total_requests:
+            with open(history_path, "a") as f:
+                f.write(json.dumps(snapshot) + "\n")
 
     return snapshot
 

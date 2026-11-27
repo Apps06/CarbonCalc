@@ -99,7 +99,9 @@ body {
 .banner-header-right {
   display: flex;
   align-items: center;
-  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
 }
 
 .banner-status-badge {
@@ -1590,6 +1592,338 @@ body {
   max-width: 440px;
   line-height: 1.45;
   margin-top: 8px;
+}
+
+/* ─── Phase 3: Native Monitoring & Governance Dialog ─── */
+.forest-banner {
+  min-height: 135px;
+  height: auto;
+}
+
+dialog.native-modal-dialog {
+  margin: auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: 20px;
+  background: #ffffff;
+  color: var(--text-dark);
+  max-width: 820px;
+  width: min(94vw, 820px);
+  max-height: 88vh;
+  padding: 0;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+}
+
+dialog.native-modal-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(24, 34, 28, 0.48);
+  backdrop-filter: blur(4px);
+}
+
+.dialog-inner-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 20px 24px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.dialog-inner-body {
+  padding: 16px 24px 24px;
+  overflow-y: auto;
+}
+
+.mon-tablist {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 6px;
+  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: 16px;
+  scrollbar-width: thin;
+}
+
+.mon-tab-btn {
+  position: relative;
+  flex: none;
+  background: transparent;
+  border: none;
+  font-family: var(--font-family);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  padding: 8px 12px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.mon-tab-btn:hover {
+  color: var(--text-dark);
+}
+
+.mon-tab-btn[aria-selected="true"] {
+  color: var(--banner-green);
+}
+
+.mon-tab-btn[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 4px 0;
+  border-block-end: 2.5px solid var(--banner-green);
+}
+
+.mon-panel-content {
+  padding-top: 2px;
+}
+
+.mon-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.mon-kpi-card {
+  background: #f7f6f2;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.mon-kpi-label {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-caption);
+  margin-bottom: 4px;
+}
+
+.mon-kpi-value {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-dark);
+  line-height: 1.2;
+}
+
+.mon-kpi-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.mon-badge {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #eeece5;
+  color: var(--text-dark);
+}
+
+.mon-badge.ok {
+  background: var(--trend-green-bg);
+  color: var(--trend-green-text);
+}
+
+.mon-badge.warn {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.mon-badge.err {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.mon-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.mon-toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.mon-action-btn {
+  background: var(--banner-green);
+  color: #ffffff;
+  border: 1px solid var(--banner-green);
+  border-radius: 8px;
+  padding: 7px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mon-action-btn:hover {
+  background: #1b2f24;
+}
+
+.mon-action-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.mon-action-btn.secondary {
+  background: #ffffff;
+  color: var(--text-dark);
+  border: 1px solid var(--border-input);
+}
+
+.mon-action-btn.secondary:hover {
+  background: #f7f6f2;
+}
+
+.mon-action-btn.secondary.active {
+  background: var(--trend-green-bg);
+  color: var(--trend-green-text);
+  border-color: #b9d8bb;
+}
+
+.mon-live-status {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  min-height: 18px;
+}
+
+.table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(340px, 50vh);
+  container-type: inline-size;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background: #ffffff;
+  margin-bottom: 14px;
+}
+
+.mon-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 11.5px;
+}
+
+.mon-table caption {
+  text-align: left;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-dark);
+  padding: 10px 12px 6px;
+  background: #faf9f6;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.mon-table thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  background: #faf9f6;
+  color: var(--text-caption);
+  font-weight: 600;
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border-subtle);
+  white-space: nowrap;
+}
+
+.mon-table tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  background: #ffffff;
+  font-weight: 600;
+  color: var(--text-dark);
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid #f2efe8;
+}
+
+.mon-table tbody td {
+  padding: 8px 10px;
+  border-bottom: 1px solid #f2efe8;
+  color: var(--text-dark);
+}
+
+@container (width < 520px) {
+  .mon-table,
+  .mon-table thead,
+  .mon-table tbody,
+  .mon-table tr,
+  .mon-table th,
+  .mon-table td {
+    display: block;
+  }
+
+  .mon-table thead {
+    display: none;
+  }
+
+  .mon-table tbody tr {
+    margin-bottom: 10px;
+    border-bottom: 2px solid var(--border-subtle);
+    padding-bottom: 4px;
+  }
+
+  .mon-table tbody th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    background: #faf9f6;
+  }
+
+  .mon-table td[data-label]::before {
+    content: attr(data-label) ": ";
+    font-weight: 600;
+    color: var(--text-caption);
+  }
+}
+
+.mon-gov-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.mon-gov-card {
+  background: #f7f6f2;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 12px;
+}
+
+.mon-gov-card h2 {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-dark);
+  margin-bottom: 6px;
+}
+
+.mon-gov-card ul {
+  padding-left: 16px;
+  color: #3b453e;
+  line-height: 1.5;
 }
 
 

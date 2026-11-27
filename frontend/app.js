@@ -1280,6 +1280,321 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  // ============================================================================
+  // Phase 3: Native Monitoring & Governance Dialog
+  // ============================================================================
+  const openMonitoringBtn = document.getElementById("openMonitoringBtn");
+  const monitoringDialog = document.getElementById("monitoringDialog");
+  const monTabButtons = Array.from(document.querySelectorAll(".mon-tab-btn"));
+  const monTabPanels = Array.from(document.querySelectorAll(".mon-tabpanel"));
+  const runRetrainCheckBtn = document.getElementById("runRetrainCheckBtn");
+  const forceRetrainBtn = document.getElementById("forceRetrainBtn");
+  const retrainStatusText = document.getElementById("retrainStatusText");
+  const refreshLogsBtn = document.getElementById("refreshLogsBtn");
+  const logFilterButtons = Array.from(document.querySelectorAll(".mon-log-filter"));
+
+  let activeLogFilter = "all";
+
+  function escapeHtml(val) {
+    return String(val ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  // Fallback for closedby="any" light dismiss where browser support is absent
+  if (monitoringDialog && !("closedBy" in HTMLDialogElement.prototype)) {
+    const isOutside = (e, dlg) => {
+      const r = dlg.getBoundingClientRect();
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    };
+    let pressedOutside = false;
+    monitoringDialog.addEventListener("pointerdown", (e) => {
+      pressedOutside = isOutside(e, monitoringDialog);
+    });
+    monitoringDialog.addEventListener("pointerup", (e) => {
+      if (pressedOutside && isOutside(e, monitoringDialog)) monitoringDialog.close();
+    });
+  }
+
+  function selectMonitoringTab(selectedTab) {
+    monTabButtons.forEach((tab) => {
+      const isSelected = tab === selectedTab;
+      tab.setAttribute("aria-selected", String(isSelected));
+      tab.tabIndex = isSelected ? 0 : -1;
+    });
+    monTabPanels.forEach((panel) => {
+      const matches = panel.getAttribute("aria-labelledby") === selectedTab.id;
+      if (matches) {
+        panel.removeAttribute("hidden");
+        panel.tabIndex = 0;
+      } else {
+        panel.hidden = "until-found";
+        panel.removeAttribute("tabindex");
+      }
+    });
+  }
+
+  monTabButtons.forEach((tab, idx) => {
+    tab.addEventListener("click", () => selectMonitoringTab(tab));
+    tab.addEventListener("keydown", (e) => {
+      let nextIdx = null;
+      if (e.key === "ArrowRight") nextIdx = (idx + 1) % monTabButtons.length;
+      else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + monTabButtons.length) % monTabButtons.length;
+      else if (e.key === "Home") nextIdx = 0;
+      else if (e.key === "End") nextIdx = monTabButtons.length - 1;
+      if (nextIdx !== null) {
+        e.preventDefault();
+        monTabButtons[nextIdx].focus();
+        selectMonitoringTab(monTabButtons[nextIdx]);
+      }
+    });
+  });
+
+  monTabPanels.forEach((panel) => {
+    panel.addEventListener("beforematch", () => {
+      const tab = monTabButtons.find((t) => t.id === panel.getAttribute("aria-labelledby"));
+      if (tab) selectMonitoringTab(tab);
+    });
+  });
+
+  function renderMonitoringOverview(stats, drift) {
+    const kpiEl = document.getElementById("monKpiGrid");
+    const driftBody = document.getElementById("monDriftBody");
+    const driftNote = document.getElementById("monDriftNote");
+
+    if (kpiEl && stats) {
+      const reg = stats.model_registry || {};
+      const metrics = stats.champion_metrics || {};
+      const predDist = stats.prediction_distribution || {};
+      const latPct = stats.latency_percentiles || {};
+      const driftBadgeClass = stats.drift_status === "NORMAL" ? "ok" : "warn";
+      const gateBadgeClass = stats.quality_gate === "PASSED" ? "ok" : "err";
+      const predMean = predDist.mean ?? predDist.mean_kwh;
+      const predMin = predDist.min ?? predDist.min_kwh;
+      const predMax = predDist.max ?? predDist.max_kwh;
+      const meanPredText = predMean !== null && predMean !== undefined
+        ? `${Number(predMean).toFixed(2)} kWh avg (${Number(predMin).toFixed(1)}-${Number(predMax).toFixed(1)})`
+        : "No predictions logged yet";
+      const totalReqs = stats.total_requests ?? stats.total_inferences_logged ?? 0;
+      const avgLat = latPct.mean ?? stats.average_inference_latency_ms ?? 0;
+      const p95Lat = latPct.p95 ?? stats.p95_inference_latency_ms ?? 0;
+      const errCount = stats.failed_inferences ?? stats.total_errors_logged ?? 0;
+
+      kpiEl.innerHTML = `
+        <div class="mon-kpi-card">
+          <span class="mon-kpi-label">Champion Version</span>
+          <div class="mon-kpi-value">${escapeHtml(stats.champion_model)} v${escapeHtml(stats.model_version)}</div>
+          <div class="mon-kpi-sub">Alias: @${escapeHtml(reg.alias || "champion")} · <span class="mon-badge ${gateBadgeClass}">${escapeHtml(stats.quality_gate)}</span></div>
+        </div>
+        <div class="mon-kpi-card">
+          <span class="mon-kpi-label">Test Set Evaluation</span>
+          <div class="mon-kpi-value">MAE ${Number(metrics.mae_kwh || 0.707).toFixed(3)} kWh</div>
+          <div class="mon-kpi-sub">RMSE ${Number(metrics.rmse_kwh || 1.371).toFixed(3)} · R² ${Number(metrics.r2_score || 0.304).toFixed(3)}</div>
+        </div>
+        <div class="mon-kpi-card">
+          <span class="mon-kpi-label">API Volume &amp; Latency</span>
+          <div class="mon-kpi-value">${Number(totalReqs)} calls · ${Number(avgLat).toFixed(2)} ms</div>
+          <div class="mon-kpi-sub">p95 ${Number(p95Lat).toFixed(2)} ms · Errors ${Number(errCount)} (${Number(stats.error_rate_pct || 0).toFixed(1)}%)</div>
+        </div>
+        <div class="mon-kpi-card">
+          <span class="mon-kpi-label">Input Drift &amp; Output</span>
+          <div class="mon-kpi-value"><span class="mon-badge ${driftBadgeClass}">${escapeHtml(stats.drift_status)}</span></div>
+          <div class="mon-kpi-sub">${Number(stats.drifted_features_count || 0)}/3 features shifted · ${escapeHtml(meanPredText)}</div>
+        </div>
+      `;
+    }
+
+    if (driftBody && drift && drift.features) {
+      driftBody.innerHTML = Object.entries(drift.features).map(([feat, vals]) => `
+        <tr>
+          <th scope="row">${escapeHtml(feat)}</th>
+          <td data-label="Baseline">${Number(vals.baseline_mean).toFixed(2)} kWh</td>
+          <td data-label="Current">${Number(vals.current_mean).toFixed(2)} kWh</td>
+          <td data-label="Shift">${Number(vals.mean_shift_kwh) >= 0 ? "+" : ""}${Number(vals.mean_shift_kwh).toFixed(2)} kWh</td>
+          <td data-label="KS Stat">${Number(vals.ks_statistic).toFixed(4)}</td>
+          <td data-label="p-value">${Number(vals.p_value).toExponential(2)}</td>
+          <td data-label="Status"><span class="mon-badge ${vals.drift_detected ? "warn" : "ok"}">${vals.drift_detected ? "DRIFT" : "STABLE"}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    if (driftNote && drift && drift.key_discovery) {
+      driftNote.textContent = drift.key_discovery;
+    }
+  }
+
+  function renderDegradationAndRetrain(degData, stats) {
+    const degBody = document.getElementById("monDegradationBody");
+    const retBody = document.getElementById("monRetrainBody");
+    const degNote = document.getElementById("monDegradationNote");
+
+    if (degBody && degData && Array.isArray(degData.results)) {
+      degBody.innerHTML = degData.results.map((r) => `
+        <tr>
+          <th scope="row">${escapeHtml(r.experiment_scenario)}</th>
+          <td data-label="MAE">${Number(r.mae_kwh).toFixed(3)}</td>
+          <td data-label="RMSE">${Number(r.rmse_kwh).toFixed(3)}</td>
+          <td data-label="R²">${Number(r.r2_score).toFixed(3)}</td>
+          <td data-label="KS D">${Number(r.ks_statistic_d).toFixed(4)}</td>
+          <td data-label="Quality Gate"><span class="mon-badge ${r.quality_gate_passed ? "ok" : "err"}">${r.quality_gate_passed ? "PASSED" : "FAILED"}</span></td>
+          <td data-label="Retrain Trigger">${r.retraining_trigger ? "TRIPPED" : "IDLE"}</td>
+        </tr>
+      `).join("");
+    }
+    if (degNote && degData && degData.key_conclusion) {
+      degNote.textContent = degData.key_conclusion;
+    }
+
+    if (retBody && stats) {
+      const history = Array.isArray(stats.retraining_history) ? stats.retraining_history : [];
+      if (history.length === 0) {
+        retBody.innerHTML = `<tr><td colspan="5">No retraining executions recorded yet.</td></tr>`;
+      } else {
+        retBody.innerHTML = history.map((h) => {
+          const ts = h.timestamp ? new Date(h.timestamp).toLocaleString() : "-";
+          const reasons = Array.isArray(h.trigger_reasons) ? h.trigger_reasons.join("; ") : "-";
+          const status = h.execution_status || h.action_taken || "IDLE";
+          const gate = h.quality_gate || "-";
+          return `
+            <tr>
+              <th scope="row">${escapeHtml(ts)}</th>
+              <td data-label="Action">${escapeHtml(h.action_taken || "-")}</td>
+              <td data-label="Gate"><span class="mon-badge ${gate === "PASSED" ? "ok" : "warn"}">${escapeHtml(gate)}</span></td>
+              <td data-label="Version">${h.model_version ? `v${escapeHtml(h.model_version)}` : "-"}</td>
+              <td data-label="Reason">${escapeHtml(reasons)}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+    }
+  }
+
+  async function loadAuditLogs() {
+    const logsBody = document.getElementById("monLogsBody");
+    if (!logsBody) return;
+    try {
+      const res = await fetch(`/api/monitoring/logs?limit=30&event_type=${encodeURIComponent(activeLogFilter)}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const logs = await res.json();
+      if (!Array.isArray(logs) || logs.length === 0) {
+        logsBody.innerHTML = `<tr><td colspan="6">No matching audit log events recorded yet.</td></tr>`;
+        return;
+      }
+      logsBody.innerHTML = logs.map((row) => {
+        const ts = row.timestamp ? new Date(row.timestamp).toLocaleString() : "-";
+        const isErr = row.status === "ERROR" || row.event_type === "error";
+        const badge = isErr
+          ? `<span class="mon-badge err">ERROR ${escapeHtml(row.status_code || 500)}</span>`
+          : `<span class="mon-badge ok">PREDICTION</span>`;
+        const target = isErr
+          ? `${escapeHtml(row.method || "POST")} ${escapeHtml(row.endpoint || "/api/forecast")}`
+          : `${escapeHtml(row.endpoint || "/api/forecast")} (lag_1=${row.inputs?.lag_1 ?? "-"}, roll7=${row.inputs?.rolling_mean_7 ?? "-"})`;
+        let outcome = "";
+        if (isErr) {
+          outcome = escapeHtml((row.error_detail || "Validation or server error").slice(0, 80));
+        } else if (row.prediction_kwh !== undefined) {
+          outcome = `${Number(row.prediction_kwh).toFixed(2)} kWh (${Number(row.carbon_kg || 0).toFixed(2)} kg CO₂e)`;
+        } else if (row.predictions && typeof row.predictions === "object") {
+          const ridgeVal = row.predictions["Ridge Regression"];
+          outcome = ridgeVal !== undefined
+            ? `Arena Ridge: ${Number(ridgeVal).toFixed(2)} kWh (${Object.keys(row.predictions).length} models)`
+            : `${Object.keys(row.predictions).length} models evaluated`;
+        } else {
+          outcome = "-";
+        }
+        return `
+          <tr>
+            <th scope="row">${escapeHtml(ts)}</th>
+            <td data-label="Type">${badge}</td>
+            <td data-label="Model">${escapeHtml(row.champion_model || "Ridge")} v${escapeHtml(row.model_version || "-")}</td>
+            <td data-label="Input / Route">${target}</td>
+            <td data-label="Output / Detail">${outcome}</td>
+            <td data-label="Latency">${Number(row.latency_ms || 0).toFixed(2)} ms</td>
+          </tr>
+        `;
+      }).join("");
+    } catch (err) {
+      logsBody.innerHTML = `<tr><td colspan="6">Failed to load audit logs: ${escapeHtml(err.message)}</td></tr>`;
+    }
+  }
+
+  function renderGovernanceDetails(stats) {
+    const gatesBody = document.getElementById("monGatesBody");
+    if (!gatesBody || !stats || !stats.quality_gate_details) return;
+    const checks = stats.quality_gate_details.checks || {};
+    const rows = [
+      ["Test MAE Limit", `< ${checks.mae_threshold_1_0_kwh?.threshold ?? 1.0} kWh`, `${Number(checks.mae_threshold_1_0_kwh?.actual ?? 0).toFixed(3)} kWh`, checks.mae_threshold_1_0_kwh?.passed],
+      ["Test RMSE Limit", `< ${checks.rmse_threshold_1_5_kwh?.threshold ?? 1.5} kWh`, `${Number(checks.rmse_threshold_1_5_kwh?.actual ?? 0).toFixed(3)} kWh`, checks.rmse_threshold_1_5_kwh?.passed],
+      ["Minimum R² Score", `> ${checks.r2_threshold_0_25?.threshold ?? 0.25}`, `${Number(checks.r2_threshold_0_25?.actual ?? 0).toFixed(3)}`, checks.r2_threshold_0_25?.passed],
+      ["Baseline MAE Reduction", ">= 50.0%", `${Number(checks.beats_baseline_50pct?.reduction_pct ?? 0).toFixed(2)}%`, checks.beats_baseline_50pct?.passed],
+    ];
+    gatesBody.innerHTML = rows.map(([name, limit, actual, passed]) => `
+      <tr>
+        <th scope="row">${name}</th>
+        <td data-label="Threshold">${limit}</td>
+        <td data-label="Actual">${actual}</td>
+        <td data-label="Status"><span class="mon-badge ${passed ? "ok" : "err"}">${passed ? "PASSED" : "FAILED"}</span></td>
+      </tr>
+    `).join("");
+  }
+
+  async function loadMonitoringData() {
+    try {
+      const [statsRes, driftRes, degRes] = await Promise.all([
+        fetch("/api/monitoring/stats"),
+        fetch("/api/model/drift"),
+        fetch("/api/model/degradation-benchmark"),
+      ]);
+      const stats = statsRes.ok ? await statsRes.json() : null;
+      const drift = driftRes.ok ? await driftRes.json() : null;
+      const degData = degRes.ok ? await degRes.json() : null;
+      renderMonitoringOverview(stats, drift);
+      renderDegradationAndRetrain(degData, stats);
+      renderGovernanceDetails(stats);
+      await loadAuditLogs();
+    } catch (err) {
+      if (retrainStatusText) retrainStatusText.textContent = `Error loading telemetry: ${err.message}`;
+    }
+  }
+
+  async function executeRetrain(force) {
+    if (!retrainStatusText) return;
+    if (runRetrainCheckBtn) runRetrainCheckBtn.disabled = true;
+    if (forceRetrainBtn) forceRetrainBtn.disabled = true;
+    retrainStatusText.textContent = force ? "Running forced retraining and quality gates..." : "Evaluating drift/MAE tripwires...";
+    try {
+      const res = await fetch(`/api/model/retrain?force=${force}`, { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+      retrainStatusText.textContent = `${data.action_taken}: ${data.new_champion || "Ridge"} v${data.model_version || "-"} (Gate: ${data.quality_gate || "PASSED"})`;
+      await loadMonitoringData();
+    } catch (err) {
+      retrainStatusText.textContent = `Retraining check failed: ${err.message}`;
+    } finally {
+      if (runRetrainCheckBtn) runRetrainCheckBtn.disabled = false;
+      if (forceRetrainBtn) forceRetrainBtn.disabled = false;
+    }
+  }
+
+  if (openMonitoringBtn && monitoringDialog) {
+    openMonitoringBtn.addEventListener("click", () => {
+      monitoringDialog.showModal();
+      loadMonitoringData();
+    });
+  }
+  if (runRetrainCheckBtn) runRetrainCheckBtn.addEventListener("click", () => executeRetrain(false));
+  if (forceRetrainBtn) forceRetrainBtn.addEventListener("click", () => executeRetrain(true));
+  if (refreshLogsBtn) refreshLogsBtn.addEventListener("click", () => loadAuditLogs());
+  logFilterButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeLogFilter = btn.dataset.filter || "all";
+      logFilterButtons.forEach((b) => b.classList.toggle("active", b === btn));
+      loadAuditLogs();
+    });
+  });
+
   // Initial Boot
   drawRadialTicks(0.72);
   fetchScenarioData("monsoon");

@@ -9,6 +9,7 @@ and promotes the updated model to @champion in the MLflow Model Registry.
 """
 
 import argparse
+from datetime import datetime, timezone
 import json
 import subprocess
 import sys
@@ -21,6 +22,13 @@ TRIGGER_LOG = BASE_DIR / "reports" / "drift" / "retraining_trigger_log.json"
 
 
 def evaluate_retraining_trigger(force: bool = False) -> dict:
+    """
+    Evaluate drift and quality-gate tripwires; run training only when needed.
+
+    Why: Retraining unconditionally wastes compute and risks regression. Checking
+    KS drift (p < 0.05) and operational MAE tolerance (> 1.0 kWh) ensures
+    retraining is evidence-driven, and promotion still depends on passing gates.
+    """
     reasons = []
 
     # 1. Check Drift Trigger
@@ -49,7 +57,7 @@ def evaluate_retraining_trigger(force: bool = False) -> dict:
     should_retrain = bool(force or len(reasons) > 0)
 
     result = {
-        "timestamp": str(pd.Timestamp.now() if "pd" in sys.modules else "2026-11-24T22:00:00"),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
         "triggered": should_retrain,
         "forced": force,
         "trigger_reasons": reasons if not force else ["Manual admin retraining override triggered."],
@@ -61,24 +69,47 @@ def evaluate_retraining_trigger(force: bool = False) -> dict:
         train_proc = subprocess.run([sys.executable, str(BASE_DIR / "src" / "train_models.py")], capture_output=True, text=True)
         if train_proc.returncode == 0:
             result["execution_status"] = "SUCCESS"
-            result["action_taken"] = "RETRAINED_AND_EVALUATED"
-
-            # Re-read new metadata
             if METADATA_FILE.exists():
                 with open(METADATA_FILE, "r") as f:
                     new_meta = json.load(f)
+                qg_status = new_meta.get("quality_gate", {}).get("status", "UNKNOWN")
+                reg = new_meta.get("model_registry", {})
+                promoted = qg_status == "PASSED" and reg.get("promoted", qg_status == "PASSED")
+                result["action_taken"] = "RETRAINED_AND_PROMOTED" if promoted else "RETRAINED_GATE_REJECTED"
                 result["new_champion"] = new_meta.get("champion_model")
+                result["model_version"] = reg.get("version")
+                result["promoted"] = promoted
                 result["new_metrics"] = new_meta.get("metrics")
-                result["quality_gate"] = new_meta.get("quality_gate", {}).get("status")
+                result["quality_gate"] = qg_status
+            else:
+                result["action_taken"] = "RETRAINED_AND_EVALUATED"
         else:
             result["execution_status"] = "FAILED"
             result["error"] = train_proc.stderr
 
+    # Preserve existing single-object schema at top level while accumulating history for the dashboard
+    history = []
+    if TRIGGER_LOG.exists():
+        try:
+            with open(TRIGGER_LOG, "r") as f:
+                existing = json.load(f)
+            if isinstance(existing, dict):
+                if isinstance(existing.get("history"), list):
+                    history = existing["history"]
+                elif "timestamp" in existing:
+                    history = [{k: v for k, v in existing.items() if k != "history"}]
+        except Exception:
+            history = []
+
+    history.insert(0, dict(result))
+    persisted = dict(result)
+    persisted["history"] = history[:20]
+
     TRIGGER_LOG.parent.mkdir(parents=True, exist_ok=True)
     with open(TRIGGER_LOG, "w") as f:
-        json.dump(result, f, indent=2)
+        json.dump(persisted, f, indent=2)
 
-    return result
+    return persisted
 
 
 if __name__ == "__main__":

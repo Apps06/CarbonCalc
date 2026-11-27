@@ -754,25 +754,32 @@ def trigger_retraining_endpoint(force: bool = False):
 
 
 @app.get("/api/monitoring/logs")
-def get_recent_prediction_logs(limit: int = 50):
-    """Retrieve recent live inference audit logs (Phase 3 Requirement 2: Logging)."""
+def get_recent_prediction_logs(limit: int = 50, event_type: str = "all"):
+    """Retrieve recent live inference & error audit logs (Phase 3 Requirement 2: Logging)."""
     if not PREDICTION_LOG_PATH.exists():
         return []
-    lines = []
+    records = []
     try:
         with open(PREDICTION_LOG_PATH, "r") as f:
             for line in f:
                 line = line.strip()
-                if line:
-                    lines.append(json.loads(line))
-        return lines[-limit:][::-1]
+                if not line:
+                    continue
+                rec = json.loads(line)
+                is_err = rec.get("status") == "ERROR" or rec.get("event_type") == "error"
+                if event_type == "error" and not is_err:
+                    continue
+                if event_type == "prediction" and is_err:
+                    continue
+                records.append(rec)
+        return records[-limit:][::-1]
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to read logs: {e}")
 
 
 @app.get("/api/monitoring/stats")
 def get_monitoring_stats():
-    """Consolidated telemetry, drift state, and quality-gate health (Phase 3 Requirement 1 & 3: Monitoring Dashboard)."""
+    """Consolidated live telemetry, drift state, retraining history, and quality-gate health."""
     from src.monitor_drift import compute_live_monitoring
 
     live_snapshot = compute_live_monitoring(audit_log_path=PREDICTION_LOG_PATH, persist=True)
@@ -789,6 +796,21 @@ def get_monitoring_stats():
         except Exception:
             pass
 
+    retraining_history = []
+    trigger_log_file = BASE_DIR / "reports" / "drift" / "retraining_trigger_log.json"
+    if trigger_log_file.exists():
+        try:
+            with open(trigger_log_file, "r") as f:
+                trig = json.load(f)
+                if isinstance(trig, dict) and isinstance(trig.get("history"), list):
+                    retraining_history = trig["history"]
+                elif isinstance(trig, dict) and "timestamp" in trig:
+                    retraining_history = [trig]
+        except Exception:
+            pass
+
+    lat_pct = live_snapshot.get("latency_percentiles", {})
+
     return {
         "status": "HEALTHY",
         "champion_model": model_metadata.get("champion_model", "Ridge Regression"),
@@ -798,17 +820,22 @@ def get_monitoring_stats():
         "total_requests": live_snapshot["total_requests"],
         "successful_inferences": live_snapshot["successful_inferences"],
         "failed_inferences": live_snapshot["failed_inferences"],
+        "total_errors_logged": live_snapshot["failed_inferences"],
         "error_rate_pct": live_snapshot["error_rate_pct"],
-        "average_inference_latency_ms": live_snapshot["latency_percentiles"]["mean"],
-        "latency_percentiles": live_snapshot["latency_percentiles"],
+        "average_inference_latency_ms": lat_pct.get("mean") or 0.0,
+        "p95_inference_latency_ms": lat_pct.get("p95") or 0.0,
+        "latency_percentiles": lat_pct,
         "requests_by_model_version": live_snapshot["requests_by_model_version"],
         "live_feature_drift": live_snapshot["live_feature_drift"],
         "prediction_distribution": live_snapshot["prediction_distribution"],
+        "champion_metrics": model_metadata.get("metrics", {}),
         "drift_status": drift_status,
         "drifted_features_count": drift_count,
         "quality_gate": model_metadata.get("quality_gate", {}).get("status", "PASSED"),
+        "quality_gate_details": model_metadata.get("quality_gate", {}),
         "model_registry": model_metadata.get("model_registry", {}),
         "monitoring_features": ["lag_1", "lag_7", "rolling_mean_7"],
+        "retraining_history": retraining_history,
     }
 
 

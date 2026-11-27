@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=14" />
+  <link rel="stylesheet" href="styles.css?v=15" />
 </head>
 <body>
 
@@ -40,10 +40,16 @@
 
         <div class="banner-header-right">
           <button type="button" class="banner-api-link banner-demo-btn" id="openArenaBtn">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-1px;margin-right:4px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="vertical-align:-1px;margin-right:4px;">
               <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
             </svg>
             Model Showcase
+          </button>
+          <button type="button" class="banner-api-link banner-demo-btn" id="openMonitoringBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="vertical-align:-1px;margin-right:4px;">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+            </svg>
+            Monitoring
           </button>
           <button type="button" class="banner-api-link banner-demo-btn" id="openCitationsBtn" style="background:rgba(255,255,255,0.12);">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;margin-right:4px;">
@@ -604,6 +610,171 @@
     </div>
   </div>
 
-  <script src="app.js?v=14"></script>
+  <!-- Phase 3: Native Monitoring, Feedback & Governance Dialog -->
+  <dialog id="monitoringDialog" class="native-modal-dialog" closedby="any" aria-labelledby="monitoringDialogTitle">
+    <div class="dialog-inner-header">
+      <div>
+        <h1 class="modal-title" id="monitoringDialogTitle">Model Monitoring, Drift &amp; Governance</h1>
+        <p class="modal-subtitle">Live telemetry, inference &amp; error audit logs, KS-drift benchmark, retraining trigger, and model governance.</p>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="modal-close-btn" aria-label="Close monitoring and governance dialog">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </form>
+    </div>
+
+    <div class="dialog-inner-body">
+      <div class="mon-tablist" role="tablist" aria-label="Monitoring and Governance Sections">
+        <button type="button" class="mon-tab-btn" role="tab" id="monTabOverview" aria-selected="true" tabindex="0">Overview &amp; Drift</button>
+        <button type="button" class="mon-tab-btn" role="tab" id="monTabDrift" aria-selected="false" tabindex="-1">Degradation &amp; Retrain</button>
+        <button type="button" class="mon-tab-btn" role="tab" id="monTabLogs" aria-selected="false" tabindex="-1">Inference Logs</button>
+        <button type="button" class="mon-tab-btn" role="tab" id="monTabGov" aria-selected="false" tabindex="-1">Governance &amp; Model Card</button>
+      </div>
+
+      <div class="mon-tabpanel" role="tabpanel" id="monPanelOverview" aria-labelledby="monTabOverview" tabindex="0">
+        <div class="mon-panel-content">
+          <div class="mon-kpi-grid" id="monKpiGrid"></div>
+          <div tabindex="0" role="region" aria-labelledby="driftCaption" class="table-wrapper">
+            <table class="mon-table">
+              <caption id="driftCaption">Two-Sample Kolmogorov-Smirnov Input Feature Drift (Train 620d vs Monitor 156d)</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Feature</th>
+                  <th scope="col">Baseline Mean</th>
+                  <th scope="col">Current Mean</th>
+                  <th scope="col">Shift</th>
+                  <th scope="col">KS Stat (D)</th>
+                  <th scope="col">p-value</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody id="monDriftBody"></tbody>
+            </table>
+          </div>
+          <p class="mon-live-status" id="monDriftNote"></p>
+        </div>
+      </div>
+
+      <div class="mon-tabpanel" role="tabpanel" id="monPanelDrift" aria-labelledby="monTabDrift" hidden="until-found">
+        <div class="mon-panel-content">
+          <div class="mon-toolbar">
+            <div class="mon-toolbar-group">
+              <button type="button" class="mon-action-btn" id="runRetrainCheckBtn">Run Retraining Check</button>
+              <button type="button" class="mon-action-btn secondary" id="forceRetrainBtn">Force Retrain</button>
+            </div>
+            <span class="mon-live-status" id="retrainStatusText" aria-live="polite">Tripwire: KS p &lt; 0.05 or MAE &gt; 1.0 kWh</span>
+          </div>
+
+          <div tabindex="0" role="region" aria-labelledby="degCaption" class="table-wrapper">
+            <table class="mon-table">
+              <caption id="degCaption">Empirical Drift &amp; Degradation Experiment Scenarios</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Scenario</th>
+                  <th scope="col">MAE</th>
+                  <th scope="col">RMSE</th>
+                  <th scope="col">R²</th>
+                  <th scope="col">KS D</th>
+                  <th scope="col">Quality Gate</th>
+                  <th scope="col">Trigger</th>
+                </tr>
+              </thead>
+              <tbody id="monDegradationBody"></tbody>
+            </table>
+          </div>
+          <p class="mon-live-status" id="monDegradationNote" style="margin-bottom:12px;"></p>
+
+          <div tabindex="0" role="region" aria-labelledby="retrainCap" class="table-wrapper">
+            <table class="mon-table">
+              <caption id="retrainCap">Automated Retraining Trigger History</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Timestamp</th>
+                  <th scope="col">Action</th>
+                  <th scope="col">Quality Gate</th>
+                  <th scope="col">Version</th>
+                  <th scope="col">Trigger Reason</th>
+                </tr>
+              </thead>
+              <tbody id="monRetrainBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="mon-tabpanel" role="tabpanel" id="monPanelLogs" aria-labelledby="monTabLogs" hidden="until-found">
+        <div class="mon-panel-content">
+          <div class="mon-toolbar">
+            <div class="mon-toolbar-group">
+              <button type="button" class="mon-action-btn secondary mon-log-filter active" data-filter="all">All Events</button>
+              <button type="button" class="mon-action-btn secondary mon-log-filter" data-filter="prediction">Predictions</button>
+              <button type="button" class="mon-action-btn secondary mon-log-filter" data-filter="error">Errors</button>
+            </div>
+            <button type="button" class="mon-action-btn secondary" id="refreshLogsBtn">Refresh Logs</button>
+          </div>
+          <div tabindex="0" role="region" aria-labelledby="logsCaption" class="table-wrapper">
+            <table class="mon-table">
+              <caption id="logsCaption">Structured Inference &amp; API Error Audit Log (logs/prediction_audit.jsonl)</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Timestamp</th>
+                  <th scope="col">Event</th>
+                  <th scope="col">Model &amp; Ver</th>
+                  <th scope="col">Inputs / Route</th>
+                  <th scope="col">Prediction / Error Detail</th>
+                  <th scope="col">Latency</th>
+                </tr>
+              </thead>
+              <tbody id="monLogsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="mon-tabpanel" role="tabpanel" id="monPanelGov" aria-labelledby="monTabGov" hidden="until-found">
+        <div class="mon-panel-content">
+          <div class="mon-gov-grid">
+            <div class="mon-gov-card">
+              <h2>Intended Use &amp; Scope</h2>
+              <ul>
+                <li>Next-day Indian domestic electricity forecast (Meter BR28, Bareilly).</li>
+                <li>CEA national carbon factor (0.716 kg CO₂e/kWh) and UPERC/KERC slab billing.</li>
+                <li>Out-of-scope: industrial grid balancing or net-metered solar without retraining.</li>
+              </ul>
+            </div>
+            <div class="mon-gov-card">
+              <h2>Safeguards &amp; Promotion Policy</h2>
+              <ul>
+                <li>Zero lookahead 80/20 chronological split (620 train / 156 test days).</li>
+                <li>Runtime non-negativity clamp (<code>max(0.0, pred)</code>) on API inference outputs.</li>
+                <li><code>@champion</code> alias promotes only when all 4 automated quality gates pass.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div tabindex="0" role="region" aria-labelledby="gatesCaption" class="table-wrapper">
+            <table class="mon-table">
+              <caption id="gatesCaption">Active Champion Quality Gate Evaluation (CarbonCalc-Electricity-Forecast)</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Quality Gate</th>
+                  <th scope="col">Threshold</th>
+                  <th scope="col">Actual Value</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody id="monGatesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="app.js?v=15"></script>
 </body>
 </html>

@@ -171,22 +171,25 @@ def main():
     champion_model = trained_models[champion_name]
     champion_run_id = model_run_ids[champion_name]
     champion_path = MODEL_DIR / "champion_model.joblib"
-    joblib.dump(champion_model, champion_path)
 
-    # Save all candidate models for live multi-model demo showcase
+    # Save all candidate models for live multi-model evaluation and comparison
     for m_name, m_obj in trained_models.items():
         clean_file_name = m_name.lower().replace(" ", "_") + ".joblib"
         joblib.dump(m_obj, MODEL_DIR / clean_file_name)
 
-    # Automated Model-Risk & Quality Gate Evaluation
+    # Automated Model-Risk & Quality Gate Evaluation before Champion promotion.
+    # Why: Prevents a drifted or degraded retrained model from overwriting production serving.
     baseline_row = results_df[results_df["model"] == "Mean baseline"]
     baseline_mae = float(baseline_row["mae_kwh"].iloc[0]) if not baseline_row.empty else 3.153
     champ_mae = float(results_df.iloc[0]["mae_kwh"])
     champ_rmse = float(results_df.iloc[0]["rmse_kwh"])
     champ_r2 = float(results_df.iloc[0]["r2_score"])
 
+    beats_baseline = bool(champ_mae < (baseline_mae * 0.5))
+    gates_passed = bool(champ_mae < 1.0 and champ_r2 > 0.25 and champ_rmse < 1.5 and beats_baseline)
+
     quality_gate = {
-        "status": "PASSED" if (champ_mae < 1.0 and champ_r2 > 0.25 and champ_rmse < 1.5) else "FAILED",
+        "status": "PASSED" if gates_passed else "FAILED",
         "evaluated_at": pd.Timestamp.now().isoformat(),
         "checks": {
             "mae_threshold_1_0_kwh": {
@@ -208,17 +211,21 @@ def main():
                 "baseline_mae": baseline_mae,
                 "actual_mae": champ_mae,
                 "reduction_pct": round((1 - (champ_mae / baseline_mae)) * 100, 2),
-                "passed": bool(champ_mae < (baseline_mae * 0.5)),
+                "passed": beats_baseline,
             },
         },
     }
 
-    # Register Champion in MLflow Model Registry
+    if gates_passed:
+        joblib.dump(champion_model, champion_path)
+
+    # Register candidate in MLflow and promote @champion only if all quality gates pass
     registry_info = {
         "registered": False,
+        "promoted": False,
         "model_name": "CarbonCalc-Electricity-Forecast",
         "version": None,
-        "alias": "champion",
+        "alias": "champion" if gates_passed else "rejected",
     }
 
     try:
@@ -229,14 +236,20 @@ def main():
             name="CarbonCalc-Electricity-Forecast",
         )
         version_num = str(reg_model.version)
-        client.set_model_version_tag("CarbonCalc-Electricity-Forecast", version_num, "stage", "Champion")
         client.set_model_version_tag("CarbonCalc-Electricity-Forecast", version_num, "quality_gate", quality_gate["status"])
         client.set_model_version_tag("CarbonCalc-Electricity-Forecast", version_num, "champion_model", champion_name)
-        client.set_registered_model_alias("CarbonCalc-Electricity-Forecast", "champion", version_num)
+
+        if gates_passed:
+            client.set_model_version_tag("CarbonCalc-Electricity-Forecast", version_num, "stage", "Champion")
+            client.set_registered_model_alias("CarbonCalc-Electricity-Forecast", "champion", version_num)
+            registry_info["promoted"] = True
+            print(f"\n[Model Registry] Promoted '{champion_name}' as 'CarbonCalc-Electricity-Forecast' v{version_num} (@champion)")
+        else:
+            client.set_model_version_tag("CarbonCalc-Electricity-Forecast", version_num, "stage", "Rejected")
+            print(f"\n[Model Registry] Quality gates FAILED — v{version_num} registered as Rejected; existing @champion preserved.")
 
         registry_info["registered"] = True
         registry_info["version"] = version_num
-        print(f"\n[Model Registry] Registered '{champion_name}' as 'CarbonCalc-Electricity-Forecast' v{version_num} (alias: @champion)")
     except Exception as reg_err:
         print(f"\n[Model Registry Note] Model registration: {reg_err}")
 

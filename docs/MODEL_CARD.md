@@ -2,15 +2,16 @@
 
 > **Standard:** Google Model Card (Mitchell et al., 2019)  
 > **Model Name:** `CarbonCalc-Electricity-Forecast`  
-> **Active Version:** `v3` (`@champion`)  
+> **Active Version:** `v4` (`@champion` alias in MLflow Registry)  
 > **Authors:** Team 6 (Arya Wadhwa, Aprameya M. Yelanduru, Aryan Hegde, Arnav)  
 > **Course:** Machine Learning Operations (MLOps) — RV College of Engineering
 
 ---
 
-## 1. Model Details
+## 1. Model Details & Feature Definitions
 
 * **Model Architecture:** Ridge Regularized Linear Regression ($L_2$ penalty, $\alpha = 1.0$).
+* **Training Dataset:** CEEW Indian Residential Smart-Meter Dataset (Harvard Dataverse DOI `10.7910/DVN/GOCHJH`), Meter BR28 (Bareilly, UP), 776 chronological days (`2019-07-24` to `2021-10-31`) aggregated from 3-minute interval readings (`data/processed/br28_features.csv`). Chronological 80/20 split: **620 training days** / **156 held-out test days** with zero lookahead leakage.
 * **Input Features ($5$ dimensions):**
   1. `lag_1`: Preceding day active consumption ($t - 1$, in $\text{kWh}$).
   2. `lag_7`: Same-weekday consumption from preceding week ($t - 7$, in $\text{kWh}$).
@@ -18,8 +19,7 @@
   4. `day_of_week`: Day of week index ($0 = \text{Monday}, \, 6 = \text{Sunday}$).
   5. `month`: Calendar month index ($1 - 12$).
 * **Target Output:** `target_kwh` — Total active electricity consumption on day $t$ (in $\text{kWh}$).
-* **Serialization Format:** `joblib` binary (`models/champion_model.joblib`), total file size: **897 bytes**.
-* **Framework:** `scikit-learn` (v1.9.1+), running natively on Python 3.12.
+* **Serialization Format:** `joblib` binary (`models/champion_model.joblib`, 897 bytes), trained with `scikit-learn` on Python 3.12.
 
 ---
 
@@ -27,51 +27,56 @@
 
 ### 2.1 Primary Intended Uses
 * Forecasting next-day residential electricity consumption for Indian households.
-* Converting predicted consumption into official Central Electricity Authority (CEA) carbon emissions ($0.716\text{ kg CO}_2\text{e/kWh}$).
-* Providing consumer tariff awareness and telescopic domestic bill estimates under UPPCL (Uttar Pradesh) and BESCOM (Karnataka) slab structures.
-* Matchmaking domestic consumers with government solar rooftop subsidies (PM Surya Ghar: Muft Bijli Yojana).
+* Converting predicted consumption into Central Electricity Authority (CEA) carbon emissions ($0.716\text{ kg CO}_2\text{e/kWh}$).
+* Providing domestic tariff estimates under UPERC LMV-1 (UP) and KERC/BESCOM Gruha Jyothi (Karnataka) slab structures.
+* Matching eligible households with solar and efficiency incentives (PM Surya Ghar: Muft Bijli Yojana, UJALA).
 
 ### 2.2 Out-of-Scope & Prohibited Uses
-* High-voltage commercial/industrial manufacturing plant load forecasting.
+* High-voltage commercial/industrial plant load forecasting.
 * Sub-hourly real-time grid frequency balancing or ancillary market trading.
-* Legally binding utility billing dispute settlement without physical utility meter inspection.
+* Legally binding utility billing dispute settlement without physical meter inspection.
 
 ---
 
-## 3. Factors & Environmental Context
+## 3. Evaluation Metrics & Quality-Gate Thresholds
 
-* **Geographic Specificity:** Built and evaluated on smart-meter telemetry from Bareilly, Uttar Pradesh, India.
-* **Thermal & Behavioral Dynamics:** Indian domestic power profiles are strongly driven by non-centralized cooling (ceiling fans, evaporative desert coolers, and split AC units).
-* **Grid Volatility:** Resilient to intermittent unscheduled power outages and seasonal monsoon humidity shifts.
-
----
-
-## 4. Evaluation Metrics & Performance
-
-Evaluated on an **80/20 chronological split** (May 2019 – May 2021 training; May 2021 – October 2021 held-out testing) with **zero lookahead temporal leakage**:
+Evaluated on the chronological **156-day held-out test split** (`2021-05-29` to `2021-10-31`):
 
 | Metric | Champion (Ridge Regression) | Random Forest | Gradient Boosting | Mean Baseline | Quality Gate Threshold |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **MAE (kWh)** | **0.707** | 0.815 | 0.820 | 3.153 | $< 1.00\text{ kWh}$ (Passed) |
-| **RMSE (kWh)**| **1.371** | 1.399 | 1.417 | 3.415 | $< 1.50\text{ kWh}$ (Passed) |
-| **R² Score**  | **0.304** | 0.275 | 0.256 | -3.323| $> 0.25$ (Passed) |
-| **Latency**   | **1.97 ms** | 18.2 ms | 4.1 ms | 0.8 ms | $< 10\text{ ms}$ (Passed) |
+| **RMSE (kWh)** | **1.371** | 1.399 | 1.417 | 3.415 | $< 1.50\text{ kWh}$ (Passed) |
+| **R² Score** | **0.304** | 0.275 | 0.256 | -3.323 | $> 0.25$ (Passed) |
+| **Baseline MAE Reduction** | **77.57%** | 74.15% | 73.99% | — | $\ge 50\%$ vs baseline (Passed) |
 
-### Algorithmic Generalization Analysis:
-Household daily electricity consumption exhibits heavy autoregressive continuity (`lag_1` and `rolling_mean_7`). On a training sample of 620 days, non-linear tree ensembles slightly overfit sample noise. Ridge regression's smooth $L_2$ shrinkage handles feature collinearity optimally, achieving a **13.2% lower MAE** than Random Forest.
-
----
-
-## 5. Ethical Considerations & Environmental Impact
-
-* **Carbon Transparency:** The platform directly computes carbon footprints using the Central Electricity Authority (CEA) Combined Margin grid factor ($0.716\text{ kg CO}_2/\text{kWh}$), promoting energy conservation.
-* **Economic Equity:** Incorporates statutory lifeline tariff schedules (e.g. Karnataka Gruha Jyothi zero-bill guarantee for $< 200\text{ units}$), preventing penalization of low-income domestic consumers.
-* **Compute Sustainability:** The champion model trains in under **2.2 seconds** on a standard CPU and evaluates in **$< 2\text{ms}$**, minimizing training and serving carbon footprints compared to deep learning transformers.
+**Why Ridge won:** Household daily load has strong linear autocorrelation with `lag_1` and `rolling_mean_7`. On 620 training rows, tree ensembles overfit sample noise; Ridge $L_2$ regularization shrinks collinear coefficients smoothly and achieves **13.2% lower MAE** than Random Forest while inferring in $< 2\text{ ms}$ on CPU.
 
 ---
 
-## 6. Caveats & Recommendations
+## 4. Monitoring, Drift & Retraining Governance
 
-* **Distributed Solar Net-Metering:** If a household installs rooftop solar panels, net meter readings reflect net consumption rather than gross demand. The model should be retrained with gross generation channels if solar telemetry is introduced.
-* **Continuous Monitoring:** Telemetry inputs should be monitored via the Kolmogorov-Smirnov drift endpoint (`GET /api/model/drift`). If significant covariate shift is detected ($p < 0.05$), scheduled retraining should be triggered.
+* **Statistical Drift Monitoring (`src/monitor_drift.py`):** Runs two-sample Kolmogorov-Smirnov (KS) and Wasserstein distance checks on `lag_1`, `lag_7`, and `rolling_mean_7`. Why: Indian household demand shifts sharply between dry summer cooling and monsoon seasons (measured `lag_1` KS $D = 0.5074$, $p = 6.72 \times 10^{-30}$).
+* **Degradation Experiment (`src/drift_experiment.py`):** Evaluates sensitivity under +10% bias (`MAE 0.919`), +30% seasonal surge (`MAE 1.564`), +60% heatwave (`MAE 2.649`), and +15% noise (`MAE 1.196`) to verify tripwire thresholds before failure.
+* **Structured Inference & Error Logging (`logs/prediction_audit.jsonl`):** Records timestamp, inputs, prediction, model version, latency, and API/validation errors (`event_type: "error"`) in JSONL format for dashboard inspection.
+* **Gated Retraining Trigger (`src/trigger_retraining.py` & `src/train_models.py`):** Fires when KS drift triggers ($p < 0.05$) or operational MAE $> 1.0\text{ kWh}$. Newly trained candidates are promoted to `@champion` **only** if all 4 quality gates pass; rejected candidates keep `stage=Rejected` and leave serving artifacts unchanged.
+
+---
+
+## 5. Limitations, Assumptions & Risks
+
+* **Regional Scope:** Trained on a single household meter (`BR28`) in Bareilly, UP; appliance mix differences in other states affect absolute baselines.
+* **Zero-Load Clamping:** Linear regression can output small negatives near zero inputs; the serving API enforces `max(0.0, prediction)` to preserve physical validity.
+* **Rooftop Solar Net-Metering:** Households adding solar generation alter net meter readings and require retraining on gross demand channels.
+* **Detailed Risk Matrix:** See [docs/RISK_ASSESSMENT.md](RISK_ASSESSMENT.md).
+
+---
+
+## 6. Model Version & Promotion History
+
+| Registry Version | Model | Stage / Alias | Test MAE (kWh) | Test R² | Quality Gate | Notes |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `v1` | Ridge Regression | Archived | 0.707 | 0.304 | PASSED | Initial MLflow registry baseline |
+| `v2` | Ridge Regression | Archived | 0.707 | 0.304 | PASSED | Added non-negativity risk & latency gates |
+| `v3` | Ridge Regression | Archived | 0.707 | 0.304 | PASSED | Phase 2 Docker + CI quality gate verification |
+| `v4` | Ridge Regression | `@champion` | 0.707 | 0.304 | PASSED | Active production version; Phase 3 monitoring enabled |
 
