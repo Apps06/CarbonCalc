@@ -10,6 +10,7 @@ https://mlflow.org/docs/latest/model-registry.html
 
 import json
 import os
+import tempfile
 from pathlib import Path
 
 try:
@@ -42,6 +43,59 @@ FEATURE_COLUMNS = [
 ]
 TARGET_COLUMN = "target_kwh"
 
+
+
+def promote_candidate(champion_model, champion_path, champion_run_id, champion_name, quality_gate):
+    """Promote a candidate only after every required quality check passes."""
+    if quality_gate.get("status") != "PASSED" or not all(
+        check.get("passed", False)
+        for check in quality_gate.get("checks", {}).values()
+    ):
+        print(
+            "\n[Promotion] Candidate rejected: quality gates failed. "
+            "Existing Champion file and MLflow alias were left unchanged."
+        )
+        return None
+
+    champion_path = Path(champion_path)
+    staged_fd, staged_name = tempfile.mkstemp(
+        prefix=f"{champion_path.stem}.",
+        suffix=champion_path.suffix,
+        dir=champion_path.parent,
+    )
+    os.close(staged_fd)
+    staged_path = Path(staged_name)
+    joblib.dump(champion_model, staged_path)
+    registry_info = {
+        "registered": False,
+        "model_name": "CarbonCalc-Electricity-Forecast",
+        "version": None,
+        "alias": "champion",
+    }
+
+    try:
+        from mlflow.tracking import MlflowClient
+        client = MlflowClient()
+        reg_model = mlflow.register_model(
+            model_uri=f"runs:/{champion_run_id}/model",
+            name=registry_info["model_name"],
+        )
+        version_num = str(reg_model.version)
+        client.set_model_version_tag(registry_info["model_name"], version_num, "stage", "Champion")
+        client.set_model_version_tag(registry_info["model_name"], version_num, "quality_gate", quality_gate["status"])
+        client.set_model_version_tag(registry_info["model_name"], version_num, "champion_model", champion_name)
+        client.set_registered_model_alias(registry_info["model_name"], "champion", version_num)
+        registry_info["registered"] = True
+        registry_info["version"] = version_num
+        print(f"\\n[Model Registry] Registered '{champion_name}' as version {version_num} (alias: @champion)")
+    except Exception as reg_err:
+        staged_path.unlink(missing_ok=True)
+        print(f"\\n[Model Registry Note] Model registration: {reg_err}")
+        return registry_info
+
+    os.replace(staged_path, champion_path)
+
+    return registry_info
 
 def main():
     df = pd.read_csv(DATA_FILE, parse_dates=["date"])
@@ -216,43 +270,29 @@ def main():
         },
     }
 
-    if gates_passed:
-        joblib.dump(champion_model, champion_path)
+    quality_gate["status"] = (
+        "PASSED"
+        if all(check["passed"] for check in quality_gate["checks"].values())
+        else "FAILED"
+    )
 
-    # Register candidate in MLflow and promote @champion only if all quality gates pass
-    registry_info = {
-        "registered": False,
-        "promoted": False,
-        "model_name": "CarbonCalc-Electricity-Forecast",
-        "version": None,
-        "alias": "champion" if gates_passed else "rejected",
-    }
+    registry_info = promote_candidate(
+        champion_model,
+        champion_path,
+        champion_run_id,
+        champion_name,
+        quality_gate,
+    )
 
-    try:
-        from mlflow.tracking import MlflowClient
-        client = MlflowClient()
-        reg_model = mlflow.register_model(
-            model_uri=f"runs:/{champion_run_id}/model",
-            name="CarbonCalc-Electricity-Forecast",
-        )
-        version_num = str(reg_model.version)
-        client.set_model_version_tag("CarbonCalc-Electricity-Forecast", version_num, "quality_gate", quality_gate["status"])
-        client.set_model_version_tag("CarbonCalc-Electricity-Forecast", version_num, "champion_model", champion_name)
+    if registry_info is None:
+        for check_name, check in quality_gate["checks"].items():
+            if not check["passed"]:
+                print(f"  - {check_name}: {check}")
+        raise SystemExit(2)
 
-        if gates_passed:
-            client.set_model_version_tag("CarbonCalc-Electricity-Forecast", version_num, "stage", "Champion")
-            client.set_registered_model_alias("CarbonCalc-Electricity-Forecast", "champion", version_num)
-            registry_info["promoted"] = True
-            print(f"\n[Model Registry] Promoted '{champion_name}' as 'CarbonCalc-Electricity-Forecast' v{version_num} (@champion)")
-        else:
-            client.set_model_version_tag("CarbonCalc-Electricity-Forecast", version_num, "stage", "Rejected")
-            print(f"\n[Model Registry] Quality gates FAILED — v{version_num} registered as Rejected; existing @champion preserved.")
-
-        registry_info["registered"] = True
-        registry_info["version"] = version_num
-    except Exception as reg_err:
-        print(f"\n[Model Registry Note] Model registration: {reg_err}")
-
+    if not registry_info["registered"]:
+        print("[Promotion] MLflow registration or alias update failed; Champion metadata was not changed.")
+        raise SystemExit(1)
     metadata = {
         "champion_model": champion_name,
         "metrics": {

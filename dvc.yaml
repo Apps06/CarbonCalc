@@ -20,3 +20,16 @@ stages:
     deps:
       - data/processed/br28_features.csv
       - src/train_models.py
+
+  drift_degradation:
+    cmd: python src/drift_experiment.py
+    deps:
+      - data/processed/br28_features.csv
+      - models/champion_model.joblib
+      - src/drift_experiment.py
+    outs:
+      - reports/drift/degradation_benchmark.csv
+      - reports/drift/degradation_experiment.json
+      - reports/drift/chronological_window_benchmark.csv
+      - reports/drift/evidently_drift_report.json
+      - reports/drift/evidently_drift_report.html

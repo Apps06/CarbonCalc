@@ -43,3 +43,39 @@ stages:
       hash: md5
       md5: 4a17b0af9397d0a0f5b01a4ddb9e7ee7
       size: 5999
+  drift_degradation:
+    cmd: python src/drift_experiment.py
+    deps:
+    - path: data/processed/br28_features.csv
+      hash: md5
+      md5: 305b7c27a521c7c7d5eaa60e505412b7
+      size: 68719
+    - path: models/champion_model.joblib
+      hash: md5
+      md5: 93ed9a823648d43e49f72757bd4ee465
+      size: 897
+    - path: src/drift_experiment.py
+      hash: md5
+      md5: c0545670323b6214ef1aacaac87a30d3
+      size: 10917
+    outs:
+    - path: reports/drift/chronological_window_benchmark.csv
+      hash: md5
+      md5: 209457b8f062183fba87189ca2cde10c
+      size: 845
+    - path: reports/drift/degradation_benchmark.csv
+      hash: md5
+      md5: 488513b38e6648af5039374e6d6009f0
+      size: 889
+    - path: reports/drift/degradation_experiment.json
+      hash: md5
+      md5: ccc527bb0d1a204a341003b7d97f0db7
+      size: 4824
+    - path: reports/drift/evidently_drift_report.html
+      hash: md5
+      md5: 2af19d1419ef7cd672287a4500be3ab5
+      size: 3901006
+    - path: reports/drift/evidently_drift_report.json
+      hash: md5
+      md5: 25e9dd755483e28c55513fd4d0abad18
+      size: 1652

@@ -38,3 +38,10 @@ extracted_data/
 dataverse_files.zip
 train_output.txt
 refrence.png
+
+# DVC-managed drift experiment outputs
+/reports/drift/degradation_benchmark.csv
+/reports/drift/degradation_experiment.json
+/reports/drift/chronological_window_benchmark.csv
+/reports/drift/evidently_drift_report.json
+/reports/drift/evidently_drift_report.html

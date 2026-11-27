@@ -16,9 +16,9 @@ import sys
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-DRIFT_FILE = BASE_DIR / "reports" / "drift" / "drift_analysis.json"
 METADATA_FILE = BASE_DIR / "models" / "model_metadata.json"
 TRIGGER_LOG = BASE_DIR / "reports" / "drift" / "retraining_trigger_log.json"
+DEGRADATION_FILE = BASE_DIR / "reports" / "drift" / "degradation_experiment.json"
 
 
 def evaluate_retraining_trigger(force: bool = False) -> dict:
@@ -31,42 +31,70 @@ def evaluate_retraining_trigger(force: bool = False) -> dict:
     """
     reasons = []
 
-    # 1. Check Drift Trigger
-    if DRIFT_FILE.exists():
-        with open(DRIFT_FILE, "r") as f:
-            drift_data = json.load(f)
-        if drift_data.get("overall_drift_detected", False):
-            reasons.append(
-                f"Statistical drift detected: {drift_data.get('drifted_features_count', 0)} "
-                f"features exceeded KS-significance threshold (p < 0.05)."
-            )
+    if not DEGRADATION_FILE.exists():
+        reasons.append("No degradation experiment report found.")
     else:
-        reasons.append("No drift baseline file found. Drift analysis required.")
+        with open(DEGRADATION_FILE, "r") as f:
+            report = json.load(f)
 
-    # 2. Check Model Performance & Quality Gate Trigger
-    if METADATA_FILE.exists():
-        with open(METADATA_FILE, "r") as f:
-            meta = json.load(f)
-        qg = meta.get("quality_gate", {})
-        if qg.get("status") != "PASSED":
-            reasons.append(f"Model Quality Gate failed or stale (Status: {qg.get('status')}).")
-        mae = meta.get("metrics", {}).get("mae_kwh", 0.0)
-        if mae > 1.0:
-            reasons.append(f"Champion MAE ({mae:.3f} kWh) exceeds operational tolerance (1.000 kWh).")
+        baseline = next(
+            (
+                scenario
+                for scenario in report.get("results", [])
+                if scenario.get("experiment_scenario") == "Clean Baseline (No Drift)"
+            ),
+            None,
+        )
 
-    should_retrain = bool(force or len(reasons) > 0)
+        if baseline is None:
+            reasons.append("Clean Baseline result missing from degradation report.")
+        elif not baseline.get("quality_gate_passed", False):
+            reasons.append(
+                "Clean Baseline performance failed quality gates: "
+                f"MAE={baseline.get('mae_kwh')}, "
+                f"RMSE={baseline.get('rmse_kwh')}, "
+                f"R2={baseline.get('r2_score')}."
+            )
+
+        windows = report.get("chronological_windows", [])
+        if not windows:
+            reasons.append("No chronological evaluation windows found in degradation report.")
+        else:
+            consecutive_failures = 0
+            for window in windows:
+                passed = (
+                    window.get("mae_kwh", float("inf")) < 1.0
+                    and window.get("rmse_kwh", float("inf")) < 1.5
+                    and window.get("r2_score", float("-inf")) > 0.25
+                )
+                consecutive_failures = 0 if passed else consecutive_failures + 1
+                if consecutive_failures >= 2:
+                    reasons.append(
+                        "Model quality gates failed in at least two consecutive "
+                        f"chronological windows (latest: {window.get('window')})."
+                    )
+                    break
+    should_retrain = bool(force or reasons)
 
     result = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "triggered": should_retrain,
         "forced": force,
-        "trigger_reasons": reasons if not force else ["Manual admin retraining override triggered."],
-        "action_taken": "IDLE" if not should_retrain else "TRIGGERING_RETRAINING_PIPELINE",
+        "trigger_reasons": (
+            reasons if not force else ["Manual admin retraining override triggered."]
+        ),
+        "action_taken": (
+            "IDLE" if not should_retrain else "TRIGGERING_RETRAINING_PIPELINE"
+        ),
     }
 
     if should_retrain:
         print("[Retraining Trigger] Conditions met. Executing src/train_models.py...")
-        train_proc = subprocess.run([sys.executable, str(BASE_DIR / "src" / "train_models.py")], capture_output=True, text=True)
+        train_proc = subprocess.run(
+            [sys.executable, str(BASE_DIR / "src" / "train_models.py")],
+            capture_output=True,
+            text=True,
+        )
         if train_proc.returncode == 0:
             result["execution_status"] = "SUCCESS"
             if METADATA_FILE.exists():
@@ -85,7 +113,7 @@ def evaluate_retraining_trigger(force: bool = False) -> dict:
                 result["action_taken"] = "RETRAINED_AND_EVALUATED"
         else:
             result["execution_status"] = "FAILED"
-            result["error"] = train_proc.stderr
+            result["error"] = train_proc.stderr or train_proc.stdout
 
     # Preserve existing single-object schema at top level while accumulating history for the dashboard
     history = []
@@ -113,8 +141,14 @@ def evaluate_retraining_trigger(force: bool = False) -> dict:
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="CarbonCalc Automated Retraining Trigger")
-    parser.add_argument("--force", action="store_true", help="Force retraining execution regardless of drift state")
+    parser = argparse.ArgumentParser(
+        description="CarbonCalc Automated Retraining Trigger"
+    )
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="Force retraining execution regardless of drift state",
+    )
     args = parser.parse_args()
 
     res = evaluate_retraining_trigger(force=args.force)

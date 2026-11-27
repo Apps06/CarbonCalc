@@ -1,17 +1,17 @@
 {
-  "timestamp": "2026-11-24T22:00:00",
+  "timestamp": "2026-11-26T17:01:42.730371+00:00",
   "triggered": true,
-  "forced": true,
+  "forced": false,
   "trigger_reasons": [
-    "Manual admin retraining override triggered."
+    "Model quality gates failed in at least two consecutive chronological windows (latest: window_2)."
   ],
   "action_taken": "RETRAINED_AND_EVALUATED",
   "execution_status": "SUCCESS",
   "new_champion": "Ridge Regression",
   "new_metrics": {
-    "mae_kwh": 0.7072625151480045,
-    "rmse_kwh": 1.3706995735597678,
-    "r2_score": 0.3037505649144203
+    "mae_kwh": 0.7072625151480053,
+    "rmse_kwh": 1.370699573559768,
+    "r2_score": 0.3037505649144201
   },
   "quality_gate": "PASSED"
 }
