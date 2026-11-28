@@ -66,7 +66,7 @@ jobs:
 
       - name: Download dataset from DagsHub
         run: |
-          dvc pull -r origin
+          dvc pull --force -r origin
           test -f data/processed/br28_features.csv
 
       - name: Train models and evaluate
