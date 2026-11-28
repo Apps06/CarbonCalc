@@ -25,6 +25,15 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from src.db import (
+    check_db_health,
+    list_predictions,
+    list_retraining_runs,
+    load_active_model_artifact,
+    record_actual_consumption,
+    record_prediction,
+)
+
 # Constants for Carbon & Energy conversions (configurable via environment variables)
 # Ref: Central Electricity Authority (CEA) CO2 Baseline Database v19 (https://cea.nic.in/cdm-co2-baseline-database/?lang=en)
 CEA_GRID_EMISSION_FACTOR = float(os.getenv("CEA_GRID_EMISSION_FACTOR", "0.716"))
@@ -194,15 +203,30 @@ app.add_middleware(
 champion_model = None
 candidate_models: Dict[str, any] = {}
 model_metadata: Dict = {}
+model_source: str = "unloaded"
 
 
-def load_artifacts():
-    global champion_model, model_metadata, candidate_models
-    if MODEL_PATH.exists():
-        champion_model = joblib.load(MODEL_PATH)
-    if METADATA_PATH.exists():
-        with open(METADATA_PATH, "r") as f:
-            model_metadata = json.load(f)
+def load_artifacts(target_version: Optional[str] = None):
+    global champion_model, model_metadata, candidate_models, model_source
+    requested_version = target_version or os.getenv("TARGET_MODEL_VERSION") or None
+
+    db_loaded = None
+    try:
+        db_loaded = load_active_model_artifact(target_version=requested_version)
+    except Exception as exc:
+        app_logger.warning(f"Database model load skipped: {exc}")
+
+    if db_loaded is not None:
+        champion_model, model_metadata = db_loaded
+        model_source = "database"
+    else:
+        if MODEL_PATH.exists():
+            champion_model = joblib.load(MODEL_PATH)
+        if METADATA_PATH.exists():
+            with open(METADATA_PATH, "r") as f:
+                model_metadata = json.load(f)
+        if champion_model is not None:
+            model_source = "local_file"
 
     for m_key, f_name in [
         ("Ridge Regression", "ridge_regression.joblib"),
@@ -646,16 +670,23 @@ def generate_recommendations(
 
 
 class ForecastResponse(BaseModel):
+    prediction_id: Optional[str] = None
     forecast_kwh: float
     carbon_emissions_kg: float
     trees_offset_daily: float
     estimated_cost_inr: float
     model_name: str
+    model_version: Optional[str] = None
     confidence_interval: Dict[str, float]
     recommendations: List[RecommendationItem] = []
     efficiency_grade: Optional[str] = "B+"
     efficiency_score: Optional[int] = 82
     efficiency_note: Optional[str] = "Moderate Efficiency"
+
+
+class ActualReadingRequest(BaseModel):
+    actual_kwh: float = Field(..., ge=0.0, description="Actual observed electricity consumption (kWh)")
+    source: str = Field(default="ui", description="Origin of actual reading: ui, meter_feed, or api")
 
 
 @app.get("/health")
@@ -665,6 +696,9 @@ def health_check():
         "service": "CarbonCalc Forecasting API",
         "model_loaded": champion_model is not None,
         "champion_model": model_metadata.get("champion_model", "Unknown"),
+        "model_version": model_metadata.get("model_registry", {}).get("version"),
+        "model_source": model_source,
+        "db_connected": check_db_health(),
     }
 
 
@@ -674,12 +708,39 @@ def readiness_check():
         load_artifacts()
     if champion_model is None:
         raise HTTPException(status_code=503, detail="Champion model artifact not loaded")
+    expected_version = os.getenv("TARGET_MODEL_VERSION")
+    loaded_version = model_metadata.get("model_registry", {}).get("version")
+    if expected_version and str(loaded_version) != str(expected_version):
+        raise HTTPException(
+            status_code=503,
+            detail=f"Expected model version {expected_version}, but loaded {loaded_version}",
+        )
     return {
         "status": "ready",
         "service": "CarbonCalc Forecasting API",
         "champion_model": model_metadata.get("champion_model", "Unknown"),
         "quality_gate": model_metadata.get("quality_gate", {}).get("status", "UNKNOWN"),
-        "registry_version": model_metadata.get("model_registry", {}).get("version", "N/A"),
+        "registry_version": loaded_version or "N/A",
+        "model_source": model_source,
+        "db_connected": check_db_health(),
+    }
+
+
+@app.post("/api/model/reload")
+def reload_model_endpoint(version: Optional[str] = None):
+    """Reload the active (or specified) promoted champion model from the shared database."""
+    load_artifacts(target_version=version)
+    loaded_version = model_metadata.get("model_registry", {}).get("version")
+    if version and str(loaded_version) != str(version):
+        raise HTTPException(
+            status_code=404,
+            detail=f"Model version '{version}' not found in database or local artifacts.",
+        )
+    return {
+        "status": "reloaded",
+        "champion_model": model_metadata.get("champion_model", "Unknown"),
+        "model_version": loaded_version,
+        "model_source": model_source,
     }
 
 
@@ -797,17 +858,22 @@ def get_monitoring_stats():
             pass
 
     retraining_history = []
-    trigger_log_file = BASE_DIR / "reports" / "drift" / "retraining_trigger_log.json"
-    if trigger_log_file.exists():
-        try:
-            with open(trigger_log_file, "r") as f:
-                trig = json.load(f)
-                if isinstance(trig, dict) and isinstance(trig.get("history"), list):
-                    retraining_history = trig["history"]
-                elif isinstance(trig, dict) and "timestamp" in trig:
-                    retraining_history = [trig]
-        except Exception:
-            pass
+    try:
+        retraining_history = list_retraining_runs(limit=20)
+    except Exception:
+        retraining_history = []
+    if not retraining_history:
+        trigger_log_file = BASE_DIR / "reports" / "drift" / "retraining_trigger_log.json"
+        if trigger_log_file.exists():
+            try:
+                with open(trigger_log_file, "r") as f:
+                    trig = json.load(f)
+                    if isinstance(trig, dict) and isinstance(trig.get("history"), list):
+                        retraining_history = trig["history"]
+                    elif isinstance(trig, dict) and "timestamp" in trig:
+                        retraining_history = [trig]
+            except Exception:
+                pass
 
     lat_pct = live_snapshot.get("latency_percentiles", {})
 
@@ -909,9 +975,28 @@ def generate_forecast(req: ForecastRequest):
     trees_offset = round(carbon_kg / TREE_DAILY_ABSORPTION_KG, 2)
     cost_inr = round(prediction * AVERAGE_DOMESTIC_TARIFF_INR, 2)
 
-    # Telemetry logging (Phase 3 Requirement 2)
+    # Persist prediction event to shared database & local audit log
+    version_fields = _model_version_fields()
+    prediction_id = None
+    try:
+        prediction_id = record_prediction(
+            inputs=inputs_dict,
+            prediction_kwh=round(prediction, 3),
+            champion_model=version_fields.get("champion_model"),
+            model_version=version_fields.get("model_version"),
+            mlflow_run_id=version_fields.get("mlflow_run_id"),
+            carbon_kg=carbon_kg,
+            cost_inr=cost_inr,
+            latency_ms=latency_ms,
+            endpoint="/api/forecast",
+            status="SUCCESS",
+        )
+    except Exception as db_err:
+        app_logger.warning(f"Failed to persist prediction to DB: {db_err}")
+
     log_prediction_audit({
         "timestamp": datetime.now(timezone.utc).isoformat(),
+        "prediction_id": prediction_id,
         "endpoint": "/api/forecast",
         "status": "SUCCESS",
         "inputs": inputs_dict,
@@ -919,7 +1004,7 @@ def generate_forecast(req: ForecastRequest):
         "carbon_kg": carbon_kg,
         "cost_inr": cost_inr,
         "latency_ms": latency_ms,
-        **_model_version_fields(),
+        **version_fields,
     })
 
     recommendations = generate_recommendations(
@@ -942,11 +1027,13 @@ def generate_forecast(req: ForecastRequest):
         eff_grade, eff_score, eff_note = "C", 62, "Peak Seasonal Load"
 
     return ForecastResponse(
+        prediction_id=prediction_id,
         forecast_kwh=round(prediction, 3),
         carbon_emissions_kg=carbon_kg,
         trees_offset_daily=trees_offset,
         estimated_cost_inr=cost_inr,
         model_name=model_metadata.get("champion_model", "Champion Model"),
+        model_version=str(version_fields.get("model_version")) if version_fields.get("model_version") is not None else None,
         confidence_interval={
             "lower_kwh": lower_bound,
             "upper_kwh": upper_bound,
@@ -956,6 +1043,28 @@ def generate_forecast(req: ForecastRequest):
         efficiency_score=eff_score,
         efficiency_note=eff_note,
     )
+
+
+@app.get("/api/predictions")
+def get_recent_predictions(limit: int = 50, only_pending: bool = False):
+    """List recent prediction events from the shared database."""
+    try:
+        return list_predictions(limit=limit, only_pending=only_pending)
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Failed to load predictions: {exc}")
+
+
+@app.post("/api/predictions/{prediction_id}/actual")
+def submit_actual_consumption(prediction_id: str, req: ActualReadingRequest):
+    """Record actual observed electricity consumption (kWh) against a prediction ID."""
+    updated = record_actual_consumption(
+        prediction_id=prediction_id,
+        actual_kwh=req.actual_kwh,
+        source=req.source,
+    )
+    if updated is None:
+        raise HTTPException(status_code=404, detail=f"Prediction '{prediction_id}' not found.")
+    return updated
 
 
 @app.post("/api/models/predict-all")

@@ -1,0 +1,137 @@
+from datetime import datetime, timedelta, timezone
+from unittest.mock import patch
+
+from fastapi.testclient import TestClient
+from sklearn.linear_model import Ridge
+
+from backend.main import app, load_artifacts
+from src import db, trigger_retraining
+
+
+def test_prediction_and_actual_recording_flow(tmp_path, monkeypatch):
+    test_db = f"sqlite:///{(tmp_path / 'flow.db').as_posix()}"
+    monkeypatch.setenv("DATABASE_URL", test_db)
+
+    client = TestClient(app)
+    forecast_res = client.post(
+        "/api/forecast",
+        json={
+            "lag_1": 8.5,
+            "lag_7": 9.0,
+            "rolling_mean_7": 8.7,
+            "day_of_week": 2,
+            "month": 7,
+        },
+    )
+    assert forecast_res.status_code == 200
+    forecast_data = forecast_res.json()
+    pred_id = forecast_data["prediction_id"]
+    assert pred_id is not None
+
+    pending_res = client.get("/api/predictions?only_pending=true")
+    assert pending_res.status_code == 200
+    assert any(row["prediction_id"] == pred_id for row in pending_res.json())
+
+    actual_res = client.post(
+        f"/api/predictions/{pred_id}/actual",
+        json={"actual_kwh": 9.1, "source": "meter_feed"},
+    )
+    assert actual_res.status_code == 200
+    actual_data = actual_res.json()
+    assert actual_data["actual_kwh"] == 9.1
+    assert actual_data["actual_source"] == "meter_feed"
+    assert actual_data["abs_error_kwh"] is not None
+
+    missing_res = client.post(
+        "/api/predictions/nonexistent-id/actual",
+        json={"actual_kwh": 5.0, "source": "ui"},
+    )
+    assert missing_res.status_code == 404
+
+
+def test_live_retraining_safe_noop_and_dry_run(tmp_path, monkeypatch):
+    test_db = f"sqlite:///{(tmp_path / 'retrain.db').as_posix()}"
+    monkeypatch.setattr(trigger_retraining, "TRIGGER_LOG", tmp_path / "trigger.json")
+
+    # 1. Insufficient samples -> safe no-op
+    with patch.object(trigger_retraining.subprocess, "run") as run_training:
+        res_empty = trigger_retraining.evaluate_retraining_trigger(
+            source="live", min_samples=3, database_url=test_db
+        )
+    assert res_empty["triggered"] is False
+    assert res_empty["action_taken"] == "NO_OP_INSUFFICIENT_DATA"
+    run_training.assert_not_called()
+
+    # 2. Stale labeled data -> safe no-op
+    stale_time = datetime.now(timezone.utc) - timedelta(days=20)
+    for i in range(4):
+        pid = db.record_prediction(
+            inputs={"lag_1": 5.0 + i, "lag_7": 5.0, "rolling_mean_7": 5.0, "day_of_week": 1, "month": 5},
+            prediction_kwh=5.0 + i,
+            created_at=stale_time,
+            database_url=test_db,
+        )
+        db.record_actual_consumption(pid, actual_kwh=9.0 + i, database_url=test_db)
+
+    with patch.object(trigger_retraining.subprocess, "run") as run_training:
+        res_stale = trigger_retraining.evaluate_retraining_trigger(
+            source="live", min_samples=3, freshness_days=14, database_url=test_db
+        )
+    assert res_stale["triggered"] is False
+    assert res_stale["action_taken"] == "NO_OP_INSUFFICIENT_DATA"
+    run_training.assert_not_called()
+
+    # 3. Fresh degraded labeled data in dry-run mode -> DRY_RUN_WOULD_RETRAIN without subprocess
+    fresh_time = datetime.now(timezone.utc) - timedelta(hours=2)
+    for i in range(4):
+        pid = db.record_prediction(
+            inputs={"lag_1": 5.0 + i, "lag_7": 5.0, "rolling_mean_7": 5.0, "day_of_week": 1, "month": 5},
+            prediction_kwh=4.0 + i,
+            created_at=fresh_time,
+            database_url=test_db,
+        )
+        db.record_actual_consumption(pid, actual_kwh=8.0 + i, database_url=test_db)
+
+    with patch.object(trigger_retraining.subprocess, "run") as run_training:
+        res_dry = trigger_retraining.evaluate_retraining_trigger(
+            source="live", dry_run=True, min_samples=3, freshness_days=14, database_url=test_db
+        )
+    assert res_dry["triggered"] is True
+    assert res_dry["dry_run"] is True
+    assert res_dry["action_taken"] == "DRY_RUN_WOULD_RETRAIN"
+    run_training.assert_not_called()
+
+
+def test_model_artifact_db_promotion_and_reload(tmp_path, monkeypatch):
+    test_db = f"sqlite:///{(tmp_path / 'models.db').as_posix()}"
+    monkeypatch.setenv("DATABASE_URL", test_db)
+
+    dummy_model = Ridge(alpha=1.0).fit([[1, 1, 1, 1, 1], [2, 2, 2, 2, 2]], [2.0, 4.0])
+    saved = db.save_promoted_model_artifact(
+        champion_model_obj=dummy_model,
+        champion_name="Ridge Regression",
+        metadata={
+            "champion_model": "Ridge Regression",
+            "metrics": {"mae_kwh": 0.65, "rmse_kwh": 1.1, "r2_score": 0.55},
+            "quality_gate": {"status": "PASSED"},
+            "model_registry": {"registered": True, "alias": "champion"},
+        },
+        version="99",
+        database_url=test_db,
+    )
+    assert saved["version"] == "99"
+
+    client = TestClient(app)
+    reload_res = client.post("/api/model/reload?version=99")
+    assert reload_res.status_code == 200
+    assert reload_res.json()["model_version"] == "99"
+    assert reload_res.json()["model_source"] == "database"
+
+    ready_res = client.get("/ready")
+    assert ready_res.status_code == 200
+    assert ready_res.json()["registry_version"] == "99"
+    assert ready_res.json()["model_source"] == "database"
+
+    # Restore default local artifacts for subsequent tests
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    load_artifacts()

@@ -708,6 +708,13 @@
 
       <div class="mon-tabpanel" role="tabpanel" id="monPanelLogs" aria-labelledby="monTabLogs" hidden="until-found">
         <div class="mon-panel-content">
+          <form id="actualReadingForm" class="mon-toolbar" style="gap: 8px; flex-wrap: wrap; margin-bottom: 12px; padding: 10px; border: 1px solid rgba(46,102,53,0.18); border-radius: 8px;">
+            <label for="actualPredictionId" style="font-size: 12px; font-weight: 600;">Record Actual kWh:</label>
+            <input type="text" id="actualPredictionId" placeholder="Prediction ID (UUID)" required style="flex: 1; min-width: 180px; padding: 6px 8px; border-radius: 6px; border: 1px solid #cbd5e1;" />
+            <input type="number" id="actualKwhInput" placeholder="Actual kWh" step="0.01" min="0" required style="width: 120px; padding: 6px 8px; border-radius: 6px; border: 1px solid #cbd5e1;" />
+            <button type="submit" class="mon-action-btn" id="submitActualBtn">Submit Actual</button>
+            <span class="mon-live-status" id="actualSubmitStatus" aria-live="polite"></span>
+          </form>
           <div class="mon-toolbar">
             <div class="mon-toolbar-group">
               <button type="button" class="mon-action-btn secondary mon-log-filter active" data-filter="all">All Events</button>

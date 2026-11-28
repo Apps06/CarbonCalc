@@ -3,6 +3,13 @@
 # Docs: https://render.com/docs/blueprint-spec
 # ==============================================================================
 
+databases:
+  - name: carboncalc-db
+    plan: free
+    region: singapore
+    databaseName: carboncalc
+    user: carboncalc_user
+
 services:
   - type: web
     name: carboncalc-mlops
@@ -10,11 +17,30 @@ services:
     plan: free
     region: singapore # Lowest latency for India (<50ms to Bangalore/RVCE)
     dockerfilePath: Dockerfile
-    healthCheckPath: /health
+    healthCheckPath: /ready
     autoDeploy: true
     envVars:
       - key: PORT
         value: 8000
       - key: HOST
         value: 0.0.0.0
+      - key: DATABASE_URL
+        fromDatabase:
+          name: carboncalc-db
+          property: connectionString
 
+  - type: cron
+    name: carboncalc-retrain-cron
+    runtime: docker
+    plan: starter
+    region: singapore
+    dockerfilePath: Dockerfile
+    schedule: "0 2 * * *" # Daily at 02:00 UTC
+    dockerCommand: python -m src.trigger_retraining --source live
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: carboncalc-db
+          property: connectionString
+      - key: RETRAIN_MIN_SAMPLES
+        value: "10"

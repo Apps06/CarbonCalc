@@ -1,17 +1,57 @@
 {
-  "timestamp": "2026-11-26T17:01:42.730371+00:00",
-  "triggered": true,
+  "timestamp": "2026-11-28T15:20:23.166209+00:00",
+  "dry_run": true,
+  "triggered": false,
   "forced": false,
   "trigger_reasons": [
-    "Model quality gates failed in at least two consecutive chronological windows (latest: window_2)."
+    "No labeled predictions found in the last 30 days; safe no-op."
   ],
-  "action_taken": "RETRAINED_AND_EVALUATED",
-  "execution_status": "SUCCESS",
-  "new_champion": "Ridge Regression",
-  "new_metrics": {
-    "mae_kwh": 0.7072625151480053,
-    "rmse_kwh": 1.370699573559768,
-    "r2_score": 0.3037505649144201
+  "evaluation_summary": {
+    "sufficient_data": false,
+    "degraded": false,
+    "sample_count": 0,
+    "min_samples": 10,
+    "reasons": [
+      "No labeled predictions found in the last 30 days; safe no-op."
+    ]
   },
-  "quality_gate": "PASSED"
+  "action_taken": "DRY_RUN_NO_OP",
+  "history": [
+    {
+      "timestamp": "2026-11-28T15:20:23.166209+00:00",
+      "dry_run": true,
+      "triggered": false,
+      "forced": false,
+      "trigger_reasons": [
+        "No labeled predictions found in the last 30 days; safe no-op."
+      ],
+      "evaluation_summary": {
+        "sufficient_data": false,
+        "degraded": false,
+        "sample_count": 0,
+        "min_samples": 10,
+        "reasons": [
+          "No labeled predictions found in the last 30 days; safe no-op."
+        ]
+      },
+      "action_taken": "DRY_RUN_NO_OP"
+    },
+    {
+      "timestamp": "2026-11-26T17:01:42.730371+00:00",
+      "triggered": true,
+      "forced": false,
+      "trigger_reasons": [
+        "Model quality gates failed in at least two consecutive chronological windows (latest: window_2)."
+      ],
+      "action_taken": "RETRAINED_AND_EVALUATED",
+      "execution_status": "SUCCESS",
+      "new_champion": "Ridge Regression",
+      "new_metrics": {
+        "mae_kwh": 0.7072625151480053,
+        "rmse_kwh": 1.370699573559768,
+        "r2_score": 0.3037505649144201
+      },
+      "quality_gate": "PASSED"
+    }
+  ]
 }

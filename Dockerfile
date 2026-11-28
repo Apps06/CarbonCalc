@@ -27,6 +27,7 @@ RUN pip install --no-cache-dir --upgrade pip && \
 
 # Copy application source code and artifacts
 COPY backend/ ./backend/
+COPY src/ ./src/
 COPY frontend/ ./frontend/
 COPY models/ ./models/
 COPY data/processed/ ./data/processed/

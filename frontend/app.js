@@ -467,8 +467,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (res.ok) {
           const data = await res.json();
+          const actualInputEl = document.getElementById("actualPredictionId");
+          if (actualInputEl && data.prediction_id) {
+            actualInputEl.value = data.prediction_id;
+          }
           if (stripDetails) {
-            stripDetails.innerHTML = `Custom Prediction: <strong>${data.forecast_kwh.toFixed(2)} kWh</strong> · Carbon: <strong>${data.carbon_emissions_kg.toFixed(2)} kg CO₂e</strong> · Daily Cost: <strong>₹${data.estimated_cost_inr.toFixed(2)}</strong> · Model: <strong>${data.model_name}</strong>`;
+            const idBadge = data.prediction_id ? ` · ID: <code>${escapeHtml(data.prediction_id)}</code>` : "";
+            stripDetails.innerHTML = `Custom Prediction: <strong>${data.forecast_kwh.toFixed(2)} kWh</strong> · Carbon: <strong>${data.carbon_emissions_kg.toFixed(2)} kg CO₂e</strong> · Daily Cost: <strong>₹${data.estimated_cost_inr.toFixed(2)}</strong> · Model: <strong>${data.model_name}</strong>${idBadge}`;
           }
           if (valForecastPct) {
             valForecastPct.textContent = `${data.forecast_kwh.toFixed(2)} kWh`;
@@ -1587,6 +1592,32 @@ document.addEventListener("DOMContentLoaded", () => {
   if (runRetrainCheckBtn) runRetrainCheckBtn.addEventListener("click", () => executeRetrain(false));
   if (forceRetrainBtn) forceRetrainBtn.addEventListener("click", () => executeRetrain(true));
   if (refreshLogsBtn) refreshLogsBtn.addEventListener("click", () => loadAuditLogs());
+
+  const actualReadingForm = document.getElementById("actualReadingForm");
+  if (actualReadingForm) {
+    actualReadingForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const predId = (document.getElementById("actualPredictionId")?.value || "").trim();
+      const actualVal = parseFloat(document.getElementById("actualKwhInput")?.value);
+      const statusEl = document.getElementById("actualSubmitStatus");
+      if (!predId || Number.isNaN(actualVal)) return;
+      try {
+        const res = await fetch(`/api/predictions/${encodeURIComponent(predId)}/actual`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ actual_kwh: actualVal, source: "ui" }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+        if (statusEl) {
+          statusEl.textContent = `Saved actual ${data.actual_kwh} kWh (Error: ${data.abs_error_kwh ?? "-"} kWh)`;
+        }
+        await loadMonitoringData();
+      } catch (err) {
+        if (statusEl) statusEl.textContent = `Failed: ${err.message}`;
+      }
+    });
+  }
   logFilterButtons.forEach((btn) => {
     btn.addEventListener("click", () => {
       activeLogFilter = btn.dataset.filter || "all";

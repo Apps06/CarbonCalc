@@ -29,6 +29,8 @@ from sklearn.ensemble import GradientBoostingRegressor, RandomForestRegressor
 from sklearn.linear_model import Ridge
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 
+from src.db import get_labeled_predictions, save_promoted_model_artifact
+
 DATA_FILE = Path("data/processed/br28_features.csv")
 REPORT_DIR = Path("reports/models")
 RESULTS_FILE = REPORT_DIR / "model_comparison.csv"
@@ -99,6 +101,36 @@ def promote_candidate(champion_model, champion_path, champion_run_id, champion_n
 
 def main():
     df = pd.read_csv(DATA_FILE, parse_dates=["date"])
+
+    # Incorporate recent labeled live predictions from the shared database if available
+    try:
+        labeled_live = get_labeled_predictions(max_age_days=365, min_age_hours=0.0, limit=5000)
+    except Exception as db_err:
+        print(f"[Training] Note: skipping live DB rows ({db_err})")
+        labeled_live = []
+
+    if labeled_live:
+        live_rows = []
+        for rec in labeled_live:
+            inp = rec.get("inputs") or {}
+            if rec.get("actual_kwh") is None:
+                continue
+            live_rows.append({
+                "date": pd.to_datetime(rec["created_at"]).tz_localize(None)
+                if pd.to_datetime(rec["created_at"]).tzinfo is not None
+                else pd.to_datetime(rec["created_at"]),
+                "lag_1": float(inp.get("lag_1", 0.0)),
+                "lag_7": float(inp.get("lag_7", 0.0)),
+                "rolling_mean_7": float(inp.get("rolling_mean_7", 0.0)),
+                "day_of_week": int(inp.get("day_of_week", 0)),
+                "month": int(inp.get("month", 1)),
+                TARGET_COLUMN: float(rec["actual_kwh"]),
+            })
+        if live_rows:
+            live_df = pd.DataFrame(live_rows)
+            df = pd.concat([df, live_df], ignore_index=True)
+            print(f"[Training] Appended {len(live_df)} labeled live predictions from database.")
+
     df = df.sort_values("date").reset_index(drop=True)
 
     X = df[FEATURE_COLUMNS]
@@ -311,6 +343,20 @@ def main():
         "champion_file": str(champion_path.name),
         "champion_run_id": champion_run_id,
     }
+
+    try:
+        db_artifact = save_promoted_model_artifact(
+            champion_model_obj=champion_model,
+            champion_name=champion_name,
+            metadata=metadata,
+            version=registry_info.get("version"),
+            mlflow_run_id=champion_run_id,
+        )
+        metadata["model_registry"]["version"] = db_artifact["version"]
+        metadata["model_registry"]["storage"] = "database"
+        print(f"[Database Registry] Saved promoted '{champion_name}' as version {db_artifact['version']}")
+    except Exception as db_err:
+        print(f"[Database Registry Warning] Could not save artifact to DB: {db_err}")
 
     metadata_path = MODEL_DIR / "model_metadata.json"
     with open(metadata_path, "w") as f:

@@ -102,6 +102,7 @@ prompt_toolkit==3.0.53
 propcache==0.5.4
 protobuf==6.33.6
 psutil==7.2.2
+psycopg[binary]>=3.1.0
 pyarrow==25.0.1
 pyasn1==0.6.4
 pyasn1_modules==0.4.2
