@@ -44,8 +44,12 @@ jobs:
           fi
 
       - name: Reload & verify Render web service
-        if: ${{ github.event.inputs.dry_run != 'true' && secrets.RENDER_SERVICE_URL != '' }}
+        if: ${{ github.event.inputs.dry_run != 'true' }}
         env:
           RENDER_SERVICE_URL: ${{ secrets.RENDER_SERVICE_URL }}
         run: |
-          python scripts/verify_model_deployment.py --url "$RENDER_SERVICE_URL"
+          if [ -n "$RENDER_SERVICE_URL" ]; then
+            python scripts/verify_model_deployment.py --url "$RENDER_SERVICE_URL"
+          else
+            echo "RENDER_SERVICE_URL secret not set; skipping reload verification."
+          fi
