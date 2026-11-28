@@ -28,19 +28,3 @@ services:
         fromDatabase:
           name: carboncalc-db
           property: connectionString
-
-  - type: cron
-    name: carboncalc-retrain-cron
-    runtime: docker
-    plan: starter
-    region: singapore
-    dockerfilePath: Dockerfile
-    schedule: "0 2 * * *" # Daily at 02:00 UTC
-    dockerCommand: python -m src.trigger_retraining --source live
-    envVars:
-      - key: DATABASE_URL
-        fromDatabase:
-          name: carboncalc-db
-          property: connectionString
-      - key: RETRAIN_MIN_SAMPLES
-        value: "10"
