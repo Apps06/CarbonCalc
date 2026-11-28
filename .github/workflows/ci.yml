@@ -44,7 +44,7 @@ jobs:
             dvc remote modify origin auth basic --local
             dvc remote modify origin user "$DAGSHUB_USERNAME" --local
             dvc remote modify origin password "$DAGSHUB_TOKEN" --local
-            dvc pull -r origin
+            dvc pull --force -r origin
           else
             echo "No DAGSHUB_TOKEN provided; using checked-in dataset."
           fi

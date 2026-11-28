@@ -81,6 +81,7 @@ mdurl==0.1.2
 mlflow==3.17.0
 mlflow-skinny==3.17.0
 mlflow-tracing==3.17.0
+evidently==0.7.23
 multidict==6.9.1
 narwhals==2.27.1
 networkx==3.7
