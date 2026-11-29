@@ -7,46 +7,49 @@
   "links": [],
   "panels": [
     {
-      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
-      "fieldConfig": { "defaults": { "unit": "reqps" }, "overrides": [] },
+      "datasource": { "type": "postgres", "uid": "${DS_POSTGRES}" },
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] },
       "gridPos": { "h": 8, "w": 8, "x": 0, "y": 0 },
       "id": 1,
-      "title": "HTTP Request Rate",
-      "type": "timeseries",
+      "title": "Prediction Volume (Total vs Labeled)",
+      "type": "stat",
       "targets": [
         {
-          "expr": "sum by (path, status_code) (rate(carboncalc_http_requests_total[5m]))",
-          "legendFormat": "{{path}} ({{status_code}})",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT COUNT(*) AS total_predictions, COUNT(actual_kwh) AS labeled_predictions FROM prediction_events WHERE status = 'SUCCESS'",
           "refId": "A"
         }
       ]
     },
     {
-      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "datasource": { "type": "postgres", "uid": "${DS_POSTGRES}" },
       "fieldConfig": { "defaults": { "unit": "ms" }, "overrides": [] },
       "gridPos": { "h": 8, "w": 8, "x": 8, "y": 0 },
       "id": 2,
-      "title": "Average Request Latency (ms)",
+      "title": "Inference Latency (ms)",
       "type": "timeseries",
       "targets": [
         {
-          "expr": "sum(rate(carboncalc_http_request_duration_ms_sum[5m])) / clamp_min(sum(rate(carboncalc_http_request_duration_ms_count[5m])), 1)",
-          "legendFormat": "Avg Latency (ms)",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT created_at AS time, latency_ms FROM prediction_events WHERE latency_ms IS NOT NULL ORDER BY created_at ASC",
           "refId": "A"
         }
       ]
     },
     {
-      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "datasource": { "type": "postgres", "uid": "${DS_POSTGRES}" },
       "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] },
       "gridPos": { "h": 8, "w": 8, "x": 16, "y": 0 },
       "id": 3,
       "title": "Predictions by Model & Version",
-      "type": "stat",
+      "type": "table",
       "targets": [
         {
-          "expr": "sum by (model_name, model_version, status) (carboncalc_predictions_total)",
-          "legendFormat": "{{model_name}} v{{model_version}} ({{status}})",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT champion_model, COALESCE(model_version, 'local') AS model_version, COUNT(*) AS predictions, ROUND(AVG(abs_error_kwh)::numeric, 4) AS avg_abs_error_kwh FROM prediction_events WHERE status = 'SUCCESS' GROUP BY champion_model, COALESCE(model_version, 'local') ORDER BY predictions DESC",
           "refId": "A"
         }
       ]
@@ -94,11 +97,10 @@
   "tags": ["carboncalc", "mlops"],
   "templating": {
     "list": [
-      { "name": "DS_PROMETHEUS", "query": "prometheus", "type": "datasource" },
       { "name": "DS_POSTGRES", "query": "postgres", "type": "datasource" }
     ]
   },
-  "time": { "from": "now-7d", "to": "now" },
+  "time": { "from": "now-24h", "to": "now" },
   "title": "CarbonCalc MLOps Observability",
-  "version": 1
+  "version": 2
 }
