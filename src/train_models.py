@@ -29,7 +29,7 @@ from sklearn.ensemble import GradientBoostingRegressor, RandomForestRegressor
 from sklearn.linear_model import Ridge
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 
-from src.db import get_labeled_predictions, save_promoted_model_artifact
+from src.db import get_labeled_predictions, normalize_database_url, save_promoted_model_artifact
 
 DATA_FILE = Path("data/processed/br28_features.csv")
 REPORT_DIR = Path("reports/models")
@@ -184,7 +184,9 @@ def main():
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
     MODEL_DIR.mkdir(parents=True, exist_ok=True)
 
-    tracking_uri = os.getenv("MLFLOW_TRACKING_URI", "sqlite:///mlflow.db")
+    tracking_uri = os.getenv("MLFLOW_TRACKING_URI") or (
+        normalize_database_url() if os.getenv("DATABASE_URL") else "sqlite:///mlflow.db"
+    )
     experiment_name = os.getenv("MLFLOW_EXPERIMENT_NAME", "CarbonCalc-BR28-Forecasting")
 
     mlflow.set_tracking_uri(tracking_uri)
