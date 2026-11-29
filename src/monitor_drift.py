@@ -313,15 +313,21 @@ def compute_live_evidently_drift(
     drift_share = 0.0
     overall_drift = False
     for metric in report_dict.get("metrics", []):
-        metric_id = metric.get("metric_id", "")
+        metric_name = metric.get("metric_name") or metric.get("metric_id") or ""
         val = metric.get("value")
-        if metric_id.startswith("DriftedColumnsCount") and isinstance(val, dict):
+        if metric_name.startswith("DriftedColumnsCount") and isinstance(val, dict):
             drift_share = float(val.get("share", 0.0))
             overall_drift = drift_share > 0.0
-        elif metric_id.startswith("ValueDrift(column=") and isinstance(val, dict):
-            col_name = metric_id.split("column=")[1].rstrip(")")
-            if val.get("drift_detected", False):
+        elif metric_name.startswith("ValueDrift("):
+            col_name = metric.get("config", {}).get("column")
+            if not col_name and "column=" in metric_name:
+                col_name = metric_name.split("column=")[1].split(",")[0].rstrip(")")
+            if isinstance(val, dict) and val.get("drift_detected", False) and col_name:
                 drifted_features.append(col_name)
+            elif isinstance(val, (int, float)):
+                threshold = float(metric.get("config", {}).get("threshold", 0.05))
+                if float(val) < threshold and col_name:
+                    drifted_features.append(col_name)
 
     labeled = [r for r in live_rows if r.get("actual_kwh") is not None and r.get("prediction_kwh") is not None]
     perf_metrics = {}
