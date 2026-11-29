@@ -102,6 +102,20 @@ class RetrainingRun(Base):
     error: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
 
 
+class DriftReport(Base):
+    __tablename__ = "drift_reports"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    sample_count: Mapped[int] = mapped_column(Integer, default=0)
+    labeled_count: Mapped[int] = mapped_column(Integer, default=0)
+    overall_drift_detected: Mapped[bool] = mapped_column(Boolean, default=False)
+    drift_share: Mapped[float] = mapped_column(Float, default=0.0)
+    drifted_features_json: Mapped[str] = mapped_column(Text, default="[]")
+    performance_metrics_json: Mapped[str] = mapped_column(Text, default="{}")
+    report_json: Mapped[str] = mapped_column(Text, default="{}")
+
+
 def normalize_database_url(raw_url: Optional[str] = None) -> str:
     """Normalize Render postgres:// URLs for SQLAlchemy 2 + psycopg, or fall back to local SQLite."""
     url = (raw_url or os.getenv("DATABASE_URL") or "").strip()
@@ -429,3 +443,61 @@ def list_retraining_runs(
             }
             for r in rows
         ]
+
+
+def save_drift_report(
+    sample_count: int,
+    labeled_count: int,
+    overall_drift_detected: bool,
+    drift_share: float,
+    drifted_features: List[str],
+    performance_metrics: Dict[str, Any],
+    report_payload: Dict[str, Any],
+    database_url: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Persist an Evidently live drift report in the shared database."""
+    now = datetime.now(timezone.utc)
+    row = DriftReport(
+        created_at=now,
+        sample_count=sample_count,
+        labeled_count=labeled_count,
+        overall_drift_detected=overall_drift_detected,
+        drift_share=float(drift_share),
+        drifted_features_json=json.dumps(drifted_features),
+        performance_metrics_json=json.dumps(performance_metrics),
+        report_json=json.dumps(report_payload),
+    )
+    with get_session(database_url) as session:
+        session.add(row)
+        session.commit()
+        session.refresh(row)
+        return {
+            "id": row.id,
+            "created_at": now.isoformat(),
+            "sample_count": row.sample_count,
+            "labeled_count": row.labeled_count,
+            "overall_drift_detected": row.overall_drift_detected,
+            "drift_share": row.drift_share,
+            "drifted_features": drifted_features,
+            "performance_metrics": performance_metrics,
+        }
+
+
+def get_latest_drift_report(database_url: Optional[str] = None) -> Optional[Dict[str, Any]]:
+    """Return the most recent persisted Evidently drift report from the database."""
+    with get_session(database_url) as session:
+        stmt = select(DriftReport).order_by(desc(DriftReport.id)).limit(1)
+        row = session.execute(stmt).scalar_one_or_none()
+        if row is None:
+            return None
+        return {
+            "id": row.id,
+            "created_at": _ensure_utc(row.created_at).isoformat() if row.created_at else None,
+            "sample_count": row.sample_count,
+            "labeled_count": row.labeled_count,
+            "overall_drift_detected": row.overall_drift_detected,
+            "drift_share": row.drift_share,
+            "drifted_features": json.loads(row.drifted_features_json or "[]"),
+            "performance_metrics": json.loads(row.performance_metrics_json or "{}"),
+            "report": json.loads(row.report_json or "{}"),
+        }

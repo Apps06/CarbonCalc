@@ -135,3 +135,40 @@ def test_model_artifact_db_promotion_and_reload(tmp_path, monkeypatch):
     # Restore default local artifacts for subsequent tests
     monkeypatch.delenv("DATABASE_URL", raising=False)
     load_artifacts()
+
+
+def test_live_evidently_drift_and_persistence(tmp_path, monkeypatch):
+    from src.monitor_drift import compute_live_evidently_drift
+
+    test_db = f"sqlite:///{(tmp_path / 'drift.db').as_posix()}"
+    monkeypatch.setenv("DATABASE_URL", test_db)
+
+    # Insufficient data returns safe INSUFFICIENT_DATA
+    res_empty = compute_live_evidently_drift(min_samples=5, database_url=test_db, persist=True)
+    assert res_empty["status"] == "INSUFFICIENT_DATA"
+
+    # Insert 6 predictions (with 3 labeled)
+    for i in range(6):
+        pid = db.record_prediction(
+            inputs={"lag_1": 8.0 + i, "lag_7": 8.2 + i, "rolling_mean_7": 8.1 + i, "day_of_week": i % 7, "month": 8},
+            prediction_kwh=8.0 + i,
+            database_url=test_db,
+        )
+        if i < 3:
+            db.record_actual_consumption(pid, actual_kwh=8.4 + i, database_url=test_db)
+
+    res = compute_live_evidently_drift(min_samples=5, database_url=test_db, persist=True)
+    assert res["status"] == "COMPLETED"
+    assert res["sample_count"] == 6
+    assert res["labeled_count"] == 3
+    assert "mae_kwh" in res["performance_metrics"]
+    assert res["report_id"] >= 1
+
+    latest = db.get_latest_drift_report(database_url=test_db)
+    assert latest is not None
+    assert latest["sample_count"] == 6
+
+    client = TestClient(app)
+    api_res = client.get("/api/model/drift/live")
+    assert api_res.status_code == 200
+    assert api_res.json()["sample_count"] == 6

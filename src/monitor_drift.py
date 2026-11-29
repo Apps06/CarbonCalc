@@ -264,6 +264,105 @@ def get_monitoring_history(history_path: Path = MONITORING_HISTORY_FILE, limit: 
     return snapshots[-limit:][::-1]
 
 
+def compute_live_evidently_drift(
+    min_samples: int = 10,
+    limit: int = 1000,
+    database_url: str | None = None,
+    persist: bool = True,
+) -> dict:
+    """
+    Run Evidently DataDriftPreset on live prediction_events from the shared database
+    compared against the training baseline, and persist the report in drift_reports.
+    """
+    from evidently import Report
+    from evidently.presets import DataDriftPreset
+    from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+    from src.db import list_predictions, save_drift_report
+
+    if not DATA_PATH.exists():
+        raise FileNotFoundError(f"Feature dataset not found at {DATA_PATH}")
+
+    live_rows = list_predictions(limit=limit, only_pending=False, database_url=database_url)
+    sample_count = len(live_rows)
+    if sample_count < min_samples:
+        return {
+            "status": "INSUFFICIENT_DATA",
+            "sample_count": sample_count,
+            "min_samples": min_samples,
+            "overall_drift_detected": False,
+            "drift_share": 0.0,
+            "drifted_features": [],
+            "performance_metrics": {},
+            "message": f"Only {sample_count} live predictions available (minimum {min_samples} required).",
+        }
+
+    ref_full = pd.read_csv(DATA_PATH, parse_dates=["date"]).sort_values("date").reset_index(drop=True)
+    split_idx = int(len(ref_full) * 0.8)
+    ref_df = ref_full.iloc[:split_idx][FEATURE_COLUMNS].dropna().reset_index(drop=True)
+
+    cur_df = pd.DataFrame([
+        {col: float((row.get("inputs") or {}).get(col, 0.0)) for col in FEATURE_COLUMNS}
+        for row in live_rows
+    ])
+
+    evidently_report = Report([DataDriftPreset()])
+    snapshot = evidently_report.run(current_data=cur_df, reference_data=ref_df)
+    report_dict = json.loads(snapshot.json())
+
+    drifted_features = []
+    drift_share = 0.0
+    overall_drift = False
+    for metric in report_dict.get("metrics", []):
+        metric_id = metric.get("metric_id", "")
+        val = metric.get("value")
+        if metric_id.startswith("DriftedColumnsCount") and isinstance(val, dict):
+            drift_share = float(val.get("share", 0.0))
+            overall_drift = drift_share > 0.0
+        elif metric_id.startswith("ValueDrift(column=") and isinstance(val, dict):
+            col_name = metric_id.split("column=")[1].rstrip(")")
+            if val.get("drift_detected", False):
+                drifted_features.append(col_name)
+
+    labeled = [r for r in live_rows if r.get("actual_kwh") is not None and r.get("prediction_kwh") is not None]
+    perf_metrics = {}
+    if len(labeled) >= 2:
+        y_true = [float(r["actual_kwh"]) for r in labeled]
+        y_pred = [float(r["prediction_kwh"]) for r in labeled]
+        perf_metrics = {
+            "labeled_count": len(labeled),
+            "mae_kwh": round(float(mean_absolute_error(y_true, y_pred)), 4),
+            "rmse_kwh": round(float(mean_squared_error(y_true, y_pred) ** 0.5), 4),
+            "r2_score": round(float(r2_score(y_true, y_pred)), 4) if len(set(y_true)) > 1 else 0.0,
+        }
+
+    result = {
+        "status": "COMPLETED",
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "sample_count": sample_count,
+        "labeled_count": len(labeled),
+        "overall_drift_detected": overall_drift,
+        "drift_share": round(drift_share, 4),
+        "drifted_features": drifted_features,
+        "performance_metrics": perf_metrics,
+        "report": report_dict,
+    }
+
+    if persist:
+        saved = save_drift_report(
+            sample_count=sample_count,
+            labeled_count=len(labeled),
+            overall_drift_detected=overall_drift,
+            drift_share=round(drift_share, 4),
+            drifted_features=drifted_features,
+            performance_metrics=perf_metrics,
+            report_payload=report_dict,
+            database_url=database_url,
+        )
+        result["report_id"] = saved["id"]
+
+    return result
+
+
 if __name__ == "__main__":
     report = compute_telemetry_drift()
     print("=" * 65)

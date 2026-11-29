@@ -27,6 +27,7 @@ from pydantic import BaseModel, Field
 
 from src.db import (
     check_db_health,
+    get_latest_drift_report,
     list_predictions,
     list_retraining_runs,
     load_active_model_artifact,
@@ -785,6 +786,20 @@ def get_model_drift_analysis():
             raise HTTPException(status_code=500, detail=f"Failed to generate drift report: {e}")
     with open(drift_file, "r") as f:
         return json.load(f)
+
+
+@app.get("/api/model/drift/live")
+def get_live_evidently_drift(refresh: bool = False, min_samples: int = 10):
+    """Retrieve or compute Evidently live data drift report from shared database predictions."""
+    if not refresh:
+        latest = get_latest_drift_report()
+        if latest is not None:
+            return latest
+    try:
+        from src.monitor_drift import compute_live_evidently_drift
+        return compute_live_evidently_drift(min_samples=min_samples, persist=True)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to compute live drift report: {e}")
 
 
 @app.get("/api/model/degradation-benchmark")
