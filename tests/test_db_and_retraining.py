@@ -172,3 +172,19 @@ def test_live_evidently_drift_and_persistence(tmp_path, monkeypatch):
     api_res = client.get("/api/model/drift/live")
     assert api_res.status_code == 200
     assert api_res.json()["sample_count"] == 6
+
+
+def test_opentelemetry_prometheus_metrics_endpoint():
+    client = TestClient(app)
+    client.get("/health")
+    client.post(
+        "/api/forecast",
+        json={"lag_1": 8.0, "lag_7": 8.5, "rolling_mean_7": 8.2, "day_of_week": 2, "month": 7},
+    )
+    metrics_res = client.get("/metrics")
+    assert metrics_res.status_code == 200
+    body = metrics_res.text
+    assert "carboncalc_http_requests_total" in body
+    assert "carboncalc_http_request_duration_ms" in body
+    assert "carboncalc_predictions_total" in body
+    assert "lag_1" not in body

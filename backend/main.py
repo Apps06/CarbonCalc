@@ -21,9 +21,15 @@ import pandas as pd
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+
+from src.telemetry import (
+    record_http_request,
+    record_prediction_metric,
+    render_prometheus_metrics,
+)
 
 from src.db import (
     check_db_health,
@@ -144,9 +150,11 @@ async def request_logging_middleware(request: Request, call_next):
                 "client_ip": client_ip,
             },
         )
+        record_http_request(request.method, request.url.path, response.status_code, duration_ms)
         return response
     except Exception:
         duration_ms = round((time.perf_counter() - t0) * 1000, 3)
+        record_http_request(request.method, request.url.path, 500, duration_ms)
         app_logger.exception(
             "Unhandled exception during HTTP request",
             extra={
@@ -690,6 +698,12 @@ class ActualReadingRequest(BaseModel):
     source: str = Field(default="ui", description="Origin of actual reading: ui, meter_feed, or api")
 
 
+@app.get("/metrics")
+def prometheus_metrics():
+    """Expose low-cardinality OpenTelemetry metrics in Prometheus text format."""
+    return PlainTextResponse(render_prometheus_metrics(), media_type="text/plain; version=0.0.4")
+
+
 @app.get("/health")
 def health_check():
     return {
@@ -969,6 +983,8 @@ def generate_forecast(req: ForecastRequest):
         latency_ms = round((time.perf_counter() - t0) * 1000, 3)
     except Exception as e:
         latency_ms = round((time.perf_counter() - t0) * 1000, 3)
+        vf = _model_version_fields()
+        record_prediction_metric(vf.get("champion_model"), vf.get("model_version"), "ERROR", error_type=type(e).__name__)
         log_prediction_audit({
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "endpoint": "/api/forecast",
@@ -992,6 +1008,11 @@ def generate_forecast(req: ForecastRequest):
 
     # Persist prediction event to shared database & local audit log
     version_fields = _model_version_fields()
+    record_prediction_metric(
+        version_fields.get("champion_model"),
+        version_fields.get("model_version"),
+        "SUCCESS",
+    )
     prediction_id = None
     try:
         prediction_id = record_prediction(
