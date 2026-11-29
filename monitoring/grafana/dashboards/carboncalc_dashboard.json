@@ -1,0 +1,104 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": { "defaults": { "unit": "reqps" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 0 },
+      "id": 1,
+      "title": "HTTP Request Rate",
+      "type": "timeseries",
+      "targets": [
+        {
+          "expr": "sum by (path, status_code) (rate(carboncalc_http_requests_total[5m]))",
+          "legendFormat": "{{path}} ({{status_code}})",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": { "defaults": { "unit": "ms" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 0 },
+      "id": 2,
+      "title": "Average Request Latency (ms)",
+      "type": "timeseries",
+      "targets": [
+        {
+          "expr": "sum(rate(carboncalc_http_request_duration_ms_sum[5m])) / clamp_min(sum(rate(carboncalc_http_request_duration_ms_count[5m])), 1)",
+          "legendFormat": "Avg Latency (ms)",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 0 },
+      "id": 3,
+      "title": "Predictions by Model & Version",
+      "type": "stat",
+      "targets": [
+        {
+          "expr": "sum by (model_name, model_version, status) (carboncalc_predictions_total)",
+          "legendFormat": "{{model_name}} v{{model_version}} ({{status}})",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": { "type": "postgres", "uid": "${DS_POSTGRES}" },
+      "fieldConfig": { "defaults": { "unit": "kwatth" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "id": 4,
+      "title": "Live Predicted vs Actual kWh (Postgres)",
+      "type": "timeseries",
+      "targets": [
+        {
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT created_at AS time, prediction_kwh, actual_kwh FROM prediction_events WHERE status = 'SUCCESS' ORDER BY created_at ASC",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": { "type": "postgres", "uid": "${DS_POSTGRES}" },
+      "fieldConfig": { "defaults": { "unit": "kwatth" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "id": 5,
+      "title": "Live Absolute Error (kWh) & Drift Share",
+      "type": "timeseries",
+      "targets": [
+        {
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT created_at AS time, abs_error_kwh FROM prediction_events WHERE abs_error_kwh IS NOT NULL ORDER BY created_at ASC",
+          "refId": "A"
+        },
+        {
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT created_at AS time, drift_share FROM drift_reports ORDER BY created_at ASC",
+          "refId": "B"
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 39,
+  "tags": ["carboncalc", "mlops"],
+  "templating": {
+    "list": [
+      { "name": "DS_PROMETHEUS", "query": "prometheus", "type": "datasource" },
+      { "name": "DS_POSTGRES", "query": "postgres", "type": "datasource" }
+    ]
+  },
+  "time": { "from": "now-7d", "to": "now" },
+  "title": "CarbonCalc MLOps Observability",
+  "version": 1
+}
