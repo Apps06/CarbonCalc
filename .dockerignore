@@ -28,5 +28,14 @@ data/raw/
 *.swp
 *~
 
-# Documentation source builds
-docs/assets/pdf_page_*.png
+# Local DBs, experiment artifacts, runtime logs & non-runtime files
+mlflow.db
+mlruns/
+data/carboncalc.db
+logs/*.jsonl
+tests/
+docs/
+monitoring/
+demo.py
+reqs.txt
+*.md

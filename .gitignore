@@ -29,8 +29,12 @@ Thumbs.db
 /data/raw/*.csv
 /data/raw/*.txt
 
-# Local MLflow tracking DB
+# Local MLflow & SQLite databases and runtime logs
 mlflow.db
+data/carboncalc.db
+*.sqlite3
+logs/*.jsonl
+reqs.txt
 
 # Local data extraction and legacy working dirs
 CarbonCALC/

@@ -43,9 +43,9 @@ USER appuser
 # Expose FastAPI HTTP service port
 EXPOSE 8000
 
-# Docker healthcheck using the native FastAPI /health endpoint
+# Docker healthcheck using the native FastAPI /ready endpoint
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-    CMD curl -f http://localhost:8000/health || exit 1
+    CMD curl -f http://localhost:8000/ready || exit 1
 
 # Launch production server via run.py (automatically respects cloud dynamic PORT env var)
 CMD ["python", "run.py"]
