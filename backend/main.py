@@ -8,6 +8,7 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+from src.db import activate_model_version, rollback_to_previous_model
 
 try:
     from dotenv import load_dotenv
@@ -743,21 +744,49 @@ def readiness_check():
 
 @app.post("/api/model/reload")
 def reload_model_endpoint(version: Optional[str] = None):
-    """Reload the active (or specified) promoted champion model from the shared database."""
-    load_artifacts(target_version=version)
-    loaded_version = model_metadata.get("model_registry", {}).get("version")
-    if version and str(loaded_version) != str(version):
-        raise HTTPException(
-            status_code=404,
-            detail=f"Model version '{version}' not found in database or local artifacts.",
-        )
+    """Blue-Green cutover: smoke-test Green version before replacing active Blue model."""
+    global champion_model, model_metadata, model_source
+    previous_version = model_metadata.get("model_registry", {}).get("version")
+
+    loaded = load_active_model_artifact(target_version=version)
+    if loaded is None:
+        raise HTTPException(status_code=404, detail=f"Model version '{version}' not found.")
+
+    green_model, green_meta = loaded
+    try:
+        sample = pd.DataFrame([[8.0, 8.5, 8.2, 2, 8]], columns=["lag_1", "lag_7", "rolling_mean_7", "day_of_week", "month"])
+        pred = float(green_model.predict(sample)[0])
+        if not np.isfinite(pred) or pred < 0:
+            raise ValueError(f"Invalid smoke-test prediction: {pred}")
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Green smoke test failed; keeping Blue v{previous_version}: {exc}")
+
+    # Atomic Blue-Green swap
+    champion_model = green_model
+    model_metadata = green_meta
+    model_source = "database"
+    new_ver = model_metadata.get("model_registry", {}).get("version")
+    if new_ver:
+        activate_model_version(str(new_ver))
+
     return {
-        "status": "reloaded",
+        "status": "cutover_complete",
+        "previous_version": previous_version,
+        "model_version": new_ver,
         "champion_model": model_metadata.get("champion_model", "Unknown"),
-        "model_version": loaded_version,
         "model_source": model_source,
     }
 
+
+@app.post("/api/model/rollback")
+def rollback_model_endpoint():
+    """Roll back to the previous model version if Green misbehaves."""
+    current_ver = model_metadata.get("model_registry", {}).get("version") or ""
+    prev = rollback_to_previous_model(current_ver)
+    if prev is None:
+        raise HTTPException(status_code=404, detail="No previous model version available for rollback.")
+    load_artifacts(target_version=prev["version"])
+    return {"status": "rolled_back", "active_version": prev["version"], "champion_model": prev["champion_model"]}
 
 @app.get("/api/model/metadata")
 def get_model_metadata():

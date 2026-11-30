@@ -310,6 +310,7 @@ def save_promoted_model_artifact(
     metadata: Dict[str, Any],
     version: Optional[str] = None,
     mlflow_run_id: Optional[str] = None,
+    activate: bool = False,
     database_url: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Serialize and store a promoted champion model in the shared database."""
@@ -340,8 +341,10 @@ def save_promoted_model_artifact(
         active_rows = session.execute(
             select(ModelArtifact).where(ModelArtifact.is_active.is_(True))
         ).scalars().all()
-        for row in active_rows:
-            row.is_active = False
+        if activate:
+            is_active = activate
+            for row in active_rows:
+                row.is_active = False
 
         meta_copy = dict(metadata)
         reg = dict(meta_copy.get("model_registry", {}))
@@ -501,3 +504,38 @@ def get_latest_drift_report(database_url: Optional[str] = None) -> Optional[Dict
             "performance_metrics": json.loads(row.performance_metrics_json or "{}"),
             "report": json.loads(row.report_json or "{}"),
         }
+
+
+def activate_model_version(version: str, database_url: Optional[str] = None) -> Optional[Dict[str, Any]]:
+    """Cut over live traffic to a staged Green model version."""
+    with get_session(database_url) as session:
+        target = session.execute(
+            select(ModelArtifact).where(ModelArtifact.version == str(version))
+        ).scalar_one_or_none()
+        if target is None:
+            return None
+
+        for row in session.execute(select(ModelArtifact).where(ModelArtifact.is_active.is_(True))).scalars().all():
+            row.is_active = False
+        target.is_active = True
+        session.commit()
+        return {"version": target.version, "champion_model": target.champion_model}
+
+
+def rollback_to_previous_model(current_version: str, database_url: Optional[str] = None) -> Optional[Dict[str, Any]]:
+    """Roll back to the most recent healthy model version before current_version."""
+    with get_session(database_url) as session:
+        prev = session.execute(
+            select(ModelArtifact)
+            .where(ModelArtifact.version != str(current_version))
+            .order_by(desc(ModelArtifact.id))
+            .limit(1)
+        ).scalar_one_or_none()
+        if prev is None:
+            return None
+
+        for row in session.execute(select(ModelArtifact).where(ModelArtifact.is_active.is_(True))).scalars().all():
+            row.is_active = False
+        prev.is_active = True
+        session.commit()
+        return {"version": prev.version, "champion_model": prev.champion_model}

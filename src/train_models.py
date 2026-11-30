@@ -353,6 +353,7 @@ def main():
             metadata=metadata,
             version=registry_info.get("version"),
             mlflow_run_id=champion_run_id,
+            activate=False
         )
         metadata["model_registry"]["version"] = db_artifact["version"]
         metadata["model_registry"]["storage"] = "database"

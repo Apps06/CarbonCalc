@@ -17,7 +17,7 @@ An enterprise-grade, end-to-end MLOps platform for forecasting daily electricity
 
 | USN | Member Name | Dedicated Track & Responsibilities |
 | :--- | :--- | :--- |
-| **1RV24CI023** | **Arya Wadhwa (Lead)** | **Core Architecture & Serving:** End-to-end pipeline, FastAPI microservice, Docker, 29-test CI/CD suite, KS drift engine. |
+| **1RV24CI023** | **Arya Wadhwa** | **Core Architecture & Serving:** End-to-end pipeline, FastAPI microservice, Docker, 29-test CI/CD suite, KS drift engine. |
 | **1RV24CI021** | **Aprameya Muralidhara Yelanduru** | **Remote Cloud Storage & CI:** DagsHub S3 remote storage integration, cloud MLflow tracking sync, CML PR reporting. |
 | **1RV24CI024** | **Aryan Hegde** | **Governance, Tuning & Visual Drift:** Google Model Card, Risk Assessment Matrix, candidate model tuning benchmark, Evidently AI dashboard. |
 | **1RV24CI022** | **Arnav** | **Documentation & Quality Assurance:** Technical presentation slide deck, viva coordination, citation audit, browser user acceptance testing. |
