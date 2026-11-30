@@ -178,25 +178,45 @@ document.addEventListener("DOMContentLoaded", () => {
     tableSparklinePath.setAttribute("d", `M ${points.join(" L ")}`);
   }
 
+  function updateTrendPills(forecastKwh, rollingMean7) {
+    let text = "0.0% vs 7d avg";
+    if (rollingMean7 > 0 && Number.isFinite(forecastKwh)) {
+      const pct = ((forecastKwh - rollingMean7) / rollingMean7) * 100;
+      text = `${pct >= 0 ? "+" : ""}${pct.toFixed(1)}% vs 7d avg`;
+    }
+    if (globalTrendPill) globalTrendPill.textContent = text;
+    if (tableTrendPill) tableTrendPill.textContent = text;
+  }
+
   // 3. Update Dashboard with API Response
   function updateDashboard(data) {
     currentData = data;
 
     // Active Forecast Telemetry Bar
     if (stripDetails) {
-      stripDetails.innerHTML = `Predicted Tomorrow: <strong>${data.forecast_kwh.toFixed(2)} kWh</strong> · Carbon: <strong>${data.carbon_emissions_kg.toFixed(2)} kg CO₂e</strong> · Daily Cost: <strong>₹${data.estimated_cost_inr.toFixed(2)}</strong> · Model: <strong>${data.metadata ? data.metadata.model : "Ridge Regression"}</strong>`;
+      stripDetails.innerHTML = `Predicted Tomorrow: <strong>${data.forecast_kwh.toFixed(2)} kWh</strong> · Carbon: <strong>${data.carbon_emissions_kg.toFixed(2)} kg CO₂e</strong> · Daily Cost: <strong>₹${data.estimated_cost_inr.toFixed(2)}</strong> · Model: <strong>${escapeHtml(data.metadata ? data.metadata.model : "Ridge Regression")}</strong>`;
     }
 
-    // Modal Input Defaults
+    // Modal Input Defaults & Telemetry Cards
     if (data.telemetry) {
       if (modalLag1) modalLag1.value = data.telemetry.lag_1;
       if (modalLag7) modalLag7.value = data.telemetry.lag_7;
       if (modalRolling7) modalRolling7.value = data.telemetry.rolling_mean_7;
       if (modalMonth) modalMonth.value = String(data.telemetry.month || 8);
 
-      if (valLag1Pct) valLag1Pct.textContent = `${data.telemetry.lag_1.toFixed(2)} kWh`;
-      if (valLag7Pct) valLag7Pct.textContent = `${data.telemetry.lag_7.toFixed(2)} kWh`;
-      if (valBaselinePct) valBaselinePct.textContent = `${data.telemetry.rolling_mean_7.toFixed(2)} kWh`;
+      if (valLag1Pct) valLag1Pct.textContent = `${Number(data.telemetry.lag_1).toFixed(2)} kWh`;
+      if (valLag7Pct) valLag7Pct.textContent = `${Number(data.telemetry.lag_7).toFixed(2)} kWh`;
+      if (valBaselinePct) valBaselinePct.textContent = `${Number(data.telemetry.rolling_mean_7).toFixed(2)} kWh`;
+      updateTrendPills(Number(data.forecast_kwh), Number(data.telemetry.rolling_mean_7));
+    }
+
+    if (data.metadata) {
+      if (valMaePct && data.metadata.mae_kwh !== undefined) {
+        valMaePct.textContent = `${Number(data.metadata.mae_kwh).toFixed(3)} kWh`;
+      }
+      if (valR2Pct && data.metadata.r2_score !== undefined) {
+        valR2Pct.textContent = `R² ${Number(data.metadata.r2_score).toFixed(3)}`;
+      }
     }
 
     if (valForecastPct) valForecastPct.textContent = `${data.forecast_kwh.toFixed(2)} kWh`;
@@ -244,6 +264,9 @@ document.addEventListener("DOMContentLoaded", () => {
       render7dRecentBars(data.history_7d, data.dates_7d);
       renderSparkline(data.history_7d);
     }
+
+    // Reset active metric/timeframe tab to By metric so display stays consistent with newly loaded scenario
+    filterTabs.forEach(t => t.classList.toggle("active", t.getAttribute("data-tab") === "category"));
 
     // Savings Number based on active period
     updateSavingsDisplay();
@@ -333,19 +356,17 @@ document.addEventListener("DOMContentLoaded", () => {
   async function fetchScenarioData(scenario = "monsoon") {
     try {
       const res = await fetch(`/api/dashboard/summary?scenario=${encodeURIComponent(scenario)}`);
-      if (!res.ok) throw new Error("API request failed");
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       updateDashboard(data);
     } catch (err) {
-      console.warn("Using local demonstration fallback:", err);
-      updateDashboard({
-        forecast_kwh: 7.56,
-        carbon_emissions_kg: 5.41,
-        estimated_cost_inr: 49.14,
-        efficiency: { grade: "7.56", score: 44 },
-        telemetry: { lag_1: 7.42, lag_7: 8.15, rolling_mean_7: 7.85, month: 8 },
-        metadata: { model: "Ridge Regression" }
-      });
+      console.error("Failed to fetch scenario telemetry:", err);
+      if (stripDetails) {
+        stripDetails.innerHTML = `<span style="color:#991b1b;">Telemetry backend unavailable (${escapeHtml(err.message)}). Start FastAPI server and reload.</span>`;
+      }
+      if (alertBannerText) {
+        alertBannerText.textContent = "Backend connection failed — displayed metrics could not be refreshed.";
+      }
     }
   }
 
@@ -382,37 +403,50 @@ document.addEventListener("DOMContentLoaded", () => {
       tab.classList.add("active");
 
       const fKwh = currentData ? currentData.forecast_kwh : 7.56;
-      const bKwh = (currentData && currentData.telemetry) ? currentData.telemetry.rolling_mean_7 : 7.85;
+      const tData = (currentData && currentData.telemetry) ? currentData.telemetry : { lag_1: 7.42, lag_7: 8.15, rolling_mean_7: 7.85 };
+      const bKwh = tData.rolling_mean_7 || 7.85;
       const tabType = tab.getAttribute("data-tab");
 
       if (tabType === "yearly") {
         const yKwh = (fKwh * 365).toFixed(0);
         const yTariff = (fKwh * 365 * 6.5).toFixed(0);
-        valForecastPct.textContent = `${yKwh} kWh`;
-        valTariffPct.textContent = `₹${yTariff}`;
-        valBaselinePct.textContent = `${(bKwh * 365).toFixed(0)} kWh`;
+        valForecastPct.textContent = `${yKwh} kWh/yr`;
+        if (valLag1Pct) valLag1Pct.textContent = `${Number(tData.lag_1).toFixed(2)} kWh`;
+        if (valLag7Pct) valLag7Pct.textContent = `${Number(tData.lag_7).toFixed(2)} kWh`;
+        valTariffPct.textContent = `₹${yTariff}/yr`;
+        if (valCarbonPct) valCarbonPct.textContent = `${(fKwh * 365 * 0.716).toFixed(0)} kg/yr`;
+        valBaselinePct.textContent = `${(bKwh * 365).toFixed(0)} kWh/yr`;
         tableEmittedVal.textContent = `${(fKwh * 365 * 0.716).toFixed(0)} kg CO₂e`;
         tableVsVal.textContent = `₹${yTariff} / yr`;
       } else if (tabType === "monthly") {
         const mKwh = (fKwh * 30).toFixed(0);
         const mTariff = (fKwh * 30 * 6.5).toFixed(0);
-        valForecastPct.textContent = `${mKwh} kWh`;
-        valTariffPct.textContent = `₹${mTariff}`;
-        valBaselinePct.textContent = `${(bKwh * 30).toFixed(0)} kWh`;
+        valForecastPct.textContent = `${mKwh} kWh/mo`;
+        if (valLag1Pct) valLag1Pct.textContent = `${Number(tData.lag_1).toFixed(2)} kWh`;
+        if (valLag7Pct) valLag7Pct.textContent = `${Number(tData.lag_7).toFixed(2)} kWh`;
+        valTariffPct.textContent = `₹${mTariff}/mo`;
+        if (valCarbonPct) valCarbonPct.textContent = `${(fKwh * 30 * 0.716).toFixed(1)} kg/mo`;
+        valBaselinePct.textContent = `${(bKwh * 30).toFixed(0)} kWh/mo`;
         tableEmittedVal.textContent = `${(fKwh * 30 * 0.716).toFixed(1)} kg CO₂e`;
         tableVsVal.textContent = `₹${mTariff} / mo`;
       } else if (tabType === "weekly") {
         const wKwh = (fKwh * 7).toFixed(1);
         const wTariff = (fKwh * 7 * 6.5).toFixed(0);
-        valForecastPct.textContent = `${wKwh} kWh`;
-        valTariffPct.textContent = `₹${wTariff}`;
-        valBaselinePct.textContent = `${(bKwh * 7).toFixed(1)} kWh`;
+        valForecastPct.textContent = `${wKwh} kWh/wk`;
+        if (valLag1Pct) valLag1Pct.textContent = `${Number(tData.lag_1).toFixed(2)} kWh`;
+        if (valLag7Pct) valLag7Pct.textContent = `${Number(tData.lag_7).toFixed(2)} kWh`;
+        valTariffPct.textContent = `₹${wTariff}/wk`;
+        if (valCarbonPct) valCarbonPct.textContent = `${(fKwh * 7 * 0.716).toFixed(1)} kg/wk`;
+        valBaselinePct.textContent = `${(bKwh * 7).toFixed(1)} kWh/wk`;
         tableEmittedVal.textContent = `${(fKwh * 7 * 0.716).toFixed(1)} kg CO₂e`;
         tableVsVal.textContent = `₹${wTariff} / wk`;
       } else {
         // Daily / By metric
         valForecastPct.textContent = `${fKwh.toFixed(2)} kWh`;
+        if (valLag1Pct) valLag1Pct.textContent = `${Number(tData.lag_1).toFixed(2)} kWh`;
+        if (valLag7Pct) valLag7Pct.textContent = `${Number(tData.lag_7).toFixed(2)} kWh`;
         valTariffPct.textContent = `₹${(fKwh * 6.5).toFixed(2)}`;
+        if (valCarbonPct) valCarbonPct.textContent = `${(fKwh * 0.716).toFixed(2)} kg`;
         valBaselinePct.textContent = `${bKwh.toFixed(2)} kWh`;
         tableEmittedVal.textContent = `${(fKwh * 0.716).toFixed(2)} kg CO₂e`;
         tableVsVal.textContent = `₹${(fKwh * 6.5).toFixed(2)} / day`;
@@ -471,35 +505,26 @@ document.addEventListener("DOMContentLoaded", () => {
           if (actualInputEl && data.prediction_id) {
             actualInputEl.value = data.prediction_id;
           }
+          updateDashboard({
+            ...(currentData || {}),
+            forecast_kwh: data.forecast_kwh,
+            carbon_emissions_kg: data.carbon_emissions_kg,
+            estimated_cost_inr: data.estimated_cost_inr,
+            telemetry: payload,
+            efficiency: {
+              grade: data.efficiency_grade || "B+",
+              score: data.efficiency_score || 82,
+            },
+            primary_recommendation: (data.recommendations && data.recommendations[0]) || (currentData && currentData.primary_recommendation),
+            all_recommendations: data.recommendations || (currentData && currentData.all_recommendations),
+            metadata: {
+              ...(currentData && currentData.metadata ? currentData.metadata : {}),
+              model: data.model_name,
+            },
+          });
           if (stripDetails) {
             const idBadge = data.prediction_id ? ` · ID: <code>${escapeHtml(data.prediction_id)}</code>` : "";
-            stripDetails.innerHTML = `Custom Prediction: <strong>${data.forecast_kwh.toFixed(2)} kWh</strong> · Carbon: <strong>${data.carbon_emissions_kg.toFixed(2)} kg CO₂e</strong> · Daily Cost: <strong>₹${data.estimated_cost_inr.toFixed(2)}</strong> · Model: <strong>${data.model_name}</strong>${idBadge}`;
-          }
-          if (valForecastPct) {
-            valForecastPct.textContent = `${data.forecast_kwh.toFixed(2)} kWh`;
-          }
-          if (tableEmittedVal) {
-            tableEmittedVal.textContent = `${data.carbon_emissions_kg.toFixed(2)} kg CO₂e`;
-          }
-          if (data.recommendations && data.recommendations.length > 0) {
-            updateRecommendation(data.recommendations[0]);
-          }
-          if (data.efficiency_grade && gaugeGradeLetter) {
-            gaugeGradeLetter.textContent = data.efficiency_grade;
-            if (data.efficiency_grade === "A+" || data.efficiency_grade === "A") {
-              gaugeGradeLetter.style.color = "#2e6635";
-            } else if (data.efficiency_grade === "B+" || data.efficiency_grade === "B") {
-              gaugeGradeLetter.style.color = "#477840";
-            } else {
-              gaugeGradeLetter.style.color = "#8f5e26";
-            }
-            drawRadialTicks((data.efficiency_score || 82) / 100);
-          }
-          if (savingsBigNumber) {
-            savingsBigNumber.textContent = `${data.forecast_kwh.toFixed(2)} kWh`;
-          }
-          if (savingsCaption) {
-            savingsCaption.textContent = `${data.carbon_emissions_kg.toFixed(2)} kg CO₂e custom estimate`;
+            stripDetails.innerHTML = `Custom Prediction: <strong>${data.forecast_kwh.toFixed(2)} kWh</strong> · Carbon: <strong>${data.carbon_emissions_kg.toFixed(2)} kg CO₂e</strong> · Daily Cost: <strong>₹${data.estimated_cost_inr.toFixed(2)}</strong> · Model: <strong>${escapeHtml(data.model_name)}</strong>${idBadge}`;
           }
           sandboxModal.classList.add("hidden");
         }
@@ -656,17 +681,18 @@ document.addEventListener("DOMContentLoaded", () => {
       `;
       billSlabsTableBody.appendChild(trFixed);
 
-      // Add duty row
+      // Add duty row with exact statutory percentage (UP: 5%, Karnataka BESCOM: 9%)
+      const dutyRatePct = data.state === "KA" ? 9 : 5;
       const trDuty = document.createElement("tr");
       trDuty.innerHTML = `
-        <td colspan="3" style="color:#727c75;">Electricity Duty (5%)</td>
+        <td colspan="3" style="color:#727c75;">Electricity Duty (${dutyRatePct}%)</td>
         <td style="text-align:right; font-weight:600;">₹${data.electricity_duty_inr.toFixed(2)}</td>
       `;
       billSlabsTableBody.appendChild(trDuty);
     }
 
     if (billSubsidyAlert && data.matched_scheme) {
-      billSubsidyAlert.innerHTML = `<strong>Eligible Government Scheme:</strong> ${data.matched_scheme.advice}`;
+      billSubsidyAlert.innerHTML = `<strong>Eligible Government Scheme:</strong> ${escapeHtml(data.matched_scheme.advice)}`;
     }
   }
 
@@ -747,25 +773,26 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  function applyBillUnitsToLiveDashboard(units, load) {
-    const billData = localCalculateIndianBill(units, load);
+  function applyBillUnitsToLiveDashboard(units, load, state = "UP") {
+    const billData = localCalculateIndianBill(units, load, state);
     lastBillCalcResult = billData;
     const dailyU = billData.daily_units;
-    const dailyCost = Math.round(dailyU * 6.50 * 100) / 100;
-    const dailyCarbon = Math.round(dailyU * 0.716 * 100) / 100;
+    const dailyCost = Math.round((billData.total_bill_inr / 30.0) * 100) / 100;
+    const dailyCarbon = billData.daily_carbon_kg;
 
     // 1. Update strip details
     if (stripDetails) {
-      stripDetails.innerHTML = `Bill Units Mode: <strong>${billData.monthly_units} Units/month</strong> (${dailyU.toFixed(2)} Units/day) · Est. Bill: <strong>₹${billData.total_bill_inr.toFixed(2)}</strong> · Carbon: <strong>${billData.monthly_carbon_kg.toFixed(1)} kg CO₂e</strong>`;
+      stripDetails.innerHTML = `Bill Units Mode (${escapeHtml(state)}): <strong>${billData.monthly_units} Units/month</strong> (${dailyU.toFixed(2)} Units/day) · Est. Bill: <strong>₹${billData.total_bill_inr.toFixed(2)}</strong> · Carbon: <strong>${billData.monthly_carbon_kg.toFixed(1)} kg CO₂e</strong>`;
     }
 
-    // 2. Update all 8 telemetry tiles
+    // 2. Update telemetry tiles & trend pills
     if (valForecastPct) valForecastPct.textContent = `${dailyU.toFixed(2)} Units`;
     if (valLag1Pct) valLag1Pct.textContent = `${dailyU.toFixed(2)} Units`;
-    if (valLag7Pct) valLag7Pct.textContent = `${(dailyU * 0.98).toFixed(2)} Units`;
+    if (valLag7Pct) valLag7Pct.textContent = `${dailyU.toFixed(2)} Units`;
     if (valBaselinePct) valBaselinePct.textContent = `${dailyU.toFixed(2)} Units`;
     if (valTariffPct) valTariffPct.textContent = `₹${dailyCost.toFixed(2)}`;
     if (valCarbonPct) valCarbonPct.textContent = `${dailyCarbon.toFixed(2)} kg`;
+    updateTrendPills(dailyU, dailyU);
 
     // 3. Update table row
     if (tableEmittedVal) tableEmittedVal.textContent = `${dailyCarbon.toFixed(2)} kg CO₂e`;
@@ -782,22 +809,14 @@ document.addEventListener("DOMContentLoaded", () => {
       drawRadialTicks((billData.efficiency_score || 82) / 100);
     }
 
-    // 5. Update 7-day mini-bars and sparkline
-    const simHistory = [
-      Math.round(dailyU * 0.94 * 10) / 10,
-      Math.round(dailyU * 1.04 * 10) / 10,
-      Math.round(dailyU * 0.98 * 10) / 10,
-      dailyU,
-      Math.round(dailyU * 1.02 * 10) / 10,
-      Math.round(dailyU * 0.96 * 10) / 10,
-      dailyU,
-    ];
-    render7dRecentBars(simHistory);
-    renderSparkline(simHistory);
+    // 5. Update 7-day bars uniformly with user's entered daily average (no fabricated noise)
+    const uniformDailyBars = Array(7).fill(dailyU);
+    render7dRecentBars(uniformDailyBars);
+    renderSparkline(uniformDailyBars);
 
     // 6. Update insight tip
     if (insightTipText) {
-      insightTipText.textContent = `Grade ${billData.efficiency_grade} computed for ${billData.monthly_units} monthly units (${dailyU.toFixed(2)} units/day). Solar adoption under PM Surya Ghar can offset up to 300 units/month.`;
+      insightTipText.textContent = `Grade ${billData.efficiency_grade} computed for ${billData.monthly_units} monthly units (${dailyU.toFixed(2)} units/day). ${billData.matched_scheme ? billData.matched_scheme.advice : ""}`;
     }
 
     // 7. Close modal
@@ -808,15 +827,16 @@ document.addEventListener("DOMContentLoaded", () => {
     applyUnitsToDashboardBtn.addEventListener("click", async () => {
       const units = parseFloat(inputBillUnits ? inputBillUnits.value : 220) || 220;
       const load = parseFloat(inputSanctionedLoad ? inputSanctionedLoad.value : 1.0) || 1.0;
+      const state = selectTariffState ? selectTariffState.value : "UP";
 
       // 1. Immediately apply to dashboard and close modal without waiting
-      applyBillUnitsToLiveDashboard(units, load);
+      applyBillUnitsToLiveDashboard(units, load, state);
 
-      // 2. In background, attempt model inference if backend is reachable
+      // 2. Run Ridge model forecast on entered daily average
       const dailyU = Math.round((units / 30.0) * 100) / 100;
       const payload = {
         lag_1: dailyU,
-        lag_7: Math.round(dailyU * 0.98 * 100) / 100,
+        lag_7: dailyU,
         rolling_mean_7: dailyU,
         day_of_week: 2,
         month: 8,
@@ -831,8 +851,9 @@ document.addEventListener("DOMContentLoaded", () => {
         if (res.ok) {
           const fData = await res.json();
           if (valForecastPct) valForecastPct.textContent = `${fData.forecast_kwh.toFixed(2)} Units`;
-          if (valTariffPct) valTariffPct.textContent = `₹${(fData.forecast_kwh * 6.50).toFixed(2)}`;
-          if (valCarbonPct) valCarbonPct.textContent = `${(fData.forecast_kwh * 0.716).toFixed(2)} kg`;
+          if (valTariffPct) valTariffPct.textContent = `₹${(fData.estimated_cost_inr).toFixed(2)}`;
+          if (valCarbonPct) valCarbonPct.textContent = `${(fData.carbon_emissions_kg).toFixed(2)} kg`;
+          updateTrendPills(fData.forecast_kwh, dailyU);
           if (fData.recommendations && fData.recommendations.length > 0) {
             updateRecommendation(fData.recommendations[0], false);
           }
@@ -962,66 +983,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // Pre-calibrated real benchmarks ensuring instant, resilient display
-  const defaultArenaModels = [
-    {
-      model: "Ridge Regression",
-      prediction_kwh: 7.564,
-      carbon_kg: 5.416,
-      cost_inr: 49.17,
-      mae_kwh: 0.707,
-      rmse_kwh: 1.371,
-      r2_score: 0.304,
-      params: "alpha=10.0, L2 penalty",
-      latency_ms: 1.20,
-      is_champion: true
-    },
-    {
-      model: "Random Forest",
-      prediction_kwh: 7.854,
-      carbon_kg: 5.623,
-      cost_inr: 51.05,
-      mae_kwh: 0.815,
-      rmse_kwh: 1.399,
-      r2_score: 0.275,
-      params: "n_est=200, depth=8",
-      latency_ms: 175.26,
-      is_champion: false
-    },
-    {
-      model: "Gradient Boosting",
-      prediction_kwh: 7.518,
-      carbon_kg: 5.383,
-      cost_inr: 48.87,
-      mae_kwh: 0.820,
-      rmse_kwh: 1.417,
-      r2_score: 0.256,
-      params: "n_est=100, lr=0.05",
-      latency_ms: 0.77,
-      is_champion: false
-    },
-    {
-      model: "Mean baseline",
-      prediction_kwh: 7.019,
-      carbon_kg: 5.026,
-      cost_inr: 45.62,
-      mae_kwh: 3.153,
-      rmse_kwh: 3.415,
-      r2_score: -3.323,
-      params: "strategy=mean",
-      latency_ms: 0.05,
-      is_champion: false
-    }
-  ];
-
-  const defaultFeatureImportances = [
-    { feature: "lag_1 (Yesterday)", importance_pct: 59.9 },
-    { feature: "rolling_mean_7 (7-day average)", importance_pct: 37.6 },
-    { feature: "lag_7 (Same day last week)", importance_pct: 1.4 },
-    { feature: "month (Seasonal cycle)", importance_pct: 0.6 },
-    { feature: "day_of_week (Weekend effect)", importance_pct: 0.5 }
-  ];
-
   function renderArenaCards(models) {
     if (!arenaCardsGrid) return;
     arenaCardsGrid.innerHTML = models.map(m => {
@@ -1029,7 +990,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return `
         <div class="arena-model-card ${isChamp ? 'champion-card' : ''}">
           <div class="card-badge-row">
-            <span class="card-model-name">${m.model}</span>
+            <span class="card-model-name">${escapeHtml(m.model)}</span>
             <span class="card-role-pill ${isChamp ? 'champ' : ''}">${isChamp ? 'CHAMPION' : 'CANDIDATE'}</span>
           </div>
           <div class="card-pred-kwh">
@@ -1041,7 +1002,7 @@ document.addEventListener("DOMContentLoaded", () => {
             <span>Carbon: <strong>${Number(m.carbon_kg).toFixed(2)} kg CO₂e</strong></span>
             <span>Daily Tariff: <strong>₹${Number(m.cost_inr).toFixed(2)}</strong></span>
             <span>Latency: <strong>${Number(m.latency_ms).toFixed(2)} ms</strong></span>
-            <span>Hyperparams: <strong>${m.params}</strong></span>
+            <span>Hyperparams: <strong>${escapeHtml(m.params)}</strong></span>
           </div>
         </div>
       `;
@@ -1053,8 +1014,8 @@ document.addEventListener("DOMContentLoaded", () => {
     featureImportanceList.innerHTML = features.map(f => `
       <div class="feature-bar-row">
         <div class="feat-label-row">
-          <span>${f.feature}</span>
-          <span>${f.importance_pct}%</span>
+          <span>${escapeHtml(f.feature)}</span>
+          <span>${Number(f.importance_pct).toFixed(1)}%</span>
         </div>
         <div class="feat-progress-track">
           <div class="feat-progress-fill" style="width: ${f.importance_pct}%;"></div>
@@ -1065,16 +1026,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
   async function loadArenaData() {
     if (!arenaCardsGrid) return;
-
-    // Immediately render calibrated benchmarks so user sees results instantly
-    renderArenaCards(defaultArenaModels);
-    renderFeatureImportances(defaultFeatureImportances);
+    arenaCardsGrid.innerHTML = `<div style="grid-column:1/-1; padding:16px; text-align:center; color:#64748b;">Evaluating live candidate models via /api/models/predict-all...</div>`;
+    if (featureImportanceList) {
+      featureImportanceList.innerHTML = `<div style="padding:12px; color:#64748b;">Loading Random Forest feature importances...</div>`;
+    }
 
     const payload = {
       lag_1: (currentData && currentData.telemetry && currentData.telemetry.lag_1) || 7.42,
       lag_7: (currentData && currentData.telemetry && currentData.telemetry.lag_7) || 8.15,
       rolling_mean_7: (currentData && currentData.telemetry && currentData.telemetry.rolling_mean_7) || 7.85,
-      day_of_week: 2,
+      day_of_week: (currentData && currentData.telemetry && currentData.telemetry.day_of_week) ?? 2,
       month: (currentData && currentData.telemetry && currentData.telemetry.month) || 8,
     };
 
@@ -1085,23 +1046,23 @@ document.addEventListener("DOMContentLoaded", () => {
         body: JSON.stringify(payload),
       });
 
-      if (!res.ok) throw new Error("Arena request returned non-200 status");
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
 
       if (data && Array.isArray(data.models) && data.models.length > 0) {
         renderArenaCards(data.models);
+      } else {
+        arenaCardsGrid.innerHTML = `<div style="grid-column:1/-1; padding:16px; color:#991b1b;">No candidate models available.</div>`;
       }
       if (data && Array.isArray(data.feature_importances)) {
         renderFeatureImportances(data.feature_importances);
       }
     } catch (err) {
-      console.warn("Live arena ping failed; calibrated benchmarks retained:", err);
-      // Keep existing rendered cards and attach retry button
-      const retryNotice = document.createElement("div");
-      retryNotice.style.cssText = "grid-column: 1 / -1; font-size: 11px; color: #6b7280; text-align: right; padding-top: 4px;";
-      retryNotice.innerHTML = `Running on calibrated test-set metrics. <button id="retryArenaBtn" style="background:none;border:none;color:#15803d;font-weight:600;cursor:pointer;text-decoration:underline;">Retry live ping</button>`;
-      arenaCardsGrid.appendChild(retryNotice);
-
+      arenaCardsGrid.innerHTML = `
+        <div style="grid-column:1/-1; padding:16px; color:#991b1b;">
+          Failed to run live multi-model comparison (${escapeHtml(err.message)}).
+          <button type="button" id="retryArenaBtn" class="mon-action-btn secondary" style="margin-left:8px;">Retry</button>
+        </div>`;
       const retryBtn = document.getElementById("retryArenaBtn");
       if (retryBtn) {
         retryBtn.addEventListener("click", () => loadArenaData());
@@ -1109,7 +1070,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // Live Stream Simulation using real historical samples
+  // Live Stream Inference using real BR28 held-out samples & POST /api/forecast
   if (streamRunBtn && streamLogTerminal) {
     streamRunBtn.addEventListener("click", async () => {
       streamRunBtn.disabled = true;
@@ -1119,59 +1080,74 @@ document.addEventListener("DOMContentLoaded", () => {
       let sampleRows = [];
       try {
         const res = await fetch("/api/data/samples?limit=10");
-        if (res.ok) {
-          sampleRows = await res.json();
-        }
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        sampleRows = await res.json();
       } catch (err) {
-        console.warn("Could not fetch samples; using local chronological slice:", err);
+        streamLogTerminal.innerHTML = `<div class="term-line" style="color:#fca5a5;">Failed to fetch historical test samples: ${escapeHtml(err.message)}</div>`;
+        streamStatus.textContent = "Stream Error";
+        streamRunBtn.disabled = false;
+        return;
       }
 
-      if (!sampleRows || sampleRows.length === 0) {
-        sampleRows = [
-          { date: "2021-08-01", actual_consumption: 7.92, lag_1: 8.10, rolling_mean_7: 7.85 },
-          { date: "2021-08-02", actual_consumption: 7.45, lag_1: 7.92, rolling_mean_7: 7.82 },
-          { date: "2021-08-03", actual_consumption: 8.15, lag_1: 7.45, rolling_mean_7: 7.78 },
-          { date: "2021-08-04", actual_consumption: 8.30, lag_1: 8.15, rolling_mean_7: 7.89 },
-          { date: "2021-08-05", actual_consumption: 7.60, lag_1: 8.30, rolling_mean_7: 7.94 },
-          { date: "2021-08-06", actual_consumption: 7.80, lag_1: 7.60, rolling_mean_7: 7.90 },
-          { date: "2021-08-07", actual_consumption: 7.35, lag_1: 7.80, rolling_mean_7: 7.82 },
-          { date: "2021-08-08", actual_consumption: 8.05, lag_1: 7.35, rolling_mean_7: 7.76 },
-          { date: "2021-08-09", actual_consumption: 8.40, lag_1: 8.05, rolling_mean_7: 7.85 },
-          { date: "2021-08-10", actual_consumption: 7.75, lag_1: 8.40, rolling_mean_7: 7.91 },
-        ];
+      if (!Array.isArray(sampleRows) || sampleRows.length === 0) {
+        streamLogTerminal.innerHTML = `<div class="term-line" style="color:#fca5a5;">No held-out telemetry rows returned by /api/data/samples.</div>`;
+        streamStatus.textContent = "No Samples";
+        streamRunBtn.disabled = false;
+        return;
       }
 
       let totalErr = 0;
+      let processed = 0;
       for (let i = 0; i < sampleRows.length; i++) {
         const row = sampleRows[i];
-        const actual = row.actual_consumption !== undefined ? row.actual_consumption : (row.actual || 7.5);
-        const l1 = row.lag_1 !== undefined ? row.lag_1 : 7.4;
-        const roll = row.rolling_mean_7 !== undefined ? row.rolling_mean_7 : 7.8;
+        const actual = Number(row.target_kwh);
         const dStr = row.date || `Sample #${i + 1}`;
+        const tStart = performance.now();
 
-        // Exact trained Ridge model weights
-        const predRidge = (l1 * 0.54524) - ((row.lag_7 || 7.5) * 0.04458) + (roll * 0.48251) - ((row.day_of_week || 2) * 0.00136) - ((row.month || 8) * 0.00646) + 0.14817;
-        const err = Math.abs(predRidge - actual);
-        totalErr += err;
-        const carbon = (predRidge * 0.716).toFixed(2);
+        try {
+          const fRes = await fetch("/api/forecast", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              lag_1: Number(row.lag_1),
+              lag_7: Number(row.lag_7),
+              rolling_mean_7: Number(row.rolling_mean_7),
+              day_of_week: Number(row.day_of_week ?? 2),
+              month: Number(row.month ?? 8),
+            }),
+          });
+          if (!fRes.ok) throw new Error(`HTTP ${fRes.status}`);
+          const predData = await fRes.json();
+          const rttMs = (performance.now() - tStart).toFixed(2);
+          const predVal = Number(predData.forecast_kwh);
+          const err = Math.abs(predVal - actual);
+          totalErr += err;
+          processed += 1;
 
-        const line = document.createElement("div");
-        line.className = "term-line";
-        line.innerHTML = `[${dStr}] Actual: <strong>${actual.toFixed(2)} kWh</strong> | <span class="term-champ">Ridge: ${predRidge.toFixed(2)} kWh</span> | Err: ${err.toFixed(2)} kWh | Carbon: ${carbon} kg | Latency: 0.35ms`;
-        streamLogTerminal.appendChild(line);
+          const line = document.createElement("div");
+          line.className = "term-line";
+          line.innerHTML = `[${escapeHtml(dStr)}] Actual: <strong>${actual.toFixed(2)} kWh</strong> | <span class="term-champ">${escapeHtml(predData.model_name)}: ${predVal.toFixed(2)} kWh</span> | Err: ${err.toFixed(2)} kWh | Carbon: ${Number(predData.carbon_emissions_kg).toFixed(2)} kg | Round-trip: ${rttMs}ms`;
+          streamLogTerminal.appendChild(line);
+        } catch (err) {
+          const line = document.createElement("div");
+          line.className = "term-line";
+          line.style.color = "#fca5a5";
+          line.textContent = `[${dStr}] Request error: ${err.message}`;
+          streamLogTerminal.appendChild(line);
+        }
         streamLogTerminal.scrollTop = streamLogTerminal.scrollHeight;
-
-        await new Promise(r => setTimeout(r, 180));
       }
 
-      const meanBatchErr = (totalErr / sampleRows.length).toFixed(2);
-      const summaryLine = document.createElement("div");
-      summaryLine.className = "term-line term-champ";
-      summaryLine.style.marginTop = "8px";
-      summaryLine.innerHTML = `Live stream complete: ${sampleRows.length}/${sampleRows.length} samples processed with zero sensor dropout. Batch MAE: ${meanBatchErr} kWh.`;
-      streamLogTerminal.appendChild(summaryLine);
+      if (processed > 0) {
+        const meanBatchErr = (totalErr / processed).toFixed(3);
+        const summaryLine = document.createElement("div");
+        summaryLine.className = "term-line term-champ";
+        summaryLine.style.marginTop = "8px";
+        summaryLine.textContent = `Live inference complete: ${processed}/${sampleRows.length} real samples evaluated via /api/forecast. Batch MAE: ${meanBatchErr} kWh.`;
+        streamLogTerminal.appendChild(summaryLine);
+      }
 
-      streamStatus.textContent = `Stream Finished (${sampleRows.length}/${sampleRows.length} Processed)`;
+      streamStatus.textContent = `Stream Finished (${processed}/${sampleRows.length} Processed)`;
       streamRunBtn.disabled = false;
     });
   }
@@ -1431,9 +1407,24 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function renderDegradationAndRetrain(degData, stats) {
+    const winBody = document.getElementById("monWindowsBody");
     const degBody = document.getElementById("monDegradationBody");
     const retBody = document.getElementById("monRetrainBody");
     const degNote = document.getElementById("monDegradationNote");
+
+    if (winBody && degData && Array.isArray(degData.chronological_windows)) {
+      winBody.innerHTML = degData.chronological_windows.map((w) => `
+        <tr>
+          <th scope="row">${escapeHtml(w.window)}</th>
+          <td data-label="Date Range">${escapeHtml(w.start_date)} to ${escapeHtml(w.end_date)}</td>
+          <td data-label="Rows">${Number(w.rows)}</td>
+          <td data-label="MAE">${Number(w.mae_kwh).toFixed(3)}</td>
+          <td data-label="RMSE">${Number(w.rmse_kwh).toFixed(3)}</td>
+          <td data-label="R²">${Number(w.r2_score).toFixed(3)}</td>
+          <td data-label="KS D">${Number(w.ks_statistic_d).toFixed(4)}</td>
+        </tr>
+      `).join("");
+    }
 
     if (degBody && degData && Array.isArray(degData.results)) {
       degBody.innerHTML = degData.results.map((r) => `
@@ -1448,8 +1439,9 @@ document.addEventListener("DOMContentLoaded", () => {
         </tr>
       `).join("");
     }
-    if (degNote && degData && degData.key_conclusion) {
-      degNote.textContent = degData.key_conclusion;
+    const degSummaryText = degData && (degData.interpretation || degData.key_conclusion);
+    if (degNote && degSummaryText) {
+      degNote.textContent = degSummaryText;
     }
 
     if (retBody && stats) {
@@ -1525,42 +1517,142 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  function renderGovernanceDetails(stats) {
+  function renderGovernanceDetails(stats, govAudit) {
     const gatesBody = document.getElementById("monGatesBody");
-    if (!gatesBody || !stats || !stats.quality_gate_details) return;
-    const checks = stats.quality_gate_details.checks || {};
-    const rows = [
-      ["Test MAE Limit", `< ${checks.mae_threshold_1_0_kwh?.threshold ?? 1.0} kWh`, `${Number(checks.mae_threshold_1_0_kwh?.actual ?? 0).toFixed(3)} kWh`, checks.mae_threshold_1_0_kwh?.passed],
-      ["Test RMSE Limit", `< ${checks.rmse_threshold_1_5_kwh?.threshold ?? 1.5} kWh`, `${Number(checks.rmse_threshold_1_5_kwh?.actual ?? 0).toFixed(3)} kWh`, checks.rmse_threshold_1_5_kwh?.passed],
-      ["Minimum R² Score", `> ${checks.r2_threshold_0_25?.threshold ?? 0.25}`, `${Number(checks.r2_threshold_0_25?.actual ?? 0).toFixed(3)}`, checks.r2_threshold_0_25?.passed],
-      ["Baseline MAE Reduction", ">= 50.0%", `${Number(checks.beats_baseline_50pct?.reduction_pct ?? 0).toFixed(2)}%`, checks.beats_baseline_50pct?.passed],
-    ];
-    gatesBody.innerHTML = rows.map(([name, limit, actual, passed]) => `
-      <tr>
-        <th scope="row">${name}</th>
-        <td data-label="Threshold">${limit}</td>
-        <td data-label="Actual">${actual}</td>
-        <td data-label="Status"><span class="mon-badge ${passed ? "ok" : "err"}">${passed ? "PASSED" : "FAILED"}</span></td>
-      </tr>
-    `).join("");
+    if (gatesBody && stats && stats.quality_gate_details) {
+      const checks = stats.quality_gate_details.checks || {};
+      const rows = [
+        ["Test MAE Limit", `< ${checks.mae_threshold_1_0_kwh?.threshold ?? 1.0} kWh`, `${Number(checks.mae_threshold_1_0_kwh?.actual ?? 0).toFixed(3)} kWh`, checks.mae_threshold_1_0_kwh?.passed],
+        ["Test RMSE Limit", `< ${checks.rmse_threshold_1_5_kwh?.threshold ?? 1.5} kWh`, `${Number(checks.rmse_threshold_1_5_kwh?.actual ?? 0).toFixed(3)} kWh`, checks.rmse_threshold_1_5_kwh?.passed],
+        ["Minimum R² Score", `> ${checks.r2_threshold_0_25?.threshold ?? 0.25}`, `${Number(checks.r2_threshold_0_25?.actual ?? 0).toFixed(3)}`, checks.r2_threshold_0_25?.passed],
+        ["Baseline MAE Reduction", ">= 50.0%", `${Number(checks.beats_baseline_50pct?.reduction_pct ?? 0).toFixed(2)}%`, checks.beats_baseline_50pct?.passed],
+      ];
+      gatesBody.innerHTML = rows.map(([name, limit, actual, passed]) => `
+        <tr>
+          <th scope="row">${name}</th>
+          <td data-label="Threshold">${limit}</td>
+          <td data-label="Actual">${actual}</td>
+          <td data-label="Status"><span class="mon-badge ${passed ? "ok" : "err"}">${passed ? "PASSED" : "FAILED"}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    const govStatusBadge = document.getElementById("govStatusBadge");
+    const govStatusText = document.getElementById("govStatusText");
+    const govChecksBody = document.getElementById("monGovChecksBody");
+    const govSlicesBody = document.getElementById("monGovSlicesBody");
+    if (!govAudit) return;
+
+    if (govStatusBadge) {
+      const compliant = govAudit.status === "COMPLIANT";
+      govStatusBadge.className = `mon-badge ${compliant ? "ok" : "warn"}`;
+      govStatusBadge.textContent = govAudit.status || "UNKNOWN";
+    }
+    if (govStatusText) {
+      const toolSummary = (govAudit.tools || []).map((t) => `${t.name} ${t.version}`).join(" · ");
+      const ts = govAudit.generated_at ? new Date(govAudit.generated_at).toLocaleString() : "-";
+      govStatusText.textContent = `${toolSummary} | Last audit: ${ts}`;
+    }
+
+    if (govChecksBody) {
+      const dc = govAudit.data_contract || {};
+      const sec = govAudit.artifact_security || {};
+      const ev = govAudit.evidently_regression || {};
+      const card = govAudit.skops_model_card || {};
+      const rows = [
+        {
+          name: "Feature Schema & Leakage Contract",
+          tool: `Pandera ${govAudit.tools?.[0]?.version ?? ""}`.trim(),
+          detail: `${dc.rows_validated ?? 0} rows (${dc.train_rows ?? 0} train / ${dc.test_rows ?? 0} test), split leak-free: ${dc.chronological_split_verified ? "yes" : "no"}`,
+          passed: Boolean(dc.passed),
+        },
+        {
+          name: "Safe Model Serialization (.skops)",
+          tool: "Skops (skops.io)",
+          detail: `${sec.skops_size_bytes ?? 0} bytes, untrusted types: ${(sec.untrusted_types || []).length}`,
+          passed: Boolean(sec.safe_serialization),
+        },
+        {
+          name: "Automated Skops Model Card",
+          tool: "Skops (skops.card)",
+          detail: `${card.card_path || "skops_model_card.md"} (top driver: ${card.top_feature || "-"})`,
+          passed: Boolean(card.card_path),
+        },
+        {
+          name: "Regression Quality Suite",
+          tool: "Evidently AI",
+          detail: `${ev.passed_tests ?? 0}/${ev.total_tests ?? 0} regression tests passed`,
+          passed: Boolean(ev.all_passed),
+        },
+        ...(govAudit.behavioral_checks || []).map((c) => ({
+          name: c.name,
+          tool: "Behavioral Guardrail",
+          detail: c.detail,
+          passed: c.status === "PASSED",
+        })),
+      ];
+      govChecksBody.innerHTML = rows.map((r) => `
+        <tr>
+          <th scope="row">${escapeHtml(r.name)}</th>
+          <td data-label="Tool">${escapeHtml(r.tool)}</td>
+          <td data-label="Detail">${escapeHtml(r.detail)}</td>
+          <td data-label="Status"><span class="mon-badge ${r.passed ? "ok" : "err"}">${r.passed ? "PASSED" : "FAILED"}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    if (govSlicesBody) {
+      const slices = govAudit.slice_performance || [];
+      govSlicesBody.innerHTML = slices.length
+        ? slices.map((s) => `
+            <tr>
+              <th scope="row">${escapeHtml(s.slice_name)}</th>
+              <td data-label="Rows">${s.rows}</td>
+              <td data-label="MAE">${Number(s.mae_kwh).toFixed(3)} kWh</td>
+              <td data-label="RMSE">${Number(s.rmse_kwh).toFixed(3)} kWh</td>
+              <td data-label="R²">${Number(s.r2_score).toFixed(3)}</td>
+              <td data-label="Status"><span class="mon-badge ${s.status === "PASSED" ? "ok" : "warn"}">${escapeHtml(s.status)}</span></td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="6">No slice audit records available.</td></tr>`;
+    }
   }
 
   async function loadMonitoringData() {
     try {
-      const [statsRes, driftRes, degRes] = await Promise.all([
+      const [statsRes, driftRes, degRes, govRes] = await Promise.all([
         fetch("/api/monitoring/stats"),
         fetch("/api/model/drift"),
         fetch("/api/model/degradation-benchmark"),
+        fetch("/api/governance/audit"),
       ]);
       const stats = statsRes.ok ? await statsRes.json() : null;
       const drift = driftRes.ok ? await driftRes.json() : null;
       const degData = degRes.ok ? await degRes.json() : null;
+      const govAudit = govRes.ok ? await govRes.json() : null;
       renderMonitoringOverview(stats, drift);
       renderDegradationAndRetrain(degData, stats);
-      renderGovernanceDetails(stats);
+      renderGovernanceDetails(stats, govAudit);
       await loadAuditLogs();
     } catch (err) {
       if (retrainStatusText) retrainStatusText.textContent = `Error loading telemetry: ${err.message}`;
+    }
+  }
+
+  async function executeGovernanceAudit() {
+    const runGovBtn = document.getElementById("runGovAuditBtn");
+    const govStatusText = document.getElementById("govStatusText");
+    if (runGovBtn) runGovBtn.disabled = true;
+    if (govStatusText) govStatusText.textContent = "Running Pandera, Skops & Evidently governance audit...";
+    try {
+      const res = await fetch("/api/governance/audit", { method: "POST" });
+      const govAudit = await res.json();
+      if (!res.ok) throw new Error(govAudit.detail || `HTTP ${res.status}`);
+      renderGovernanceDetails(null, govAudit);
+    } catch (err) {
+      if (govStatusText) govStatusText.textContent = `Governance audit failed: ${err.message}`;
+    } finally {
+      if (runGovBtn) runGovBtn.disabled = false;
     }
   }
 
@@ -1591,6 +1683,8 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   if (runRetrainCheckBtn) runRetrainCheckBtn.addEventListener("click", () => executeRetrain(false));
   if (forceRetrainBtn) forceRetrainBtn.addEventListener("click", () => executeRetrain(true));
+  const runGovAuditBtn = document.getElementById("runGovAuditBtn");
+  if (runGovAuditBtn) runGovAuditBtn.addEventListener("click", executeGovernanceAudit);
   if (refreshLogsBtn) refreshLogsBtn.addEventListener("click", () => loadAuditLogs());
 
   const actualReadingForm = document.getElementById("actualReadingForm");

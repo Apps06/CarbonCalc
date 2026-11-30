@@ -22,7 +22,7 @@ import pandas as pd
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, PlainTextResponse
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -969,6 +969,59 @@ def get_monitoring_history_endpoint(limit: int = 50):
     from src.monitor_drift import get_monitoring_history
 
     return get_monitoring_history(limit=limit)
+
+
+def _load_or_run_governance_audit(force_refresh: bool = False) -> Dict[str, Any]:
+    """Load cached governance audit or execute Pandera/Skops/Evidently audit on demand."""
+    audit_file = BASE_DIR / "reports" / "governance" / "governance_audit.json"
+    if force_refresh or not audit_file.exists():
+        from src.governance_audit import run_governance_audit
+
+        return run_governance_audit()
+    with open(audit_file, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+@app.get("/api/governance/audit")
+def get_governance_audit():
+    """Retrieve latest Pandera, Skops, Evidently, slice & behavioral governance report."""
+    try:
+        return _load_or_run_governance_audit(force_refresh=False)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to load governance audit: {e}")
+
+
+@app.post("/api/governance/audit")
+def run_governance_audit_endpoint():
+    """Re-run full model governance audit on demand."""
+    try:
+        return _load_or_run_governance_audit(force_refresh=True)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Governance audit failed: {e}")
+
+
+@app.get("/api/governance/model-card", response_class=PlainTextResponse)
+def get_skops_model_card():
+    """Serve the auto-generated Skops Model Card markdown."""
+    card_file = BASE_DIR / "reports" / "governance" / "skops_model_card.md"
+    if not card_file.exists():
+        try:
+            _load_or_run_governance_audit(force_refresh=True)
+        except Exception as e:
+            raise HTTPException(status_code=500, detail=f"Failed to generate Skops model card: {e}")
+    return PlainTextResponse(content=card_file.read_text(encoding="utf-8"), media_type="text/markdown; charset=utf-8")
+
+
+@app.get("/api/governance/evidently-report", response_class=HTMLResponse)
+def get_evidently_governance_report():
+    """Serve the interactive Evidently RegressionPreset HTML report."""
+    report_file = BASE_DIR / "reports" / "governance" / "evidently_regression_report.html"
+    if not report_file.exists():
+        try:
+            _load_or_run_governance_audit(force_refresh=True)
+        except Exception as e:
+            raise HTTPException(status_code=500, detail=f"Failed to generate Evidently regression report: {e}")
+    return HTMLResponse(content=report_file.read_text(encoding="utf-8"))
 
 
 @app.get("/api/model/comparison")

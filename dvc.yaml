@@ -33,3 +33,17 @@ stages:
       - reports/drift/chronological_window_benchmark.csv
       - reports/drift/evidently_drift_report.json
       - reports/drift/evidently_drift_report.html
+
+  governance_audit:
+    cmd: python src/governance_audit.py
+    deps:
+      - data/processed/br28_features.csv
+      - models/champion_model.joblib
+      - models/model_metadata.json
+      - src/governance_audit.py
+    outs:
+      - models/champion_model.skops
+      - reports/governance/governance_audit.json
+      - reports/governance/skops_model_card.md
+      - reports/governance/evidently_regression_report.json
+      - reports/governance/evidently_regression_report.html

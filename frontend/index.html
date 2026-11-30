@@ -89,7 +89,7 @@
     <!-- Company / Household Title Row -->
     <div class="profile-info-row">
       <div class="company-heading-group">
-        <h1 class="company-name">John Doe</h1>
+        <h1 class="company-name">Household BR28 · Bareilly</h1>
         <span class="scallop-check-badge" title="Validated with zero sensor dropouts across 776 days">
           <svg viewBox="0 0 24 24" fill="#15803d">
             <path d="M12 2l2.4 2.4 3.4-.4 1.4 3.1 3.2 1.4-.4 3.4 2.4 2.4-2.4 2.4.4 3.4-3.2 1.4-1.4 3.1-3.4-.4L12 22l-2.4-2.4-3.4.4-1.4-3.1-3.2-1.4.4-3.4L-0 12l2.4-2.4-.4-3.4 3.2-1.4 1.4-3.1 3.4.4L12 2zm-1 14.5l6-6-1.4-1.4-4.6 4.6-2.6-2.6-1.4 1.4 4 4z"/>
@@ -465,7 +465,7 @@
             <span class="stream-status" id="streamStatus">156-Day Test Set Ready</span>
           </div>
           <div class="stream-log-terminal" id="streamLogTerminal">
-            <div class="term-line term-dim">Click button above to stream live chronological test records through Ridge champion model...</div>
+            <div class="term-line term-dim">Click above to evaluate real BR28 held-out test records via POST /api/forecast.</div>
           </div>
         </div>
 
@@ -666,12 +666,30 @@
               <button type="button" class="mon-action-btn" id="runRetrainCheckBtn">Run Retraining Check</button>
               <button type="button" class="mon-action-btn secondary" id="forceRetrainBtn">Force Retrain</button>
             </div>
-            <span class="mon-live-status" id="retrainStatusText" aria-live="polite">Tripwire: KS p &lt; 0.05 or MAE &gt; 1.0 kWh</span>
+            <span class="mon-live-status" id="retrainStatusText" aria-live="polite">Tripwire: Clean Baseline fail or &ge;2 consecutive degraded chronological windows</span>
+          </div>
+
+          <div tabindex="0" role="region" aria-labelledby="winCaption" class="table-wrapper">
+            <table class="mon-table">
+              <caption id="winCaption">Chronological Test Windows (Fixed Champion Stability Over Time)</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Window</th>
+                  <th scope="col">Date Range</th>
+                  <th scope="col">Rows</th>
+                  <th scope="col">MAE</th>
+                  <th scope="col">RMSE</th>
+                  <th scope="col">R²</th>
+                  <th scope="col">KS D</th>
+                </tr>
+              </thead>
+              <tbody id="monWindowsBody"></tbody>
+            </table>
           </div>
 
           <div tabindex="0" role="region" aria-labelledby="degCaption" class="table-wrapper">
             <table class="mon-table">
-              <caption id="degCaption">Empirical Drift &amp; Degradation Experiment Scenarios</caption>
+              <caption id="degCaption">Empirical Drift &amp; Stress Degradation Experiment Scenarios</caption>
               <thead>
                 <tr>
                   <th scope="col">Scenario</th>
@@ -744,6 +762,18 @@
 
       <div class="mon-tabpanel" role="tabpanel" id="monPanelGov" aria-labelledby="monTabGov" hidden="until-found">
         <div class="mon-panel-content">
+          <div class="mon-toolbar">
+            <div class="mon-toolbar-group">
+              <span class="mon-badge ok" id="govStatusBadge">PENDING</span>
+              <span class="mon-live-status" id="govStatusText">Loading Pandera, Skops &amp; Evidently governance audit...</span>
+            </div>
+            <div class="mon-toolbar-group">
+              <button type="button" class="mon-action-btn" id="runGovAuditBtn">Run Governance Audit</button>
+              <a class="mon-action-btn secondary" href="/api/governance/model-card" target="_blank" rel="noopener">Skops Model Card</a>
+              <a class="mon-action-btn secondary" href="/api/governance/evidently-report" target="_blank" rel="noopener">Evidently Report</a>
+            </div>
+          </div>
+
           <div class="mon-gov-grid">
             <div class="mon-gov-card">
               <h2>Intended Use &amp; Scope</h2>
@@ -756,8 +786,8 @@
             <div class="mon-gov-card">
               <h2>Safeguards &amp; Promotion Policy</h2>
               <ul>
-                <li>Zero lookahead 80/20 chronological split (620 train / 156 test days).</li>
-                <li>Runtime non-negativity clamp (<code>max(0.0, pred)</code>) on API inference outputs.</li>
+                <li>Pandera contract validation on 80/20 chronological split (620 train / 156 test days).</li>
+                <li>Pickle-free <code>.skops</code> artifact audit + runtime non-negativity clamp (<code>max(0.0, pred)</code>).</li>
                 <li><code>@champion</code> alias promotes only when all 4 automated quality gates pass.</li>
               </ul>
             </div>
@@ -777,11 +807,43 @@
               <tbody id="monGatesBody"></tbody>
             </table>
           </div>
+
+          <div tabindex="0" role="region" aria-labelledby="govChecksCaption" class="table-wrapper">
+            <table class="mon-table">
+              <caption id="govChecksCaption">Governance Toolchain &amp; Behavioral Safety Audit (Pandera · Skops · Evidently)</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Governance Check</th>
+                  <th scope="col">Tool / Category</th>
+                  <th scope="col">Evidence &amp; Detail</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody id="monGovChecksBody"></tbody>
+            </table>
+          </div>
+
+          <div tabindex="0" role="region" aria-labelledby="govSlicesCaption" class="table-wrapper">
+            <table class="mon-table">
+              <caption id="govSlicesCaption">Operational Slice Performance Audit (Held-Out Chronological Split)</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Operational Slice</th>
+                  <th scope="col">Rows</th>
+                  <th scope="col">MAE</th>
+                  <th scope="col">RMSE</th>
+                  <th scope="col">R²</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody id="monGovSlicesBody"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
   </dialog>
 
-  <script src="app.js?v=15"></script>
+  <script src="app.js?v=17"></script>
 </body>
 </html>

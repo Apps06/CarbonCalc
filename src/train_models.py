@@ -89,10 +89,10 @@ def promote_candidate(champion_model, champion_path, champion_run_id, champion_n
         client.set_registered_model_alias(registry_info["model_name"], "champion", version_num)
         registry_info["registered"] = True
         registry_info["version"] = version_num
-        print(f"\\n[Model Registry] Registered '{champion_name}' as version {version_num} (alias: @champion)")
+        print(f"\n[Model Registry] Registered '{champion_name}' as version {version_num} (alias: @champion)")
     except Exception as reg_err:
         staged_path.unlink(missing_ok=True)
-        print(f"\\n[Model Registry Note] Model registration: {reg_err}")
+        print(f"\n[Model Registry Note] Model registration: {reg_err}")
         return registry_info
 
     os.replace(staged_path, champion_path)

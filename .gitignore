@@ -43,9 +43,11 @@ dataverse_files.zip
 train_output.txt
 refrence.png
 
-# DVC-managed drift experiment outputs
+# DVC-managed drift and heavy HTML governance outputs
 /reports/drift/degradation_benchmark.csv
 /reports/drift/degradation_experiment.json
 /reports/drift/chronological_window_benchmark.csv
 /reports/drift/evidently_drift_report.json
 /reports/drift/evidently_drift_report.html
+/reports/governance/evidently_regression_report.json
+/reports/governance/evidently_regression_report.html

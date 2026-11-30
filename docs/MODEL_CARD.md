@@ -35,3 +35,9 @@ A candidate is promoted to `@champion` (in MLflow Model Registry and PostgreSQL 
 ## 5. Limitations & Out-of-Scope Uses
 - Trained on single-meter domestic telemetry (`BR28`); not calibrated for industrial/commercial loads or net-metered solar generation without retraining.
 - Live accuracy monitoring depends on ground-truth `actual_kwh` readings being submitted against `prediction_id` via the UI or `POST /api/predictions/{prediction_id}/actual`.
+
+## 6. Automated Governance & Security Audits (`src/governance_audit.py`)
+- **Feature & Split Contract (`Pandera`):** Validates non-null, non-negative bounds (`lag_1`, `lag_7`, `rolling_mean_7`, `target_kwh >= 0.0`), valid calendar indices (`day_of_week` in `[0, 6]`, `month` in `[1, 12]`), and leak-free chronological ordering (`max(train_date) < min(test_date)`).
+- **Artifact Security & Machine-Verified Model Card (`Skops`):** Audits the champion model via `skops.io.get_untrusted_types` (must be empty), writes a pickle-free `.skops` artifact (`models/champion_model.skops`), and generates `reports/governance/skops_model_card.md` via `skops.card.Card` with hyperparameters, metrics, and permutation feature importance.
+- **Regression & Slice Governance (`Evidently AI` + Slice Scanner):** Executes `Evidently RegressionPreset` (`MAE < 1.0`, `RMSE < 1.5`, `R² > 0.25`), operational slice performance checks (weekday/weekend, seasonal windows, low/moderate/high load terciles), and behavioral safety guardrails (non-negativity clamp, `+5%` lag perturbation stability, `50–100 kWh` surge stability, and `< 10 ms` single-row latency SLA).
+- **Operational Access:** Triggered via `make governance` / DVC stage `governance_audit`, served via `GET/POST /api/governance/audit`, `GET /api/governance/model-card`, and `GET /api/governance/evidently-report`, and displayed in the Monitoring UI **Governance & Model Card** tab.

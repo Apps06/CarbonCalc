@@ -1,0 +1,193 @@
+{
+  "status": "COMPLIANT",
+  "generated_at": "2026-11-30T14:15:59.943602+00:00",
+  "champion_model": "Ridge Regression",
+  "model_version": "1",
+  "tools": [
+    {
+      "name": "Pandera",
+      "role": "Data & Feature Schema Contracts",
+      "version": "0.36.0"
+    },
+    {
+      "name": "Skops",
+      "role": "Safe Serialization & Automated Model Card",
+      "version": "0.16.0"
+    },
+    {
+      "name": "Evidently AI",
+      "role": "Regression Quality Test Suite & Report",
+      "version": "0.7.23"
+    }
+  ],
+  "held_out_metrics": {
+    "mae_kwh": 0.7073,
+    "rmse_kwh": 1.3707,
+    "r2_score": 0.3038
+  },
+  "data_contract": {
+    "tool": "Pandera",
+    "passed": true,
+    "rows_validated": 776,
+    "train_rows": 620,
+    "test_rows": 156,
+    "chronological_split_verified": true,
+    "train_date_range": "2019-07-24 to 2021-05-28",
+    "test_date_range": "2021-05-29 to 2021-10-31",
+    "contract_rules": [
+      "lag_1 >= 0.0 (non-null float)",
+      "lag_7 >= 0.0 (non-null float)",
+      "rolling_mean_7 >= 0.0 (non-null float)",
+      "target_kwh >= 0.0 (non-null float)",
+      "day_of_week in [0, 6]",
+      "month in [1, 12]",
+      "Chronological 80/20 split (max(train_date) < min(test_date))"
+    ],
+    "failure_cases": []
+  },
+  "artifact_security": {
+    "tool": "Skops (skops.io)",
+    "skops_artifact": "models/champion_model.skops",
+    "skops_size_bytes": 8200,
+    "untrusted_types": [],
+    "safe_serialization": true
+  },
+  "skops_model_card": {
+    "tool": "Skops (skops.card)",
+    "card_path": "reports/governance/skops_model_card.md",
+    "size_bytes": 19048,
+    "top_feature": "lag_1",
+    "feature_importances": [
+      {
+        "Feature": "lag_1",
+        "Importance Mean": 0.499,
+        "Importance Std": 0.0837
+      },
+      {
+        "Feature": "rolling_mean_7",
+        "Importance Mean": 0.0582,
+        "Importance Std": 0.0406
+      },
+      {
+        "Feature": "lag_7",
+        "Importance Mean": 0.0168,
+        "Importance Std": 0.0043
+      },
+      {
+        "Feature": "day_of_week",
+        "Importance Mean": 0.0001,
+        "Importance Std": 0.0002
+      },
+      {
+        "Feature": "month",
+        "Importance Mean": -0.0011,
+        "Importance Std": 0.0006
+      }
+    ]
+  },
+  "evidently_regression": {
+    "tool": "Evidently AI (RegressionPreset)",
+    "passed_tests": 3,
+    "total_tests": 3,
+    "all_passed": true,
+    "tests": [
+      {
+        "name": "RMSE: Less 1.500",
+        "description": "RMSE: Actual value 1.371 < 1.500",
+        "status": "SUCCESS"
+      },
+      {
+        "name": "Mean Absolute Error: Less 1.000",
+        "description": "Mean Absolute Error: Actual value 0.707 < 1.000",
+        "status": "SUCCESS"
+      },
+      {
+        "name": "R2 Score: Greater 0.250",
+        "description": "R2 Score: Actual value 0.304 >= 0.250",
+        "status": "SUCCESS"
+      }
+    ],
+    "report_html": "reports/governance/evidently_regression_report.html",
+    "report_json": "reports/governance/evidently_regression_report.json"
+  },
+  "slice_performance": [
+    {
+      "slice_name": "Weekday (Mon-Fri)",
+      "rows": 110,
+      "mae_kwh": 0.6541,
+      "rmse_kwh": 1.1289,
+      "r2_score": 0.4694,
+      "status": "PASSED"
+    },
+    {
+      "slice_name": "Weekend (Sat-Sun)",
+      "rows": 46,
+      "mae_kwh": 0.8345,
+      "rmse_kwh": 1.8232,
+      "r2_score": 0.0231,
+      "status": "PASSED"
+    },
+    {
+      "slice_name": "Peak Summer / Monsoon (May-Aug)",
+      "rows": 95,
+      "mae_kwh": 0.6233,
+      "rmse_kwh": 1.406,
+      "r2_score": 0.1336,
+      "status": "PASSED"
+    },
+    {
+      "slice_name": "Post-Monsoon (Sep-Oct)",
+      "rows": 61,
+      "mae_kwh": 0.838,
+      "rmse_kwh": 1.3139,
+      "r2_score": 0.3883,
+      "status": "PASSED"
+    },
+    {
+      "slice_name": "Low Load Regime (<=33rd pct)",
+      "rows": 52,
+      "mae_kwh": 0.8984,
+      "rmse_kwh": 1.2342,
+      "r2_score": -0.5442,
+      "status": "PASSED"
+    },
+    {
+      "slice_name": "Moderate Load Regime (33-66th pct)",
+      "rows": 51,
+      "mae_kwh": 0.1977,
+      "rmse_kwh": 0.3349,
+      "r2_score": -5.3747,
+      "status": "PASSED"
+    },
+    {
+      "slice_name": "High Load Regime (>66th pct)",
+      "rows": 53,
+      "mae_kwh": 1.0101,
+      "rmse_kwh": 1.9819,
+      "r2_score": -0.9446,
+      "status": "PASSED"
+    }
+  ],
+  "behavioral_checks": [
+    {
+      "name": "Physical Non-Negativity Clamp",
+      "status": "PASSED",
+      "detail": "Zero-load predictions safely bounded (>= 0.0 kWh; min=0.099)"
+    },
+    {
+      "name": "Perturbation Stability (+5% Lag Shift)",
+      "status": "PASSED",
+      "detail": "Mean delta 4.87%, max delta 4.95% (budget <= 15.0%)"
+    },
+    {
+      "name": "Extreme Surge Stress Stability (50-100 kWh)",
+      "status": "PASSED",
+      "detail": "Finite bounded outputs: [48.52, 97.67] kWh"
+    },
+    {
+      "name": "Inference Latency SLA (50 single-row runs)",
+      "status": "PASSED",
+      "detail": "Mean 0.153 ms, p95 0.162 ms (budget < 10.0 ms)"
+    }
+  ]
+}

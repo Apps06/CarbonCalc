@@ -1765,6 +1765,9 @@ dialog::backdrop {
 }
 
 .mon-action-btn {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
   background: var(--banner-green);
   color: #ffffff;
   border: 1px solid var(--banner-green);

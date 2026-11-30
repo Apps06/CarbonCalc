@@ -1,4 +1,4 @@
-.PHONY: help install train test run demo clean docker-build docker-run quality-check drift-check drift-experiment retrain
+.PHONY: help install train test run demo clean docker-build docker-run quality-check drift-check drift-experiment retrain governance
 
 help:
 	@echo "Available commands:"
@@ -9,6 +9,7 @@ help:
 	@echo "  make drift-check      Run statistical Kolmogorov-Smirnov data drift analysis"
 	@echo "  make drift-experiment Run degradation benchmark across noise/bias/surge scenarios"
 	@echo "  make retrain          Execute automated retraining trigger pipeline"
+	@echo "  make governance       Run Pandera, Skops & Evidently governance audit"
 	@echo "  make run              Launch FastAPI application and web dashboard"
 	@echo "  make demo             Run real-time terminal model showcase & telemetry arena"
 	@echo "  make docker-build     Build production Docker container"
@@ -35,6 +36,9 @@ drift-experiment:
 
 retrain:
 	python3 src/trigger_retraining.py --force
+
+governance:
+	python3 src/governance_audit.py
 
 run:
 	python3 run.py
