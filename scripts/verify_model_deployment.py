@@ -12,7 +12,7 @@ import urllib.parse
 import urllib.request
 
 
-def verify_deployment(base_url: str, target_version: str | None = None, timeout: float = 15.0) -> int:
+def verify_deployment(base_url: str, target_version: str | None = None, timeout: float = 60.0) -> int:
     base = base_url.rstrip("/")
 
     if target_version:
