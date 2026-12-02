@@ -535,120 +535,23 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // ─── Indian Electricity Bill Units Calculator Logic ───────
-  function localCalculateIndianBill(monthlyUnits = 220, loadKw = 1.0, state = "UP") {
-    const isKarnataka = (state || "").toUpperCase() === "KA";
-    let slabBreakdown = [];
-    let energyCharges = 0.0;
-    let fixedCharges = 0.0;
-    let duty = 0.0;
-    let totalBill = 0.0;
-    let gridFactor = 0.716;
-    let schemeAdvice = "";
-
-    if (isKarnataka) {
-      gridFactor = 0.620; // CEA Southern clean grid baseline
-      if (monthlyUnits <= 200.0) {
-        energyCharges = 0.0;
-        fixedCharges = 0.0;
-        duty = 0.0;
-        totalBill = 0.0;
-        slabBreakdown.push({
-          slab_range: "0 - 200 Units (Gruha Jyothi Exemption)",
-          units_in_slab: monthlyUnits,
-          rate_per_unit_inr: 0.0,
-          charge_inr: 0.0,
-        });
-        const savedInr = Math.round((monthlyUnits * 5.90 + 110.0 * loadKw) * 100) / 100;
-        schemeAdvice = `Karnataka Gruha Jyothi Scheme: 100% Free Electricity up to 200 units (Saved ₹${savedInr.toFixed(2)}).`;
-      } else {
-        const tier1 = Math.min(monthlyUnits, 100.0);
-        const tier1Charge = Math.round(tier1 * 4.75 * 100) / 100;
-        slabBreakdown.push({
-          slab_range: "0 - 100 Units (BESCOM LT-2)",
-          units_in_slab: tier1,
-          rate_per_unit_inr: 4.75,
-          charge_inr: tier1Charge,
-        });
-        const tier2 = monthlyUnits - 100.0;
-        const tier2Charge = Math.round(tier2 * 7.00 * 100) / 100;
-        slabBreakdown.push({
-          slab_range: "Above 100 Units (BESCOM LT-2)",
-          units_in_slab: tier2,
-          rate_per_unit_inr: 7.00,
-          charge_inr: tier2Charge,
-        });
-        energyCharges = Math.round((tier1Charge + tier2Charge) * 100) / 100;
-        fixedCharges = Math.round(110.0 * Math.max(1.0, loadKw) * 100) / 100;
-        duty = Math.round(energyCharges * 0.09 * 100) / 100;
-        totalBill = Math.round((energyCharges + fixedCharges + duty) * 100) / 100;
-        schemeAdvice = "Exceeds 200 units Gruha Jyothi limit. Standard BESCOM LT-2 domestic tariff applied.";
+  async function calculateBillUnits(units = 220, load = 1.0, state = "UP") {
+    try {
+      const res = await fetch("/api/billing/calculate-units", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ monthly_units: units, sanctioned_load_kw: load, state }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const serverData = await res.json();
+      renderBillResults(serverData, load);
+      return serverData;
+    } catch (err) {
+      if (billSubsidyAlert) {
+        billSubsidyAlert.textContent = `Unable to calculate bill: ${err.message}`;
       }
-    } else {
-      const slabs = [
-        { max: 100.0, rate: 3.35, label: "0 - 100 Units" },
-        { max: 150.0, rate: 3.85, label: "101 - 150 Units" },
-        { max: 300.0, rate: 5.00, label: "151 - 300 Units" },
-        { max: Infinity, rate: 6.50, label: "Above 300 Units" },
-      ];
-      let rem = Math.max(1, monthlyUnits);
-      let prevLimit = 0.0;
-
-      for (const s of slabs) {
-        const capacity = s.max - prevLimit;
-        const unitsInSlab = Math.min(rem, capacity);
-        if (unitsInSlab > 0) {
-          const charge = Math.round(unitsInSlab * s.rate * 100) / 100;
-          energyCharges += charge;
-          slabBreakdown.push({
-            slab_range: s.label,
-            units_in_slab: Math.round(unitsInSlab * 100) / 100,
-            rate_per_unit_inr: s.rate,
-            charge_inr: charge,
-          });
-          rem -= unitsInSlab;
-          prevLimit = s.max;
-        }
-        if (rem <= 0) break;
-      }
-
-      fixedCharges = Math.round(110.0 * Math.max(1.0, loadKw) * 100) / 100;
-      duty = Math.round(energyCharges * 0.05 * 100) / 100;
-      totalBill = Math.round((energyCharges + fixedCharges + duty) * 100) / 100;
-
-      schemeAdvice = "PM Surya Ghar 2 kW system qualifies for Rs 90,000 total subsidy (Rs 60,000 Central + Rs 30,000 UP State), generating ~240 free units/month.";
-      if (monthlyUnits <= 150) {
-        schemeAdvice = "1 kW Rooftop Solar system under PM Surya Ghar qualifies for Rs 45,000 subsidy (Rs 30,000 Central + Rs 15,000 UP State), generating ~120 free units/month.";
-      } else if (monthlyUnits > 250) {
-        schemeAdvice = "3 kW Rooftop Solar system under PM Surya Ghar qualifies for Rs 108,000 maximum subsidy (Rs 78,000 Central + Rs 30,000 UP State), generating ~360 free units/month.";
-      }
+      return null;
     }
-
-    const dailyUnits = Math.round((monthlyUnits / 30.0) * 100) / 100;
-    const monthlyCarbon = Math.round(monthlyUnits * gridFactor * 100) / 100;
-    const dailyCarbon = Math.round(dailyUnits * gridFactor * 100) / 100;
-
-    let grade = "B+";
-    let score = 82;
-    if (dailyUnits <= 3.5) { grade = "A+"; score = 95; }
-    else if (dailyUnits <= 5.5) { grade = "A"; score = 88; }
-    else if (dailyUnits <= 8.0) { grade = "B+"; score = 82; }
-    else if (dailyUnits <= 11.0) { grade = "B"; score = 74; }
-    else { grade = "C"; score = 62; }
-
-    return {
-      monthly_units: monthlyUnits,
-      daily_units: dailyUnits,
-      slab_breakdown: slabBreakdown,
-      energy_charges_inr: energyCharges,
-      fixed_charges_inr: fixedCharges,
-      electricity_duty_inr: duty,
-      total_bill_inr: totalBill,
-      monthly_carbon_kg: monthlyCarbon,
-      daily_carbon_kg: dailyCarbon,
-      efficiency_grade: grade,
-      efficiency_score: score,
-      matched_scheme: { advice: schemeAdvice }
-    };
   }
 
   function renderBillResults(data, load = 1.0) {
@@ -663,17 +566,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (billSlabsTableBody && data.slab_breakdown) {
       billSlabsTableBody.innerHTML = "";
-      data.slab_breakdown.forEach(s => {
+      data.slab_breakdown.forEach((s) => {
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td>${s.slab_range}</td>
+          <td>${escapeHtml(s.slab_range)}</td>
           <td>${s.units_in_slab}</td>
           <td>₹${s.rate_per_unit_inr.toFixed(2)}</td>
           <td style="text-align:right; font-weight:600;">₹${s.charge_inr.toFixed(2)}</td>
         `;
         billSlabsTableBody.appendChild(tr);
       });
-      // Add fixed charges row
       const trFixed = document.createElement("tr");
       trFixed.innerHTML = `
         <td colspan="3" style="color:#727c75;">Fixed Charges (${load} kW)</td>
@@ -681,7 +583,6 @@ document.addEventListener("DOMContentLoaded", () => {
       `;
       billSlabsTableBody.appendChild(trFixed);
 
-      // Add duty row with exact statutory percentage (UP: 5%, Karnataka BESCOM: 9%)
       const dutyRatePct = data.state === "KA" ? 9 : 5;
       const trDuty = document.createElement("tr");
       trDuty.innerHTML = `
@@ -696,60 +597,28 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  async function calculateBillUnits(units = 220, load = 1.0, state = "UP") {
-    // 1. Immediately render local calculation for zero latency
-    const localData = localCalculateIndianBill(units, load, state);
-    renderBillResults(localData, load);
-
-    // 2. Fetch server calculation to sync if backend is active
-    try {
-      const res = await fetch("/api/billing/calculate-units", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ monthly_units: units, sanctioned_load_kw: load, state: state }),
-      });
-      if (res.ok) {
-        const serverData = await res.json();
-        renderBillResults(serverData, load);
-      }
-    } catch (err) {
-      // Local calculation already rendered cleanly
-    }
+  function getBillInputs() {
+    return {
+      units: parseFloat(inputBillUnits ? inputBillUnits.value : 220) || 0,
+      load: parseFloat(inputSanctionedLoad ? inputSanctionedLoad.value : 1.0) || 1.0,
+      state: selectTariffState ? selectTariffState.value : "UP",
+    };
   }
 
-  // Live recalculation on typing
-  if (inputBillUnits) {
-    inputBillUnits.addEventListener("input", () => {
-      const units = parseFloat(inputBillUnits.value) || 0;
-      const load = parseFloat(inputSanctionedLoad ? inputSanctionedLoad.value : 1.0) || 1.0;
-      const state = selectTariffState ? selectTariffState.value : "UP";
+  [inputBillUnits, inputSanctionedLoad, selectTariffState].forEach((el) => {
+    if (!el) return;
+    const evt = el === selectTariffState ? "change" : "input";
+    el.addEventListener(evt, () => {
+      const { units, load, state } = getBillInputs();
       if (units > 0) calculateBillUnits(units, load, state);
     });
-  }
-  if (inputSanctionedLoad) {
-    inputSanctionedLoad.addEventListener("input", () => {
-      const units = parseFloat(inputBillUnits ? inputBillUnits.value : 220) || 220;
-      const load = parseFloat(inputSanctionedLoad.value) || 1.0;
-      const state = selectTariffState ? selectTariffState.value : "UP";
-      calculateBillUnits(units, load, state);
-    });
-  }
-  if (selectTariffState) {
-    selectTariffState.addEventListener("change", () => {
-      const units = parseFloat(inputBillUnits ? inputBillUnits.value : 220) || 220;
-      const load = parseFloat(inputSanctionedLoad ? inputSanctionedLoad.value : 1.0) || 1.0;
-      const state = selectTariffState.value;
-      calculateBillUnits(units, load, state);
-    });
-  }
+  });
 
   if (openBillUnitsBtn && billUnitsModal) {
     openBillUnitsBtn.addEventListener("click", () => {
       billUnitsModal.classList.remove("hidden");
-      const units = parseFloat(inputBillUnits ? inputBillUnits.value : 220) || 220;
-      const load = parseFloat(inputSanctionedLoad ? inputSanctionedLoad.value : 1.0) || 1.0;
-      const state = selectTariffState ? selectTariffState.value : "UP";
-      calculateBillUnits(units, load, state);
+      const { units, load, state } = getBillInputs();
+      if (units > 0) calculateBillUnits(units, load, state);
     });
   }
 
@@ -766,15 +635,20 @@ document.addEventListener("DOMContentLoaded", () => {
   if (billUnitsForm) {
     billUnitsForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      const units = parseFloat(inputBillUnits ? inputBillUnits.value : 220) || 220;
-      const load = parseFloat(inputSanctionedLoad ? inputSanctionedLoad.value : 1.0) || 1.0;
-      const state = selectTariffState ? selectTariffState.value : "UP";
-      calculateBillUnits(units, load, state);
+      const { units, load, state } = getBillInputs();
+      if (units > 0) calculateBillUnits(units, load, state);
     });
   }
 
-  function applyBillUnitsToLiveDashboard(units, load, state = "UP") {
-    const billData = localCalculateIndianBill(units, load, state);
+  async function applyBillUnitsToLiveDashboard(units, load, state = "UP") {
+    const billData = (
+      lastBillCalcResult &&
+      lastBillCalcResult.monthly_units === units &&
+      lastBillCalcResult.state === state
+    )
+      ? lastBillCalcResult
+      : await calculateBillUnits(units, load, state);
+    if (!billData) return;
     lastBillCalcResult = billData;
     const dailyU = billData.daily_units;
     const dailyCost = Math.round((billData.total_bill_inr / 30.0) * 100) / 100;
@@ -830,7 +704,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const state = selectTariffState ? selectTariffState.value : "UP";
 
       // 1. Immediately apply to dashboard and close modal without waiting
-      applyBillUnitsToLiveDashboard(units, load, state);
+      await applyBillUnitsToLiveDashboard(units, load, state);
 
       // 2. Run Ridge model forecast on entered daily average
       const dailyU = Math.round((units / 30.0) * 100) / 100;
