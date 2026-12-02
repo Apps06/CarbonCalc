@@ -34,6 +34,7 @@ mlflow.db
 data/carboncalc.db
 *.sqlite3
 logs/*.jsonl
+reports/monitoring/*.jsonl
 reqs.txt
 
 # Local data extraction and legacy working dirs
