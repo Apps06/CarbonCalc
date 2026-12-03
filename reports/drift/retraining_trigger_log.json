@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-28T15:20:23.166209+00:00",
+  "timestamp": "2026-12-03T08:40:13.318199+00:00",
   "dry_run": true,
   "triggered": false,
   "forced": false,
@@ -17,6 +17,25 @@
   },
   "action_taken": "DRY_RUN_NO_OP",
   "history": [
+    {
+      "timestamp": "2026-12-03T08:40:13.318199+00:00",
+      "dry_run": true,
+      "triggered": false,
+      "forced": false,
+      "trigger_reasons": [
+        "No labeled predictions found in the last 30 days; safe no-op."
+      ],
+      "evaluation_summary": {
+        "sufficient_data": false,
+        "degraded": false,
+        "sample_count": 0,
+        "min_samples": 10,
+        "reasons": [
+          "No labeled predictions found in the last 30 days; safe no-op."
+        ]
+      },
+      "action_taken": "DRY_RUN_NO_OP"
+    },
     {
       "timestamp": "2026-11-28T15:20:23.166209+00:00",
       "dry_run": true,
