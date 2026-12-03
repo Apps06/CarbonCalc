@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment variables & secrets (CRITICAL: never commit real secrets)
+.env
+.env.*
+!.env.example
+
+# Experiment outputs
+mlruns/
+.mlflow/
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Downloaded dataset archive
+/data/dataverse_files.zip
+
+# Raw source datasets: keep large source files out of Git
+/data/raw/*.csv
+/data/raw/*.txt
+
+# Local MLflow tracking DB
+mlflow.db
+
+# Local data extraction and legacy working dirs
+CarbonCALC/
+extracted_data/
+dataverse_files.zip
+train_output.txt
+refrence.png

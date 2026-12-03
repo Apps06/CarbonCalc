@@ -1,0 +1,76 @@
+{
+  "timestamp": "2026-12-03T02:38:41.812218+00:00",
+  "triggered": true,
+  "forced": true,
+  "trigger_reasons": [
+    "Manual admin retraining override triggered."
+  ],
+  "action_taken": "RETRAINED_AND_PROMOTED",
+  "execution_status": "SUCCESS",
+  "new_champion": "Ridge Regression",
+  "model_version": "2",
+  "promoted": true,
+  "new_metrics": {
+    "mae_kwh": 0.7072625151480053,
+    "rmse_kwh": 1.370699573559768,
+    "r2_score": 0.3037505649144201
+  },
+  "quality_gate": "PASSED",
+  "history": [
+    {
+      "timestamp": "2026-12-03T02:38:41.812218+00:00",
+      "triggered": true,
+      "forced": true,
+      "trigger_reasons": [
+        "Manual admin retraining override triggered."
+      ],
+      "action_taken": "RETRAINED_AND_PROMOTED",
+      "execution_status": "SUCCESS",
+      "new_champion": "Ridge Regression",
+      "model_version": "2",
+      "promoted": true,
+      "new_metrics": {
+        "mae_kwh": 0.7072625151480053,
+        "rmse_kwh": 1.370699573559768,
+        "r2_score": 0.3037505649144201
+      },
+      "quality_gate": "PASSED"
+    },
+    {
+      "timestamp": "2026-12-03T02:37:59.569994+00:00",
+      "triggered": true,
+      "forced": false,
+      "trigger_reasons": [
+        "Statistical drift detected: 3 features exceeded KS-significance threshold (p < 0.05)."
+      ],
+      "action_taken": "RETRAINED_AND_PROMOTED",
+      "execution_status": "SUCCESS",
+      "new_champion": "Ridge Regression",
+      "model_version": "1",
+      "promoted": true,
+      "new_metrics": {
+        "mae_kwh": 0.7072625151480053,
+        "rmse_kwh": 1.370699573559768,
+        "r2_score": 0.3037505649144201
+      },
+      "quality_gate": "PASSED"
+    },
+    {
+      "timestamp": "2026-11-24T22:00:00",
+      "triggered": true,
+      "forced": true,
+      "trigger_reasons": [
+        "Manual admin retraining override triggered."
+      ],
+      "action_taken": "RETRAINED_AND_EVALUATED",
+      "execution_status": "SUCCESS",
+      "new_champion": "Ridge Regression",
+      "new_metrics": {
+        "mae_kwh": 0.7072625151480045,
+        "rmse_kwh": 1.3706995735597678,
+        "r2_score": 0.3037505649144203
+      },
+      "quality_gate": "PASSED"
+    }
+  ]
+}
