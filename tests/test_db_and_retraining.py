@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 from sklearn.linear_model import Ridge
 
 from backend.main import app, load_artifacts
-from src import db, trigger_retraining
+from src import db, train_models, trigger_retraining
 
 
 def test_prediction_and_actual_recording_flow(tmp_path, monkeypatch):
@@ -188,3 +188,67 @@ def test_opentelemetry_prometheus_metrics_endpoint():
     assert "carboncalc_http_request_duration_ms" in body
     assert "carboncalc_predictions_total" in body
     assert "lag_1" not in body
+
+
+def test_staged_model_artifact_respects_activate_flag(tmp_path):
+    test_db = f"sqlite:///{(tmp_path / 'staged.db').as_posix()}"
+    m1 = Ridge(alpha=1.0).fit([[1, 1, 1, 1, 1], [2, 2, 2, 2, 2]], [2.0, 4.0])
+    m2 = Ridge(alpha=1.0).fit([[1, 1, 1, 1, 1], [2, 2, 2, 2, 2]], [3.0, 6.0])
+
+    db.save_promoted_model_artifact(
+        champion_model_obj=m1,
+        champion_name="Ridge Regression",
+        metadata={"champion_model": "Ridge Regression", "model_registry": {"version": "1"}},
+        version="1",
+        activate=True,
+        database_url=test_db,
+    )
+    db.save_promoted_model_artifact(
+        champion_model_obj=m2,
+        champion_name="Ridge Regression",
+        metadata={"champion_model": "Ridge Regression", "model_registry": {"version": "2"}},
+        version="2",
+        activate=False,
+        database_url=test_db,
+    )
+
+    active = db.load_active_model_artifact(database_url=test_db)
+    assert active is not None
+    assert active[1]["model_registry"]["version"] == "1"
+
+    db.activate_model_version("2", database_url=test_db)
+    active_after = db.load_active_model_artifact(database_url=test_db)
+    assert active_after is not None
+    assert active_after[1]["model_registry"]["version"] == "2"
+
+
+def test_train_models_paths_anchored_and_initial_artifact_activated(tmp_path, monkeypatch):
+    assert train_models.DATA_FILE.is_absolute()
+    assert train_models.REPORT_DIR.is_absolute()
+    assert train_models.MODEL_DIR.is_absolute()
+
+    test_db = f"sqlite:///{(tmp_path / 'train.db').as_posix()}"
+    mlflow_db = f"sqlite:///{(tmp_path / 'mlflow.db').as_posix()}"
+    monkeypatch.setenv("DATABASE_URL", test_db)
+    monkeypatch.setenv("MLFLOW_TRACKING_URI", mlflow_db)
+    monkeypatch.chdir(tmp_path)
+
+    monkeypatch.setattr(train_models, "REPORT_DIR", tmp_path / "reports")
+    monkeypatch.setattr(train_models, "RESULTS_FILE", tmp_path / "reports" / "model_comparison.csv")
+    monkeypatch.setattr(train_models, "MODEL_DIR", tmp_path / "models")
+
+    # First training run with empty DB should activate the initial champion artifact
+    train_models.main()
+    active_v1 = db.load_active_model_artifact(database_url=test_db)
+    assert active_v1 is not None
+    assert active_v1[1]["model_registry"]["version"] == "1"
+
+    # Second training run should stage v2 without replacing active v1 until reload smoke-test activates it
+    train_models.main()
+    with db.get_session(database_url=test_db) as session:
+        artifacts = session.query(db.ModelArtifact).all()
+    assert len(artifacts) == 2
+    active_still = db.load_active_model_artifact(database_url=test_db)
+    assert active_still is not None
+    assert active_still[1]["model_registry"]["version"] == "1"
+

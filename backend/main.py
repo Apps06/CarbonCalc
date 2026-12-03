@@ -457,7 +457,14 @@ def trigger_retraining_endpoint(force: bool = False):
         from src.trigger_retraining import evaluate_retraining_trigger
         res = evaluate_retraining_trigger(force=force)
         if res.get("execution_status") == "SUCCESS":
-            load_artifacts()
+            new_ver = res.get("model_version")
+            if res.get("promoted") and new_ver:
+                try:
+                    reload_model_endpoint(version=str(new_ver))
+                except Exception:
+                    load_artifacts()
+            else:
+                load_artifacts()
         return res
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Retraining trigger execution failed: {e}")

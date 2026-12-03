@@ -1047,13 +1047,13 @@ document.addEventListener("DOMContentLoaded", () => {
             const card = document.createElement("div");
             card.className = "citation-card";
             card.innerHTML = `
-              <span class="citation-cat-tag">${c.category}</span>
-              <div class="citation-title">${c.title}</div>
-              <div class="citation-formula">${c.formula}</div>
-              <p class="citation-desc"><strong>Why We Use This:</strong> ${c.why_used}</p>
+              <span class="citation-cat-tag">${escapeHtml(c.category)}</span>
+              <div class="citation-title">${escapeHtml(c.title)}</div>
+              ${renderFormulaBlock(c)}
+              <p class="citation-desc"><strong>Why We Use This:</strong> ${escapeHtml(c.why_used)}</p>
               <div class="citation-meta">
-                <span><strong>Authority:</strong> ${c.authority}</span>
-                <a href="${c.url}" target="_blank" rel="noopener noreferrer" class="citation-link">
+                <span><strong>Authority:</strong> ${escapeHtml(c.authority)}</span>
+                <a href="${escapeHtml(c.url)}" target="_blank" rel="noopener noreferrer" class="citation-link">
                   Official Source / Regulatory Order &rarr;
                 </a>
               </div>
@@ -1158,6 +1158,46 @@ document.addEventListener("DOMContentLoaded", () => {
       .replace(/"/g, "&quot;");
   }
 
+  function formatMathExpr(expr) {
+    return escapeHtml(expr)
+      .replace(/_\{([^{}]+)\}/g, "<sub>$1</sub>")
+      .replace(/\^\{([^{}]+)\}/g, "<sup>$1</sup>");
+  }
+
+  function renderFormulaBlock(c) {
+    const lines = Array.isArray(c.formula_lines) && c.formula_lines.length > 0
+      ? c.formula_lines
+      : [{ label: "Formula", expr: c.formula || "-" }];
+    const rowsHtml = lines.map((row) => `
+      <div class="citation-formula-row">
+        <span class="citation-formula-label">${escapeHtml(row.label || "Formula")}</span>
+        <span class="citation-formula-expr">${formatMathExpr(row.expr || "")}</span>
+      </div>
+    `).join("");
+    const noteHtml = c.formula_note
+      ? `<div class="citation-formula-note">${escapeHtml(c.formula_note)}</div>`
+      : "";
+    return `<div class="citation-formula">${rowsHtml}${noteHtml}</div>`;
+  }
+
+  async function fetchJsonSafe(url) {
+    try {
+      const res = await fetch(url);
+      let data = null;
+      try {
+        data = await res.json();
+      } catch (_) {
+        data = null;
+      }
+      if (!res.ok) {
+        return { ok: false, error: (data && data.detail) || `HTTP ${res.status}` };
+      }
+      return { ok: true, data };
+    } catch (err) {
+      return { ok: false, error: err.message || "Network error" };
+    }
+  }
+
   // Fallback for closedby="any" light dismiss where browser support is absent
   if (monitoringDialog && !("closedBy" in HTMLDialogElement.prototype)) {
     const isOutside = (e, dlg) => {
@@ -1214,65 +1254,75 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  function renderMonitoringOverview(stats, drift) {
+  function renderMonitoringOverview(stats, drift, errors = {}) {
     const kpiEl = document.getElementById("monKpiGrid");
     const driftBody = document.getElementById("monDriftBody");
     const driftNote = document.getElementById("monDriftNote");
 
-    if (kpiEl && stats) {
-      const reg = stats.model_registry || {};
-      const metrics = stats.champion_metrics || {};
-      const predDist = stats.prediction_distribution || {};
-      const latPct = stats.latency_percentiles || {};
-      const driftBadgeClass = stats.drift_status === "NORMAL" ? "ok" : "warn";
-      const gateBadgeClass = stats.quality_gate === "PASSED" ? "ok" : "err";
-      const predMean = predDist.mean ?? predDist.mean_kwh;
-      const predMin = predDist.min ?? predDist.min_kwh;
-      const predMax = predDist.max ?? predDist.max_kwh;
-      const meanPredText = predMean !== null && predMean !== undefined
-        ? `${Number(predMean).toFixed(2)} kWh avg (${Number(predMin).toFixed(1)}-${Number(predMax).toFixed(1)})`
-        : "No predictions logged yet";
-      const totalReqs = stats.total_requests ?? stats.total_inferences_logged ?? 0;
-      const avgLat = latPct.mean ?? stats.average_inference_latency_ms ?? 0;
-      const p95Lat = latPct.p95 ?? stats.p95_inference_latency_ms ?? 0;
-      const errCount = stats.failed_inferences ?? stats.total_errors_logged ?? 0;
+    if (kpiEl && (stats !== undefined || errors.stats)) {
+      if (errors.stats || !stats) {
+        kpiEl.innerHTML = `<div class="mon-kpi-card"><span class="mon-kpi-label">Telemetry Error</span><div class="mon-kpi-sub">${escapeHtml(errors.stats || "Stats unavailable")}</div></div>`;
+      } else {
+        const reg = stats.model_registry || {};
+        const metrics = stats.champion_metrics || {};
+        const predDist = stats.prediction_distribution || {};
+        const latPct = stats.latency_percentiles || {};
+        const driftBadgeClass = stats.drift_status === "NORMAL" ? "ok" : "warn";
+        const gateBadgeClass = stats.quality_gate === "PASSED" ? "ok" : "err";
+        const predMean = predDist.mean ?? predDist.mean_kwh;
+        const predMin = predDist.min ?? predDist.min_kwh;
+        const predMax = predDist.max ?? predDist.max_kwh;
+        const meanPredText = predMean !== null && predMean !== undefined
+          ? `${Number(predMean).toFixed(2)} kWh avg (${Number(predMin).toFixed(1)}-${Number(predMax).toFixed(1)})`
+          : "No predictions logged yet";
+        const totalReqs = stats.total_requests ?? stats.total_inferences_logged ?? 0;
+        const avgLat = latPct.mean ?? stats.average_inference_latency_ms ?? 0;
+        const p95Lat = latPct.p95 ?? stats.p95_inference_latency_ms ?? 0;
+        const errCount = stats.failed_inferences ?? stats.total_errors_logged ?? 0;
 
-      kpiEl.innerHTML = `
-        <div class="mon-kpi-card">
-          <span class="mon-kpi-label">Champion Version</span>
-          <div class="mon-kpi-value">${escapeHtml(stats.champion_model)} v${escapeHtml(stats.model_version)}</div>
-          <div class="mon-kpi-sub">Alias: @${escapeHtml(reg.alias || "champion")} · <span class="mon-badge ${gateBadgeClass}">${escapeHtml(stats.quality_gate)}</span></div>
-        </div>
-        <div class="mon-kpi-card">
-          <span class="mon-kpi-label">Test Set Evaluation</span>
-          <div class="mon-kpi-value">MAE ${Number(metrics.mae_kwh || 0.707).toFixed(3)} kWh</div>
-          <div class="mon-kpi-sub">RMSE ${Number(metrics.rmse_kwh || 1.371).toFixed(3)} · R² ${Number(metrics.r2_score || 0.304).toFixed(3)}</div>
-        </div>
-        <div class="mon-kpi-card">
-          <span class="mon-kpi-label">API Volume &amp; Latency</span>
-          <div class="mon-kpi-value">${Number(totalReqs)} calls · ${Number(avgLat).toFixed(2)} ms</div>
-          <div class="mon-kpi-sub">p95 ${Number(p95Lat).toFixed(2)} ms · Errors ${Number(errCount)} (${Number(stats.error_rate_pct || 0).toFixed(1)}%)</div>
-        </div>
-        <div class="mon-kpi-card">
-          <span class="mon-kpi-label">Input Drift &amp; Output</span>
-          <div class="mon-kpi-value"><span class="mon-badge ${driftBadgeClass}">${escapeHtml(stats.drift_status)}</span></div>
-          <div class="mon-kpi-sub">${Number(stats.drifted_features_count || 0)}/3 features shifted · ${escapeHtml(meanPredText)}</div>
-        </div>
-      `;
+        kpiEl.innerHTML = `
+          <div class="mon-kpi-card">
+            <span class="mon-kpi-label">Champion Version</span>
+            <div class="mon-kpi-value">${escapeHtml(stats.champion_model)} v${escapeHtml(stats.model_version)}</div>
+            <div class="mon-kpi-sub">Alias: @${escapeHtml(reg.alias || "champion")} · <span class="mon-badge ${gateBadgeClass}">${escapeHtml(stats.quality_gate)}</span></div>
+          </div>
+          <div class="mon-kpi-card">
+            <span class="mon-kpi-label">Test Set Evaluation</span>
+            <div class="mon-kpi-value">MAE ${Number(metrics.mae_kwh || 0.707).toFixed(3)} kWh</div>
+            <div class="mon-kpi-sub">RMSE ${Number(metrics.rmse_kwh || 1.371).toFixed(3)} · R² ${Number(metrics.r2_score || 0.304).toFixed(3)}</div>
+          </div>
+          <div class="mon-kpi-card">
+            <span class="mon-kpi-label">API Volume &amp; Latency</span>
+            <div class="mon-kpi-value">${Number(totalReqs)} calls · ${Number(avgLat).toFixed(2)} ms</div>
+            <div class="mon-kpi-sub">p95 ${Number(p95Lat).toFixed(2)} ms · Errors ${Number(errCount)} (${Number(stats.error_rate_pct || 0).toFixed(1)}%)</div>
+          </div>
+          <div class="mon-kpi-card">
+            <span class="mon-kpi-label">Input Drift &amp; Output</span>
+            <div class="mon-kpi-value"><span class="mon-badge ${driftBadgeClass}">${escapeHtml(stats.drift_status)}</span></div>
+            <div class="mon-kpi-sub">${Number(stats.drifted_features_count || 0)}/3 features shifted · ${escapeHtml(meanPredText)}</div>
+          </div>
+        `;
+      }
     }
 
-    if (driftBody && drift && drift.features) {
-      driftBody.innerHTML = Object.entries(drift.features).map(([feat, vals]) => `
-        <tr>
-          <th scope="row">${escapeHtml(feat)}</th>
-          <td data-label="Baseline">${Number(vals.baseline_mean).toFixed(2)} kWh</td>
-          <td data-label="Current">${Number(vals.current_mean).toFixed(2)} kWh</td>
-          <td data-label="Shift">${Number(vals.mean_shift_kwh) >= 0 ? "+" : ""}${Number(vals.mean_shift_kwh).toFixed(2)} kWh</td>
-          <td data-label="KS Stat">${Number(vals.ks_statistic).toFixed(4)}</td>
-          <td data-label="p-value">${Number(vals.p_value).toExponential(2)}</td>
-          <td data-label="Status"><span class="mon-badge ${vals.drift_detected ? "warn" : "ok"}">${vals.drift_detected ? "DRIFT" : "STABLE"}</span></td>
-        </tr>
-      `).join("");
+    if (driftBody && (drift !== undefined || errors.drift)) {
+      if (errors.drift) {
+        driftBody.innerHTML = `<tr><td colspan="7">Failed to load KS drift metrics: ${escapeHtml(errors.drift)}</td></tr>`;
+      } else if (drift && drift.features) {
+        driftBody.innerHTML = Object.entries(drift.features).map(([feat, vals]) => `
+          <tr>
+            <th scope="row">${escapeHtml(feat)}</th>
+            <td data-label="Baseline">${Number(vals.baseline_mean).toFixed(2)} kWh</td>
+            <td data-label="Current">${Number(vals.current_mean).toFixed(2)} kWh</td>
+            <td data-label="Shift">${Number(vals.mean_shift_kwh) >= 0 ? "+" : ""}${Number(vals.mean_shift_kwh).toFixed(2)} kWh</td>
+            <td data-label="KS Stat">${Number(vals.ks_statistic).toFixed(4)}</td>
+            <td data-label="p-value">${Number(vals.p_value).toExponential(2)}</td>
+            <td data-label="Status"><span class="mon-badge ${vals.drift_detected ? "warn" : "ok"}">${vals.drift_detected ? "DRIFT" : "STABLE"}</span></td>
+          </tr>
+        `).join("");
+      } else {
+        driftBody.innerHTML = `<tr><td colspan="7">No drift feature metrics available.</td></tr>`;
+      }
     }
 
     if (driftNote && drift && drift.key_discovery) {
@@ -1280,64 +1330,85 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  function renderDegradationAndRetrain(degData, stats) {
+  function renderDegradationAndRetrain(degData, stats, errors = {}) {
     const winBody = document.getElementById("monWindowsBody");
     const degBody = document.getElementById("monDegradationBody");
     const retBody = document.getElementById("monRetrainBody");
     const degNote = document.getElementById("monDegradationNote");
 
-    if (winBody && degData && Array.isArray(degData.chronological_windows)) {
-      winBody.innerHTML = degData.chronological_windows.map((w) => `
-        <tr>
-          <th scope="row">${escapeHtml(w.window)}</th>
-          <td data-label="Date Range">${escapeHtml(w.start_date)} to ${escapeHtml(w.end_date)}</td>
-          <td data-label="Rows">${Number(w.rows)}</td>
-          <td data-label="MAE">${Number(w.mae_kwh).toFixed(3)}</td>
-          <td data-label="RMSE">${Number(w.rmse_kwh).toFixed(3)}</td>
-          <td data-label="R²">${Number(w.r2_score).toFixed(3)}</td>
-          <td data-label="KS D">${Number(w.ks_statistic_d).toFixed(4)}</td>
-        </tr>
-      `).join("");
+    if (winBody && (degData !== undefined || errors.deg)) {
+      if (errors.deg) {
+        winBody.innerHTML = `<tr><td colspan="7">Failed to load chronological windows: ${escapeHtml(errors.deg)}</td></tr>`;
+      } else if (degData === null) {
+        winBody.innerHTML = `<tr><td colspan="7">Loading chronological stability windows...</td></tr>`;
+      } else if (Array.isArray(degData.chronological_windows) && degData.chronological_windows.length > 0) {
+        winBody.innerHTML = degData.chronological_windows.map((w) => `
+          <tr>
+            <th scope="row">${escapeHtml(w.window)}</th>
+            <td data-label="Date Range">${escapeHtml(w.start_date)} to ${escapeHtml(w.end_date)}</td>
+            <td data-label="Rows">${Number(w.rows)}</td>
+            <td data-label="MAE">${Number(w.mae_kwh).toFixed(3)}</td>
+            <td data-label="RMSE">${Number(w.rmse_kwh).toFixed(3)}</td>
+            <td data-label="R²">${Number(w.r2_score).toFixed(3)}</td>
+            <td data-label="KS D">${Number(w.ks_statistic_d).toFixed(4)}</td>
+          </tr>
+        `).join("");
+      } else {
+        winBody.innerHTML = `<tr><td colspan="7">No chronological window data available.</td></tr>`;
+      }
     }
 
-    if (degBody && degData && Array.isArray(degData.results)) {
-      degBody.innerHTML = degData.results.map((r) => `
-        <tr>
-          <th scope="row">${escapeHtml(r.experiment_scenario)}</th>
-          <td data-label="MAE">${Number(r.mae_kwh).toFixed(3)}</td>
-          <td data-label="RMSE">${Number(r.rmse_kwh).toFixed(3)}</td>
-          <td data-label="R²">${Number(r.r2_score).toFixed(3)}</td>
-          <td data-label="KS D">${Number(r.ks_statistic_d).toFixed(4)}</td>
-          <td data-label="Quality Gate"><span class="mon-badge ${r.quality_gate_passed ? "ok" : "err"}">${r.quality_gate_passed ? "PASSED" : "FAILED"}</span></td>
-          <td data-label="Retrain Trigger">${r.retraining_trigger ? "TRIPPED" : "IDLE"}</td>
-        </tr>
-      `).join("");
+    if (degBody && (degData !== undefined || errors.deg)) {
+      if (errors.deg) {
+        degBody.innerHTML = `<tr><td colspan="7">Failed to load degradation scenarios: ${escapeHtml(errors.deg)}</td></tr>`;
+      } else if (degData === null) {
+        degBody.innerHTML = `<tr><td colspan="7">Running Evidently degradation benchmark...</td></tr>`;
+      } else if (Array.isArray(degData.results) && degData.results.length > 0) {
+        degBody.innerHTML = degData.results.map((r) => `
+          <tr>
+            <th scope="row">${escapeHtml(r.experiment_scenario)}</th>
+            <td data-label="MAE">${Number(r.mae_kwh).toFixed(3)}</td>
+            <td data-label="RMSE">${Number(r.rmse_kwh).toFixed(3)}</td>
+            <td data-label="R²">${Number(r.r2_score).toFixed(3)}</td>
+            <td data-label="KS D">${Number(r.ks_statistic_d).toFixed(4)}</td>
+            <td data-label="Quality Gate"><span class="mon-badge ${r.quality_gate_passed ? "ok" : "err"}">${r.quality_gate_passed ? "PASSED" : "FAILED"}</span></td>
+            <td data-label="Retrain Trigger">${r.retraining_trigger ? "TRIPPED" : "IDLE"}</td>
+          </tr>
+        `).join("");
+      } else {
+        degBody.innerHTML = `<tr><td colspan="7">No degradation benchmark scenarios available.</td></tr>`;
+      }
     }
+
     const degSummaryText = degData && (degData.interpretation || degData.key_conclusion);
     if (degNote && degSummaryText) {
       degNote.textContent = degSummaryText;
     }
 
-    if (retBody && stats) {
-      const history = Array.isArray(stats.retraining_history) ? stats.retraining_history : [];
-      if (history.length === 0) {
-        retBody.innerHTML = `<tr><td colspan="5">No retraining executions recorded yet.</td></tr>`;
+    if (retBody && (stats !== undefined || errors.stats)) {
+      if (errors.stats || !stats) {
+        retBody.innerHTML = `<tr><td colspan="5">Failed to load retraining history: ${escapeHtml(errors.stats || "Stats unavailable")}</td></tr>`;
       } else {
-        retBody.innerHTML = history.map((h) => {
-          const ts = h.timestamp ? new Date(h.timestamp).toLocaleString() : "-";
-          const reasons = Array.isArray(h.trigger_reasons) ? h.trigger_reasons.join("; ") : "-";
-          const status = h.execution_status || h.action_taken || "IDLE";
-          const gate = h.quality_gate || "-";
-          return `
-            <tr>
-              <th scope="row">${escapeHtml(ts)}</th>
-              <td data-label="Action">${escapeHtml(h.action_taken || "-")}</td>
-              <td data-label="Gate"><span class="mon-badge ${gate === "PASSED" ? "ok" : "warn"}">${escapeHtml(gate)}</span></td>
-              <td data-label="Version">${h.model_version ? `v${escapeHtml(h.model_version)}` : "-"}</td>
-              <td data-label="Reason">${escapeHtml(reasons)}</td>
-            </tr>
-          `;
-        }).join("");
+        const history = Array.isArray(stats.retraining_history) ? stats.retraining_history : [];
+        if (history.length === 0) {
+          retBody.innerHTML = `<tr><td colspan="5">No retraining executions recorded yet.</td></tr>`;
+        } else {
+          retBody.innerHTML = history.map((h) => {
+            const ts = h.timestamp ? new Date(h.timestamp).toLocaleString() : "-";
+            const reasons = Array.isArray(h.trigger_reasons) && h.trigger_reasons.length ? h.trigger_reasons.join("; ") : "-";
+            const gate = h.quality_gate || h.execution_status || "-";
+            const gateClass = gate === "PASSED" || gate === "SUCCESS" ? "ok" : (gate === "FAILED" ? "err" : "warn");
+            return `
+              <tr>
+                <th scope="row">${escapeHtml(ts)}</th>
+                <td data-label="Action">${escapeHtml(h.action_taken || "-")}</td>
+                <td data-label="Gate"><span class="mon-badge ${gateClass}">${escapeHtml(gate)}</span></td>
+                <td data-label="Version">${h.model_version ? `v${escapeHtml(h.model_version)}` : "-"}</td>
+                <td data-label="Reason">${escapeHtml(reasons)}</td>
+              </tr>
+            `;
+          }).join("");
+        }
       }
     }
   }
@@ -1391,31 +1462,47 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  function renderGovernanceDetails(stats, govAudit) {
+  function renderGovernanceDetails(stats, govAudit, errors = {}) {
     const gatesBody = document.getElementById("monGatesBody");
-    if (gatesBody && stats && stats.quality_gate_details) {
-      const checks = stats.quality_gate_details.checks || {};
-      const rows = [
-        ["Test MAE Limit", `< ${checks.mae_threshold_1_0_kwh?.threshold ?? 1.0} kWh`, `${Number(checks.mae_threshold_1_0_kwh?.actual ?? 0).toFixed(3)} kWh`, checks.mae_threshold_1_0_kwh?.passed],
-        ["Test RMSE Limit", `< ${checks.rmse_threshold_1_5_kwh?.threshold ?? 1.5} kWh`, `${Number(checks.rmse_threshold_1_5_kwh?.actual ?? 0).toFixed(3)} kWh`, checks.rmse_threshold_1_5_kwh?.passed],
-        ["Minimum R² Score", `> ${checks.r2_threshold_0_25?.threshold ?? 0.25}`, `${Number(checks.r2_threshold_0_25?.actual ?? 0).toFixed(3)}`, checks.r2_threshold_0_25?.passed],
-        ["Baseline MAE Reduction", ">= 50.0%", `${Number(checks.beats_baseline_50pct?.reduction_pct ?? 0).toFixed(2)}%`, checks.beats_baseline_50pct?.passed],
-      ];
-      gatesBody.innerHTML = rows.map(([name, limit, actual, passed]) => `
-        <tr>
-          <th scope="row">${name}</th>
-          <td data-label="Threshold">${limit}</td>
-          <td data-label="Actual">${actual}</td>
-          <td data-label="Status"><span class="mon-badge ${passed ? "ok" : "err"}">${passed ? "PASSED" : "FAILED"}</span></td>
-        </tr>
-      `).join("");
+    if (gatesBody && (stats !== undefined || errors.stats)) {
+      if (errors.stats || !stats || !stats.quality_gate_details) {
+        gatesBody.innerHTML = `<tr><td colspan="4">Failed to load quality gates: ${escapeHtml(errors.stats || "Details unavailable")}</td></tr>`;
+      } else {
+        const checks = stats.quality_gate_details.checks || {};
+        const rows = [
+          ["Test MAE Limit", `< ${checks.mae_threshold_1_0_kwh?.threshold ?? 1.0} kWh`, `${Number(checks.mae_threshold_1_0_kwh?.actual ?? 0).toFixed(3)} kWh`, checks.mae_threshold_1_0_kwh?.passed],
+          ["Test RMSE Limit", `< ${checks.rmse_threshold_1_5_kwh?.threshold ?? 1.5} kWh`, `${Number(checks.rmse_threshold_1_5_kwh?.actual ?? 0).toFixed(3)} kWh`, checks.rmse_threshold_1_5_kwh?.passed],
+          ["Minimum R² Score", `> ${checks.r2_threshold_0_25?.threshold ?? 0.25}`, `${Number(checks.r2_threshold_0_25?.actual ?? 0).toFixed(3)}`, checks.r2_threshold_0_25?.passed],
+          ["Baseline MAE Reduction", ">= 50.0%", `${Number(checks.beats_baseline_50pct?.reduction_pct ?? 0).toFixed(2)}%`, checks.beats_baseline_50pct?.passed],
+        ];
+        gatesBody.innerHTML = rows.map(([name, limit, actual, passed]) => `
+          <tr>
+            <th scope="row">${name}</th>
+            <td data-label="Threshold">${limit}</td>
+            <td data-label="Actual">${actual}</td>
+            <td data-label="Status"><span class="mon-badge ${passed ? "ok" : "err"}">${passed ? "PASSED" : "FAILED"}</span></td>
+          </tr>
+        `).join("");
+      }
     }
 
     const govStatusBadge = document.getElementById("govStatusBadge");
     const govStatusText = document.getElementById("govStatusText");
     const govChecksBody = document.getElementById("monGovChecksBody");
     const govSlicesBody = document.getElementById("monGovSlicesBody");
-    if (!govAudit) return;
+    if (govAudit === undefined && !errors.gov) return;
+
+    if (errors.gov || !govAudit) {
+      const msg = errors.gov || "Governance audit unavailable";
+      if (govStatusBadge) {
+        govStatusBadge.className = "mon-badge err";
+        govStatusBadge.textContent = "ERROR";
+      }
+      if (govStatusText) govStatusText.textContent = `Governance audit unavailable: ${msg}`;
+      if (govChecksBody) govChecksBody.innerHTML = `<tr><td colspan="4">${escapeHtml(msg)}</td></tr>`;
+      if (govSlicesBody) govSlicesBody.innerHTML = `<tr><td colspan="6">${escapeHtml(msg)}</td></tr>`;
+      return;
+    }
 
     if (govStatusBadge) {
       const compliant = govAudit.status === "COMPLIANT";
@@ -1492,39 +1579,64 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  let monitoringLoadSeq = 0;
+
   async function loadMonitoringData() {
-    try {
-      const [statsRes, driftRes, degRes, govRes] = await Promise.all([
-        fetch("/api/monitoring/stats"),
-        fetch("/api/model/drift"),
-        fetch("/api/model/degradation-benchmark"),
-        fetch("/api/governance/audit"),
-      ]);
-      const stats = statsRes.ok ? await statsRes.json() : null;
-      const drift = driftRes.ok ? await driftRes.json() : null;
-      const degData = degRes.ok ? await degRes.json() : null;
-      const govAudit = govRes.ok ? await govRes.json() : null;
-      renderMonitoringOverview(stats, drift);
-      renderDegradationAndRetrain(degData, stats);
-      renderGovernanceDetails(stats, govAudit);
-      await loadAuditLogs();
-    } catch (err) {
-      if (retrainStatusText) retrainStatusText.textContent = `Error loading telemetry: ${err.message}`;
-    }
+    const seq = ++monitoringLoadSeq;
+    renderDegradationAndRetrain(null, undefined);
+
+    const statsPromise = fetchJsonSafe("/api/monitoring/stats").then((res) => {
+      if (seq !== monitoringLoadSeq) return;
+      if (res.ok) {
+        renderMonitoringOverview(res.data, undefined);
+        renderDegradationAndRetrain(undefined, res.data);
+        renderGovernanceDetails(res.data, undefined);
+      } else {
+        renderMonitoringOverview(undefined, undefined, { stats: res.error });
+        renderDegradationAndRetrain(undefined, undefined, { stats: res.error });
+        renderGovernanceDetails(undefined, undefined, { stats: res.error });
+      }
+    });
+
+    const driftPromise = fetchJsonSafe("/api/model/drift").then((res) => {
+      if (seq !== monitoringLoadSeq) return;
+      if (res.ok) renderMonitoringOverview(undefined, res.data);
+      else renderMonitoringOverview(undefined, undefined, { drift: res.error });
+    });
+
+    const govPromise = fetchJsonSafe("/api/governance/audit").then((res) => {
+      if (seq !== monitoringLoadSeq) return;
+      if (res.ok) renderGovernanceDetails(undefined, res.data);
+      else renderGovernanceDetails(undefined, undefined, { gov: res.error });
+    });
+
+    // Degradation benchmark can run several seconds on a cold container; render independently when ready
+    fetchJsonSafe("/api/model/degradation-benchmark").then((res) => {
+      if (seq !== monitoringLoadSeq) return;
+      if (res.ok) renderDegradationAndRetrain(res.data, undefined);
+      else renderDegradationAndRetrain(undefined, undefined, { deg: res.error });
+    });
+
+    await Promise.allSettled([statsPromise, driftPromise, govPromise, loadAuditLogs()]);
   }
 
   async function executeGovernanceAudit() {
     const runGovBtn = document.getElementById("runGovAuditBtn");
+    const govStatusBadge = document.getElementById("govStatusBadge");
     const govStatusText = document.getElementById("govStatusText");
     if (runGovBtn) runGovBtn.disabled = true;
+    if (govStatusBadge) {
+      govStatusBadge.className = "mon-badge warn";
+      govStatusBadge.textContent = "RUNNING";
+    }
     if (govStatusText) govStatusText.textContent = "Running Pandera, Skops & Evidently governance audit...";
     try {
       const res = await fetch("/api/governance/audit", { method: "POST" });
       const govAudit = await res.json();
       if (!res.ok) throw new Error(govAudit.detail || `HTTP ${res.status}`);
-      renderGovernanceDetails(null, govAudit);
+      renderGovernanceDetails(undefined, govAudit);
     } catch (err) {
-      if (govStatusText) govStatusText.textContent = `Governance audit failed: ${err.message}`;
+      renderGovernanceDetails(undefined, undefined, { gov: err.message });
     } finally {
       if (runGovBtn) runGovBtn.disabled = false;
     }
@@ -1539,7 +1651,19 @@ document.addEventListener("DOMContentLoaded", () => {
       const res = await fetch(`/api/model/retrain?force=${force}`, { method: "POST" });
       const data = await res.json();
       if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
-      retrainStatusText.textContent = `${data.action_taken}: ${data.new_champion || "Ridge"} v${data.model_version || "-"} (Gate: ${data.quality_gate || "PASSED"})`;
+      if (data.execution_status === "FAILED" || data.action_taken === "RETRAINING_FAILED" || data.quality_gate === "FAILED") {
+        const errDetail = data.error
+          ? String(data.error).trim().split("\n").pop().slice(0, 120)
+          : (Array.isArray(data.trigger_reasons) && data.trigger_reasons.length ? data.trigger_reasons.join("; ") : "Training or quality gate failed");
+        retrainStatusText.textContent = `${data.action_taken || "RETRAINING_FAILED"} (Gate: ${data.quality_gate || "FAILED"}): ${errDetail}`;
+      } else if (!data.triggered) {
+        const reason = Array.isArray(data.trigger_reasons) && data.trigger_reasons.length
+          ? data.trigger_reasons.join("; ")
+          : "Tripwires healthy";
+        retrainStatusText.textContent = `${data.action_taken || "NO_OP_INSUFFICIENT_DATA"}: ${reason}`;
+      } else {
+        retrainStatusText.textContent = `${data.action_taken}: ${data.new_champion || "Champion"} v${data.model_version || "-"} (Gate: ${data.quality_gate || "PENDING"})`;
+      }
       await loadMonitoringData();
     } catch (err) {
       retrainStatusText.textContent = `Retraining check failed: ${err.message}`;

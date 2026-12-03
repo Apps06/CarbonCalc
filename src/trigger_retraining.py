@@ -18,11 +18,14 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+BASE_DIR = Path(__file__).resolve().parent.parent
+if str(BASE_DIR) not in sys.path:
+    sys.path.insert(0, str(BASE_DIR))
+
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 
 from src.db import get_labeled_predictions, record_retraining_run
 
-BASE_DIR = Path(__file__).resolve().parent.parent
 METADATA_FILE = BASE_DIR / "models" / "model_metadata.json"
 TRIGGER_LOG = BASE_DIR / "reports" / "drift" / "retraining_trigger_log.json"
 DEFAULT_DEGRADATION_FILE = BASE_DIR / "reports" / "drift" / "degradation_experiment.json"
@@ -228,12 +231,18 @@ def evaluate_retraining_trigger(
         "trigger_reasons": trigger_reasons,
         "evaluation_summary": eval_summary,
         "action_taken": action_taken,
+        "execution_status": "SKIPPED",
     }
 
     if should_retrain and not dry_run:
-        print("[Retraining Trigger] Conditions met. Executing src/train_models.py...")
+        print("[Retraining Trigger] Conditions met. Executing src.train_models...")
+        sub_env = os.environ.copy()
+        if database_url:
+            sub_env["DATABASE_URL"] = database_url
         train_proc = subprocess.run(
-            [sys.executable, str(BASE_DIR / "src" / "train_models.py")],
+            [sys.executable, "-m", "src.train_models"],
+            cwd=str(BASE_DIR),
+            env=sub_env,
             capture_output=True,
             text=True,
         )
@@ -257,6 +266,8 @@ def evaluate_retraining_trigger(
                 result["action_taken"] = "RETRAINED_AND_EVALUATED"
         else:
             result["execution_status"] = "FAILED"
+            result["action_taken"] = "RETRAINING_FAILED"
+            result["quality_gate"] = "FAILED"
             result["error"] = train_proc.stderr or train_proc.stdout
 
     # Persist to shared DB (skipped only when legacy test monkeypatches DEGRADATION_FILE)

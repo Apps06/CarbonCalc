@@ -10,8 +10,13 @@ https://mlflow.org/docs/latest/model-registry.html
 
 import json
 import os
+import sys
 import tempfile
 from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+if str(BASE_DIR) not in sys.path:
+    sys.path.insert(0, str(BASE_DIR))
 
 try:
     from dotenv import load_dotenv
@@ -29,12 +34,17 @@ from sklearn.ensemble import GradientBoostingRegressor, RandomForestRegressor
 from sklearn.linear_model import Ridge
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 
-from src.db import get_labeled_predictions, normalize_database_url, save_promoted_model_artifact
+from src.db import (
+    get_labeled_predictions,
+    load_active_model_artifact,
+    normalize_database_url,
+    save_promoted_model_artifact,
+)
 
-DATA_FILE = Path("data/processed/br28_features.csv")
-REPORT_DIR = Path("reports/models")
+DATA_FILE = BASE_DIR / "data" / "processed" / "br28_features.csv"
+REPORT_DIR = BASE_DIR / "reports" / "models"
 RESULTS_FILE = REPORT_DIR / "model_comparison.csv"
-MODEL_DIR = Path("models")
+MODEL_DIR = BASE_DIR / "models"
 
 FEATURE_COLUMNS = [
     "lag_1",
@@ -185,7 +195,9 @@ def main():
     MODEL_DIR.mkdir(parents=True, exist_ok=True)
 
     tracking_uri = os.getenv("MLFLOW_TRACKING_URI") or (
-        normalize_database_url() if os.getenv("DATABASE_URL") else "sqlite:///mlflow.db"
+        normalize_database_url()
+        if os.getenv("DATABASE_URL")
+        else f"sqlite:///{(BASE_DIR / 'mlflow.db').as_posix()}"
     )
     experiment_name = os.getenv("MLFLOW_EXPERIMENT_NAME", "CarbonCalc-BR28-Forecasting")
 
@@ -353,7 +365,7 @@ def main():
             metadata=metadata,
             version=registry_info.get("version"),
             mlflow_run_id=champion_run_id,
-            activate=False
+            activate=(load_active_model_artifact() is None),
         )
         metadata["model_registry"]["version"] = db_artifact["version"]
         metadata["model_registry"]["storage"] = "database"

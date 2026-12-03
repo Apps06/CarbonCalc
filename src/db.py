@@ -337,12 +337,11 @@ def save_promoted_model_artifact(
                 count = session.execute(select(func.count(ModelArtifact.id))).scalar_one()
                 version = str(count + 1)
 
-        # Deactivate previous active models
+        # Deactivate previous active models only when activating this version
         active_rows = session.execute(
             select(ModelArtifact).where(ModelArtifact.is_active.is_(True))
         ).scalars().all()
         if activate:
-            is_active = activate
             for row in active_rows:
                 row.is_active = False
 
@@ -360,7 +359,7 @@ def save_promoted_model_artifact(
             metrics_json=json.dumps(meta_copy.get("metrics", {})),
             metadata_json=json.dumps(meta_copy),
             artifact_bytes=artifact_bytes,
-            is_active=True,
+            is_active=bool(activate),
             created_at=datetime.now(timezone.utc),
         )
         session.add(artifact)

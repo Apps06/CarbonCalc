@@ -182,7 +182,11 @@ CITATIONS_AND_FORMULAS = [
         "title": "Central Electricity Authority (CEA) National Grid Carbon Emission Factor",
         "category": "Regulatory Standard / Carbon Accounting",
         "value": "0.716 kg CO2e / kWh",
-        "formula": "Emissions (kg CO2e) = Electricity (kWh) * 0.716",
+        "formula": "Emissions (kg CO₂e) = Electricity (kWh) × 0.716",
+        "formula_lines": [
+            {"label": "Formula", "expr": "Emissions (kg CO_{2}e) = Electricity (kWh) × 0.716"}
+        ],
+        "formula_note": "0.716 kg CO₂e per kWh is the CEA weighted-average emission factor for India's national grid.",
         "authority": "Ministry of Power, Government of India",
         "citation": "Central Electricity Authority (CEA), 'CO2 Baseline Database for the Indian Power Sector', User Guide Version 19.0 (Published December 2023).",
         "url": "https://cea.nic.in/cdm-co2-baseline-database/?lang=en",
@@ -193,7 +197,11 @@ CITATIONS_AND_FORMULAS = [
         "title": "Forest Survey of India (FSI) & MoEFCC Carbon Sequestration Standard",
         "category": "Indian Environmental Standard",
         "value": "0.0548 kg CO2 / tree / day (20.0 kg CO2 / mature native tree / year)",
-        "formula": "Tree-Days Offset = Emissions (kg CO2e) / 0.0548",
+        "formula": "Tree-Days Offset = Emissions (kg CO₂e) ÷ 0.0548",
+        "formula_lines": [
+            {"label": "Formula", "expr": "Tree-Days Offset = Emissions (kg CO_{2}e) ÷ 0.0548"}
+        ],
+        "formula_note": "Based on 20.0 kg CO₂ absorbed per year (~0.0548 kg/day) by a mature native Indian broadleaved tree.",
         "authority": "Forest Survey of India, Ministry of Environment, Forest and Climate Change (MoEFCC), Government of India",
         "citation": "Forest Survey of India (FSI), 'Carbon Stock in India's Forests', India State of Forest Report (ISFR), Ministry of Environment, Forest and Climate Change, Dehradun (2021-2023).",
         "url": "https://fsi.nic.in/",
@@ -204,7 +212,11 @@ CITATIONS_AND_FORMULAS = [
         "title": "UPERC Schedule LMV-1 Domestic Telescopic Tariff Schedule",
         "category": "Statutory Tariff Law",
         "value": "Tiers: ₹3.35 (0-100u), ₹3.85 (101-150u), ₹5.00 (151-300u), ₹6.50 (>300u) + ₹110/kW Fixed Charge + 5% Duty",
-        "formula": "Bill = sum(Units_k * Rate_k) + Fixed_Charge + Electricity_Duty",
+        "formula": "Bill (₹) = Σ(Unitsₖ × Rateₖ) + Fixed Charge + 5% Electricity Duty",
+        "formula_lines": [
+            {"label": "Formula", "expr": "Bill (₹) = Σ (Units_{k} × Rate_{k}) + (Load × ₹110) + 5% Duty"}
+        ],
+        "formula_note": "Telescopic slabs: ₹3.35 (0–100 u), ₹3.85 (101–150 u), ₹5.00 (151–300 u), and ₹6.50 (>300 u per month).",
         "authority": "Uttar Pradesh Electricity Regulatory Commission (UPERC)",
         "citation": "UPERC Rate Schedule LMV-1 (Domestic Light, Fan and Power), Tariff Order for UPPCL Distribution Companies (2022-2025).",
         "url": "https://www.uperc.org/",
@@ -215,7 +227,12 @@ CITATIONS_AND_FORMULAS = [
         "title": "Karnataka KERC Tariff & Gruha Jyothi Free Electricity Welfare Scheme",
         "category": "Statutory Tariff Law / Government Subsidy",
         "value": "Flat ₹5.90/kWh energy charge + 100% Free Bill guarantee for domestic consumption under 200 units/month",
-        "formula": "If monthly units <= 200 and registered: Bill = ₹0.00; Else: Bill = (Units * 5.90) + (Load * 110)",
+        "formula": "Bill (₹) = ₹0.00 if Units ≤ 200 (registered); else (Units × ₹5.90) + (Load × ₹110)",
+        "formula_lines": [
+            {"label": "Lifeline Tier", "expr": "Bill = ₹0.00   (when monthly Units ≤ 200 and registered)"},
+            {"label": "Standard Tier", "expr": "Bill = (Units × ₹5.90) + (Sanctioned Load_{kW} × ₹110)"}
+        ],
+        "formula_note": "Implements BESCOM/KERC domestic billing and Karnataka's Gruha Jyothi zero-bill lifeline entitlement.",
         "authority": "Karnataka Electricity Regulatory Commission (KERC) & BESCOM",
         "citation": "Government of Karnataka Energy Department Order EN 31 EBS 2023 (Gruha Jyothi Scheme Guidelines) and KERC Tariff Order 2023-2024.",
         "url": "https://bescom.karnataka.gov.in/",
@@ -226,7 +243,11 @@ CITATIONS_AND_FORMULAS = [
         "title": "CEEW Indian Residential Smart-Meter Dataset (Harvard Dataverse)",
         "category": "Primary Empirical Dataset",
         "value": "84 smart meters, 3-minute intervals, May 2019 to Oct 2021 (Meter BR28 champion: 776 contiguous days, 98.7% completeness)",
-        "formula": "Active Energy Re-aggregation: E_day = sum(V_t * I_t * PF_t * dt) == Daily Total (0.000000 kWh error verified)",
+        "formula": "E_day = Σ(Vₜ × Iₜ × PFₜ × Δt) = Daily Total (0.000000 kWh verified error)",
+        "formula_lines": [
+            {"label": "Re-aggregation", "expr": "E_{day} = Σ (V_{t} × I_{t} × PF_{t} × Δt) = Daily Meter Total"}
+        ],
+        "formula_note": "Integrates 3-minute voltage (Vₜ), current (Iₜ), and power factor (PFₜ); verified at 0.000000 kWh error.",
         "authority": "Council on Energy, Environment and Water (CEEW) & Harvard Dataverse",
         "citation": "CEEW, 'High-frequency residential electricity consumption dataset from Uttar Pradesh, India', Harvard Dataverse, DOI: 10.7910/DVN/GOCHJH (2022).",
         "url": "https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/GOCHJH",
@@ -237,7 +258,12 @@ CITATIONS_AND_FORMULAS = [
         "title": "Ridge Regularized Linear Regression (L2 Shrinkage)",
         "category": "Machine Learning Mathematical Formulation",
         "value": "alpha = 1.0, L2 penalty; Test MAE = 0.707 kWh; CPU Latency = 0.27 ms",
-        "formula": "min_w ||y - Xw||_2^2 + alpha ||w||_2^2  =>  w_hat = (X^T X + alpha I)^(-1) X^T y",
+        "formula": "min(w) ‖y − Xw‖₂² + α‖w‖₂²   ⟹   ŵ = (XᵀX + αI)⁻¹ Xᵀy",
+        "formula_lines": [
+            {"label": "Objective", "expr": "min_{w}  ‖y − Xw‖_{2}^{2}  +  α ‖w‖_{2}^{2}"},
+            {"label": "Closed-Form", "expr": "ŵ = (X^{T}X + αI)^{−1} X^{T}y"}
+        ],
+        "formula_note": "y = target kWh · X = 5 lag/calendar features · w = regression weights · α = 1.0 L2 penalty · I = identity matrix.",
         "authority": "Hoerl & Kennard (Technometrics, 1970)",
         "citation": "Hoerl, A. E., & Kennard, R. W. (1970). 'Ridge Regression: Biased Estimation for Nonorthogonal Problems.' Technometrics, 12(1), 55-67.",
         "url": "https://doi.org/10.1080/00401706.1970.10488634",
@@ -248,7 +274,11 @@ CITATIONS_AND_FORMULAS = [
         "title": "Two-Sample Kolmogorov-Smirnov Statistical Drift Test",
         "category": "Statistical Monitoring Formulation",
         "value": "Significance threshold alpha = 0.05; Detects distribution divergence D = sup |F_ref(x) - F_curr(x)|",
-        "formula": "D = sup_x |F_1(x) - F_2(x)|  with asymptotic p-value",
+        "formula": "D = supₓ |F₁(x) − F₂(x)|   (drift alerted when p < 0.05)",
+        "formula_lines": [
+            {"label": "Statistic", "expr": "D = sup_{x} | F_{1}(x) − F_{2}(x) |"}
+        ],
+        "formula_note": "F₁(x) = baseline training distribution (620d) · F₂(x) = current monitoring window (156d) · Drift flagged at p < 0.05.",
         "authority": "Kolmogorov (1933) & Smirnov (1948)",
         "citation": "Smirnov, N. (1948). 'Table for estimating the goodness of fit of empirical distributions.' Annals of Mathematical Statistics, 19(2), 279-281.",
         "url": "https://projecteuclid.org/journals/annals-of-mathematical-statistics/volume-19/issue-2/Table-for-Estimating-the-Goodness-of-Fit-of-Empirical/10.1214/aoms/1177730256.full",
@@ -260,6 +290,10 @@ CITATIONS_AND_FORMULAS = [
         "category": "National Renewable Energy Policy",
         "value": "1 kW: ₹30,000 CFA; 2 kW: ₹60,000 CFA; 3 kW+: ₹78,000 CFA + State UP Subsidy up to ₹30,000",
         "formula": "Total Subsidy = Central CFA (up to ₹78,000) + State Top-up (up to ₹30,000)",
+        "formula_lines": [
+            {"label": "Subsidy", "expr": "Total Subsidy = Central CFA (up to ₹78,000) + State Top-up (up to ₹30,000)"}
+        ],
+        "formula_note": "Provides up to ₹1,08,000 total residential rooftop solar subsidy for systems ≥ 3 kW (~360 units/month).",
         "authority": "Ministry of New and Renewable Energy (MNRE), Government of India",
         "citation": "MNRE Notification No. 318/331/2023-Grid Connected Rooftop Solar (Feb 2024 Guidelines).",
         "url": "https://pmsuryaghar.gov.in/",

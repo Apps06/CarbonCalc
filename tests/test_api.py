@@ -1,3 +1,4 @@
+from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 from backend.main import app
@@ -276,6 +277,12 @@ def test_citations_endpoint():
     assert "cea-carbon-factor" in ids
     assert "ridge-regularization" in ids
     assert "uperc-domestic-tariff" in ids
+    for item in data:
+        assert "_2^2" not in item["formula"]
+        assert "w_hat" not in item["formula"]
+        assert "X^T" not in item["formula"]
+        assert isinstance(item.get("formula_lines"), list) and len(item["formula_lines"]) >= 1
+        assert isinstance(item.get("formula_note"), str) and len(item["formula_note"]) > 10
 
 
 def test_network_info_endpoint():
@@ -391,6 +398,54 @@ def test_monitoring_dialog_served_in_frontend():
     assert res.status_code == 200
     assert 'id="openMonitoringBtn"' in res.text
     assert 'id="monitoringDialog"' in res.text
+
+
+def test_monitoring_and_governance_endpoints_and_ui_resilience(tmp_path, monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", f"sqlite:///{(tmp_path / 'api_mon.db').as_posix()}")
+
+    stats_res = client.get("/api/monitoring/stats")
+    assert stats_res.status_code == 200
+    stats = stats_res.json()
+    assert "champion_model" in stats
+    assert "quality_gate_details" in stats
+
+    drift_res = client.get("/api/model/drift")
+    assert drift_res.status_code == 200
+    drift = drift_res.json()
+    assert "features" in drift and len(drift["features"]) >= 3
+
+    gov_res = client.get("/api/governance/audit")
+    assert gov_res.status_code == 200
+    gov = gov_res.json()
+    assert "status" in gov
+    assert "behavioral_checks" in gov
+
+    deg_res = client.get("/api/model/degradation-benchmark")
+    assert deg_res.status_code == 200
+    deg = deg_res.json()
+    assert "results" in deg or "chronological_windows" in deg
+
+    retrain_check_res = client.post("/api/model/retrain?force=false")
+    assert retrain_check_res.status_code == 200
+    retrain_payload = retrain_check_res.json()
+    assert "action_taken" in retrain_payload
+    assert "execution_status" in retrain_payload
+
+    app_js_text = Path("frontend/app.js").read_text()
+    assert 'quality_gate || "PASSED"' not in app_js_text
+    assert 'new_champion || "Ridge"' not in app_js_text
+    assert "fetchJsonSafe(" in app_js_text
+    assert "formatMathExpr(" in app_js_text
+    assert "RETRAINING_FAILED" in app_js_text
+    assert 'Promise.all([\n        fetch("/api/monitoring/stats")' not in app_js_text
+
+    css_text = Path("frontend/styles.css").read_text()
+    assert ".citation-formula-row" in css_text
+
+    index_html_text = Path("frontend/index.html").read_text()
+    assert "app.js?v=19" in index_html_text
+    assert "styles.css?v=16" in index_html_text
+
 
 
 

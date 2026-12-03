@@ -1522,14 +1522,49 @@ body {
   margin-bottom: 6px;
 }
 .citation-formula {
-  background: #1e2621;
-  color: #a7f3d0;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.82rem;
-  padding: 8px 12px;
-  border-radius: 6px;
+  background: #f2f7f4;
+  border: 1px solid #d4e3d9;
+  border-left: 3px solid #2d6a4f;
+  color: #132a1c;
+  padding: 10px 14px;
+  border-radius: 8px;
   margin: 8px 0;
-  overflow-x: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.citation-formula-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+}
+.citation-formula-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #2d6a4f;
+  min-width: 82px;
+}
+.citation-formula-expr {
+  font-family: Georgia, "Cambria Math", "Times New Roman", serif;
+  font-size: 0.98rem;
+  line-height: 1.5;
+  color: #0f2418;
+  overflow-wrap: anywhere;
+}
+.citation-formula-expr sub,
+.citation-formula-expr sup {
+  font-size: 0.72em;
+  line-height: 0;
+}
+.citation-formula-note {
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: #3f5848;
+  border-top: 1px dashed #d4e3d9;
+  padding-top: 5px;
 }
 .citation-desc {
   font-size: 0.82rem;

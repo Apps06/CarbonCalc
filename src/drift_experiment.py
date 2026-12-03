@@ -241,25 +241,31 @@ def run_degradation_experiment():
     with open(REPORT_JSON, "w") as f:
         json.dump(summary, f, indent=2)
 
-    tracking_uri = os.getenv("MLFLOW_TRACKING_URI", "sqlite:///mlflow.db")
-    mlflow.set_tracking_uri(tracking_uri)
-    mlflow.set_experiment(MLFLOW_EXPERIMENT_NAME)
-    with mlflow.start_run(run_name="drift-degradation-experiment"):
-        mlflow.log_params({
-            "random_seed": 42,
-            "chronological_windows": len(period_results),
-            "synthetic_scenarios": len(results),
-            "reference_rows": len(train_df),
-            "evaluation_rows": len(test_df),
-        })
-        for period in period_results:
-            for metric in ("mae_kwh", "rmse_kwh", "r2_score", "ks_statistic_d", "ks_p_value"):
-                mlflow.log_metric(f"{period['window']}_{metric}", period[metric])
-        mlflow.log_artifact(str(REPORT_JSON), artifact_path="drift")
-        mlflow.log_artifact(str(REPORT_CSV), artifact_path="drift")
-        mlflow.log_artifact(str(PERIOD_REPORT_CSV), artifact_path="drift")
-        mlflow.log_artifact(str(evidently_json), artifact_path="drift")
-        mlflow.log_artifact(str(evidently_html), artifact_path="drift")
+    tracking_uri = os.getenv(
+        "MLFLOW_TRACKING_URI",
+        f"sqlite:///{(BASE_DIR / 'mlflow.db').as_posix()}",
+    )
+    try:
+        mlflow.set_tracking_uri(tracking_uri)
+        mlflow.set_experiment(MLFLOW_EXPERIMENT_NAME)
+        with mlflow.start_run(run_name="drift-degradation-experiment"):
+            mlflow.log_params({
+                "random_seed": 42,
+                "chronological_windows": len(period_results),
+                "synthetic_scenarios": len(results),
+                "reference_rows": len(train_df),
+                "evaluation_rows": len(test_df),
+            })
+            for period in period_results:
+                for metric in ("mae_kwh", "rmse_kwh", "r2_score", "ks_statistic_d", "ks_p_value"):
+                    mlflow.log_metric(f"{period['window']}_{metric}", period[metric])
+            mlflow.log_artifact(str(REPORT_JSON), artifact_path="drift")
+            mlflow.log_artifact(str(REPORT_CSV), artifact_path="drift")
+            mlflow.log_artifact(str(PERIOD_REPORT_CSV), artifact_path="drift")
+            mlflow.log_artifact(str(evidently_json), artifact_path="drift")
+            mlflow.log_artifact(str(evidently_html), artifact_path="drift")
+    except Exception as mlflow_err:
+        print(f"[Drift Experiment Note] Skipping MLflow logging: {mlflow_err}")
 
     print(f"Degradation experiment benchmark saved to {REPORT_CSV}")
     print(f"Detailed JSON summary saved to {REPORT_JSON}")

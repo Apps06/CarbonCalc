@@ -57,5 +57,58 @@ def test_trigger_runs_training_after_two_consecutive_degraded_windows(tmp_path, 
     assert result["triggered"] is True
     assert "two consecutive chronological windows" in result["trigger_reasons"][0]
     assert result["execution_status"] == "FAILED"
+    assert result["action_taken"] == "RETRAINING_FAILED"
     assert result["error"] == "mock candidate rejected"
     run_training.assert_called_once()
+
+
+def test_forced_retraining_uses_module_invocation_and_handles_script_imports(tmp_path, monkeypatch):
+    import subprocess
+    import sys
+
+    test_db = f"sqlite:///{(tmp_path / 'retrain_mod.db').as_posix()}"
+    monkeypatch.setattr(trigger_retraining, "TRIGGER_LOG", tmp_path / "trigger.json")
+
+    with patch.object(
+        trigger_retraining.subprocess,
+        "run",
+        return_value=SimpleNamespace(returncode=1, stderr="boom", stdout=""),
+    ) as run_training:
+        result = trigger_retraining.evaluate_retraining_trigger(
+            force=True, source="live", database_url=test_db
+        )
+
+    cmd = run_training.call_args.args[0]
+    assert cmd[:3] == [sys.executable, "-m", "src.train_models"]
+    assert run_training.call_args.kwargs.get("cwd") == str(trigger_retraining.BASE_DIR)
+    assert result["action_taken"] == "RETRAINING_FAILED"
+    assert result["quality_gate"] == "FAILED"
+
+    help_proc = subprocess.run(
+        [sys.executable, str(trigger_retraining.BASE_DIR / "src" / "trigger_retraining.py"), "--help"],
+        capture_output=True,
+        text=True,
+    )
+    assert help_proc.returncode == 0, help_proc.stderr
+
+
+def test_drift_experiment_mlflow_failure_does_not_abort_summary(tmp_path, monkeypatch):
+    from src import drift_experiment
+
+    report_dir = tmp_path / "drift"
+    report_dir.mkdir(parents=True, exist_ok=True)
+    monkeypatch.setenv("MLFLOW_TRACKING_URI", f"sqlite:///{(tmp_path / 'mlflow.db').as_posix()}")
+    monkeypatch.setattr(drift_experiment, "REPORT_DIR", report_dir)
+    monkeypatch.setattr(drift_experiment, "REPORT_CSV", report_dir / "degradation_benchmark.csv")
+    monkeypatch.setattr(drift_experiment, "PERIOD_REPORT_CSV", report_dir / "chronological_window_benchmark.csv")
+    monkeypatch.setattr(drift_experiment, "REPORT_JSON", report_dir / "degradation_experiment.json")
+
+    def boom(*args, **kwargs):
+        raise RuntimeError("mlflow unavailable")
+
+    monkeypatch.setattr(drift_experiment.mlflow, "start_run", boom)
+
+    summary = drift_experiment.run_degradation_experiment()
+    assert summary["status"] == "COMPLETED"
+    assert (report_dir / "degradation_experiment.json").exists()
+
