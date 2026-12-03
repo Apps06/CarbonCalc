@@ -1,6 +1,6 @@
 {
   "status": "COMPLIANT",
-  "generated_at": "2026-12-02T08:09:32.531809+00:00",
+  "generated_at": "2026-12-03T17:25:05.505736+00:00",
   "champion_model": "Ridge Regression",
   "model_version": "1",
   "tools": [
@@ -47,15 +47,15 @@
   },
   "artifact_security": {
     "tool": "Skops (skops.io)",
-    "skops_artifact": "models/champion_model.skops",
-    "skops_size_bytes": 8200,
+    "skops_artifact": "models\\champion_model.skops",
+    "skops_size_bytes": 8384,
     "untrusted_types": [],
     "safe_serialization": true
   },
   "skops_model_card": {
     "tool": "Skops (skops.card)",
-    "card_path": "reports/governance/skops_model_card.md",
-    "size_bytes": 19048,
+    "card_path": "reports\\governance\\skops_model_card.md",
+    "size_bytes": 38326,
     "top_feature": "lag_1",
     "feature_importances": [
       {
@@ -107,8 +107,8 @@
         "status": "SUCCESS"
       }
     ],
-    "report_html": "reports/governance/evidently_regression_report.html",
-    "report_json": "reports/governance/evidently_regression_report.json"
+    "report_html": "reports\\governance\\evidently_regression_report.html",
+    "report_json": "reports\\governance\\evidently_regression_report.json"
   },
   "slice_performance": [
     {
@@ -187,7 +187,7 @@
     {
       "name": "Inference Latency SLA (50 single-row runs)",
       "status": "PASSED",
-      "detail": "Mean 0.158 ms, p95 0.169 ms (budget < 10.0 ms)"
+      "detail": "Mean 0.507 ms, p95 0.632 ms (budget < 10.0 ms)"
     }
   ]
 }

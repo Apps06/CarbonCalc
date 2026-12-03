@@ -22,7 +22,7 @@ import pandas as pd
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, PlainTextResponse
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -843,6 +843,45 @@ def get_live_evidently_drift(refresh: bool = False, min_samples: int = 10):
         return compute_live_evidently_drift(min_samples=min_samples, persist=True)
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to compute live drift report: {e}")
+
+
+@app.get("/api/governance/audit")
+def get_governance_audit():
+    """Retrieve the latest Pandera + Skops + Evidently governance audit report."""
+    from src.governance_audit import AUDIT_JSON_PATH, run_governance_audit
+    if AUDIT_JSON_PATH.exists():
+        with open(AUDIT_JSON_PATH, "r", encoding="utf-8") as f:
+            return json.load(f)
+    return run_governance_audit()
+
+
+@app.post("/api/governance/audit")
+def execute_governance_audit():
+    """Run the Pandera + Skops + Evidently governance audit on demand."""
+    from src.governance_audit import run_governance_audit
+    return run_governance_audit()
+
+
+@app.get("/api/governance/model-card")
+def get_governance_model_card():
+    """Serve the Skops-generated model card markdown."""
+    from src.governance_audit import SKOPS_CARD_PATH, run_governance_audit
+    if not SKOPS_CARD_PATH.exists():
+        run_governance_audit()
+    if not SKOPS_CARD_PATH.exists():
+        raise HTTPException(status_code=404, detail="Skops model card not found.")
+    return PlainTextResponse(SKOPS_CARD_PATH.read_text(encoding="utf-8"))
+
+
+@app.get("/api/governance/evidently-report")
+def get_governance_evidently_report():
+    """Serve the Evidently regression HTML report."""
+    from src.governance_audit import EVIDENTLY_HTML_PATH, run_governance_audit
+    if not EVIDENTLY_HTML_PATH.exists():
+        run_governance_audit()
+    if not EVIDENTLY_HTML_PATH.exists():
+        raise HTTPException(status_code=404, detail="Evidently regression report not found.")
+    return HTMLResponse(EVIDENTLY_HTML_PATH.read_text(encoding="utf-8"))
 
 
 @app.get("/api/model/degradation-benchmark")
